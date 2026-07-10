@@ -186,7 +186,7 @@ export function ChatWidget() {
                   <button
                     key={s}
                     type="button"
-                    onClick={() => sendMessage({ text: s })}
+                    onClick={() => sendMessage(s)}
                     className="rounded-full border border-border bg-background px-3 py-1.5 text-xs text-foreground/80 hover:bg-muted"
                   >
                     {s}
