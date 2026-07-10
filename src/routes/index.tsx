@@ -85,6 +85,7 @@ function Index() {
               className="aspect-[4/5] w-full object-cover md:aspect-[5/6]"
             />
           </div>
+        </div>
       </section>
 
       {/* Shop by health goal */}
