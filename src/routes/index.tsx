@@ -22,7 +22,7 @@ function Index() {
             </p>
             <h1 className="max-w-[18ch] text-balance text-4xl font-medium leading-[1.05] tracking-tight text-foreground md:text-6xl">
               Cultivating{" "}
-              <span className="hero-shimmer">gut harmony</span>{" "}
+              <span className="hero-highlight">gut harmony</span>{" "}
               through ancient wisdom.
             </h1>
             <p className="max-w-[48ch] text-pretty text-base text-foreground/80 md:text-lg">
