@@ -1,7 +1,7 @@
 import { createFileRoute, notFound, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
-import { formatINR, getProduct, products } from "@/lib/products";
+import { formatINR, getProduct, products, type Product } from "@/lib/products";
 import { ProductCard } from "@/components/product-card";
 import { useCart } from "@/lib/cart";
 
@@ -9,7 +9,7 @@ export const Route = createFileRoute("/products/$slug")({
   loader: ({ params }) => {
     const product = getProduct(params.slug);
     if (!product) throw notFound();
-    return { product };
+    return { product } as { product: Product };
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
