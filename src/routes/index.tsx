@@ -17,12 +17,12 @@ function Index() {
       {/* Hero */}
       <section className="mx-auto max-w-7xl px-6 py-12 md:py-24">
         <div className="grid items-center gap-12 md:grid-cols-2">
-          <div className="space-y-6">
-            <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+          <div className="space-y-6 text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
               Gut Health · Vitality · Ritual
             </p>
             <TypewriterHeading text="Cultivating gut harmony through ancient wisdom." />
-            <p className="max-w-[48ch] text-pretty text-base text-foreground/80 md:text-lg">
+            <p className="mx-auto max-w-[48ch] text-pretty text-base text-foreground/80 md:text-lg">
               Ethically sourced, bioavailable supplements designed by a certified gut health coach to
               restore your inner ecosystem from the ground up.
             </p>
