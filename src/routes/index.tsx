@@ -281,8 +281,8 @@ function TypewriterHeading({
             )}
           </span>
         </span>
-        <br />
-        <span className="typewriter-suffix">{suffix}</span>
+        {" "}
+        {suffix}
       </span>
     </h1>
   );

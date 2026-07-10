@@ -64,6 +64,7 @@
   --color-bark: var(--bark);
   --color-stone: var(--stone);
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
 }
 
 :root {
@@ -177,13 +178,8 @@
 
 /* ---------- Typewriter heading ---------- */
 .typewriter-heading {
+  font-family: var(--font-serif);
   font-weight: 500;
-}
-
-.typewriter-suffix {
-  font-style: italic;
-  color: color-mix(in oklab, var(--foreground) 72%, transparent);
-  font-weight: 400;
 }
 
 /* Rotating word slot — reserves width so layout doesn't shift */
