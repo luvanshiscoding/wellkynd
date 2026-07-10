@@ -17,7 +17,7 @@ function Index() {
       <section className="mx-auto max-w-7xl px-6 py-12 md:py-24">
         <div className="grid items-center gap-12 md:grid-cols-2">
           <div className="space-y-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+            <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-accent">
               Gut Health · Vitality · Ritual
             </p>
             <h1 className="max-w-[18ch] text-balance text-4xl font-medium leading-[1.05] tracking-tight text-foreground md:text-6xl">
@@ -27,7 +27,7 @@ function Index() {
               Ethically sourced, bioavailable supplements designed by a certified gut health coach to
               restore your inner ecosystem from the ground up.
             </p>
-            <div className="flex flex-wrap gap-3 pt-2">
+            <div className="flex flex-wrap justify-center gap-3 pt-2">
               <Link
                 to="/shop"
                 className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)]"
