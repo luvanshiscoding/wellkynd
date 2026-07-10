@@ -15,7 +15,7 @@ const WELCOME: ChatMessage = {
   id: "welcome",
   role: "assistant",
   content:
-    "Hi, I'm Bloom 🌿 — your gut-health guide. Ask me about bloating, probiotics, our formulas, or building a daily ritual.",
+    "Hi, I'm Bloom 🌿 — your gut-health assistant. Ask me for quick wellness tips or product suggestions for bloating, digestion, sleep, and daily rituals.",
 };
 
 export function ChatWidget() {
