@@ -214,14 +214,13 @@
 }
 
 .typewriter-cursor {
-  position: absolute;
-  top: 0.08em;
-  right: -0.14em;
   display: inline-block;
   width: 2px;
   height: 0.82em;
   background: var(--sage);
   border-radius: 1px;
+  margin-left: 2px;
+  vertical-align: -0.08em;
   animation: typewriter-blink 1s step-end infinite;
 }
 
