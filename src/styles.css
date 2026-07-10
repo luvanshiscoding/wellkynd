@@ -179,7 +179,18 @@
 /* ---------- Typewriter heading ---------- */
 .typewriter-heading {
   font-family: var(--font-serif);
-  min-height: 1.25em;
+  position: relative;
+}
+
+.typewriter-reserve {
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.typewriter-visible {
+  position: absolute;
+  inset: 0;
 }
 
 .typewriter-cursor {
@@ -241,9 +252,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Reveal: show instantly, skip motion */
   .reveal { opacity: 1; }
   .reveal.in-view { animation: none; }
-  .typewriter-cursor { animation: none; opacity: 1; }
+
+  /* Typewriter: render full text immediately, no cursor, settled accent */
+  .typewriter-reserve { display: none; }
+  .typewriter-visible { position: static; }
+  .typewriter-cursor { display: none; }
   .typewriter-heading[data-finished="true"] { animation: none; }
-  .typewriter-heading[data-finished="true"] .typewriter-accent { animation: none; background-size: 100% 100%; }
+  .typewriter-heading .typewriter-accent {
+    background: linear-gradient(100deg, var(--sage) 0%, var(--earth) 55%, var(--sage) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
