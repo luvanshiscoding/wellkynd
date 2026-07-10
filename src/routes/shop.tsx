@@ -133,8 +133,8 @@ function ShopPage() {
         </p>
       ) : (
         <div className="grid grid-cols-2 gap-6 md:grid-cols-3 md:gap-8 lg:grid-cols-4">
-          {filtered.map((p) => (
-            <ProductCard key={p.slug} product={p} />
+          {filtered.map((p, i) => (
+            <ProductCard key={p.slug} product={p} index={i} />
           ))}
         </div>
       )}
