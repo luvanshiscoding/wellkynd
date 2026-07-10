@@ -194,15 +194,17 @@ function Index() {
 }
 
 function TypewriterHeading({
-  prefix,
+  line1,
+  line2Prefix,
   words,
-  suffix,
+  line3,
 }: {
-  prefix: string;
+  line1: string;
+  line2Prefix: string;
   words: string[];
-  suffix: string;
+  line3: string;
 }) {
-  const fullLabel = `${prefix}${words[0]} ${suffix}`;
+  const fullLabel = `${line1} ${line2Prefix} ${words[0]} ${line3}`;
   const [wordIndex, setWordIndex] = useState(0);
   const [wordShown, setWordShown] = useState("");
   const [deleting, setDeleting] = useState(false);
@@ -252,9 +254,10 @@ function TypewriterHeading({
       className="typewriter-heading text-center text-4xl font-medium leading-[1.15] tracking-tight text-foreground md:text-6xl lg:text-7xl"
     >
       <span aria-hidden="true" className="block">
-        {prefix.trim()}
+        {line1}
       </span>
       <span aria-hidden="true" className="block">
+        {line2Prefix}{" "}
         <span className="typewriter-word">
           <span className="typewriter-word__value">{wordShown}</span>
           {!reducedMotion && (
@@ -263,7 +266,7 @@ function TypewriterHeading({
         </span>
       </span>
       <span aria-hidden="true" className="block">
-        {suffix}
+        {line3}
       </span>
     </h1>
   );
