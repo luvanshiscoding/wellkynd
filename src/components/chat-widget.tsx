@@ -1,9 +1,9 @@
-import { useChat } from "ai/react";
-import { DefaultChatTransport, type UIMessage } from "ai";
 import { MessageCircle, Send, X, Sparkles } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { Link } from "@tanstack/react-router";
+
+type ChatMessage = { id: string; role: "user" | "assistant"; content: string };
 
 const SUGGESTIONS = [
   "I bloat after meals — what helps?",
@@ -11,46 +11,70 @@ const SUGGESTIONS = [
   "How do probiotics and prebiotics differ?",
 ];
 
-function messageText(m: UIMessage) {
-  return m.parts
-    .map((p) => (p.type === "text" ? p.text : ""))
-    .join("")
-    .trim();
-}
+const WELCOME: ChatMessage = {
+  id: "welcome",
+  role: "assistant",
+  content:
+    "Hi, I'm Bloom 🌿 — your gut-health guide. Ask me about bloating, probiotics, our formulas, or building a daily ritual.",
+};
 
 export function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
+  const [messages, setMessages] = useState<ChatMessage[]>([WELCOME]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-
-  const transport = useMemo(() => new DefaultChatTransport({ api: "/api/chat" }), []);
-  const { messages, sendMessage, status, error } = useChat({
-    transport,
-    messages: [
-      {
-        id: "welcome",
-        role: "assistant",
-        parts: [
-          {
-            type: "text",
-            text: "Hi, I'm Bloom 🌿 — your gut-health guide. Ask me about bloating, probiotics, our formulas, or building a daily ritual.",
-          },
-        ],
-      } as UIMessage,
-    ],
-  });
-
-  const isLoading = status === "submitted" || status === "streaming";
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, isLoading]);
 
+  async function sendMessage(text: string) {
+    if (!text.trim() || isLoading) return;
+    setError(null);
+    const userMsg: ChatMessage = {
+      id: crypto.randomUUID(),
+      role: "user",
+      content: text.trim(),
+    };
+    const history = [...messages, userMsg];
+    const assistantId = crypto.randomUUID();
+    setMessages([...history, { id: assistantId, role: "assistant", content: "" }]);
+    setIsLoading(true);
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: history.map(({ role, content }) => ({ role, content })),
+        }),
+      });
+      if (!res.ok || !res.body) throw new Error(`Request failed (${res.status})`);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let acc = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        acc += decoder.decode(value, { stream: true });
+        setMessages((cur) =>
+          cur.map((m) => (m.id === assistantId ? { ...m, content: acc } : m)),
+        );
+      }
+    } catch (err) {
+      console.error(err);
+      setError("Sorry, something went wrong. Please try again.");
+      setMessages((cur) => cur.filter((m) => m.id !== assistantId));
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const text = input.trim();
-    if (!text || isLoading) return;
-    sendMessage({ text });
+    if (!input.trim() || isLoading) return;
+    sendMessage(input);
     setInput("");
   };
 
@@ -93,7 +117,7 @@ export function ChatWidget() {
           <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4">
             <div className="space-y-3">
               {messages.map((m) => {
-                const text = messageText(m);
+                const text = m.content;
                 if (!text) return null;
                 const isUser = m.role === "user";
                 return (
