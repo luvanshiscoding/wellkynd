@@ -207,9 +207,6 @@ function TypewriterHeading({
   const [deleting, setDeleting] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
-  // longest word reserves horizontal space so layout doesn't shift
-  const longestWord = words.reduce((a, b) => (b.length > a.length ? b : a), "");
-
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(mq.matches);
@@ -256,13 +253,10 @@ function TypewriterHeading({
       <span aria-hidden="true">
         {prefix}
         <span className="typewriter-word">
-          <span className="typewriter-word__reserve">{longestWord}</span>
-          <span className="typewriter-word__value">
-            {wordShown}
-            {!reducedMotion && (
-              <span className="typewriter-cursor" aria-hidden="true" />
-            )}
-          </span>
+          <span className="typewriter-word__value">{wordShown}</span>
+          {!reducedMotion && (
+            <span className="typewriter-cursor" aria-hidden="true" />
+          )}
         </span>
         {" "}
         {suffix}
@@ -275,7 +269,7 @@ function HeroSideMark() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute left-4 top-1/2 hidden -translate-y-1/2 flex-col items-center gap-4 md:flex"
+      className="pointer-events-none absolute left-2 top-1/2 hidden -translate-y-1/2 flex-col items-center gap-4 xl:flex"
     >
       <span className="h-16 w-px bg-[color-mix(in_oklab,var(--sage)_55%,transparent)]" />
       <span className="grid size-9 place-items-center rounded-full ring-1 ring-[color-mix(in_oklab,var(--sage)_45%,transparent)] text-[var(--sage)]">
