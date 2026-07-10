@@ -248,17 +248,20 @@ function TypewriterHeading({
   return (
     <h1
       aria-label={fullLabel}
-      className="typewriter-heading text-balance text-center text-4xl font-medium leading-[1.15] tracking-tight text-foreground md:text-6xl lg:text-7xl"
+      className="typewriter-heading text-center text-4xl font-medium leading-[1.15] tracking-tight text-foreground md:text-6xl lg:text-7xl"
     >
-      <span aria-hidden="true">
-        {prefix}
+      <span aria-hidden="true" className="block">
+        {prefix.trim()}
+      </span>
+      <span aria-hidden="true" className="block">
         <span className="typewriter-word">
           <span className="typewriter-word__value">{wordShown}</span>
           {!reducedMotion && (
             <span className="typewriter-cursor" aria-hidden="true" />
           )}
         </span>
-        {" "}
+      </span>
+      <span aria-hidden="true" className="block">
         {suffix}
       </span>
     </h1>
