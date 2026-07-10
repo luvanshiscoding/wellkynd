@@ -117,49 +117,26 @@ function Index() {
         </div>
       </section>
 
-      {/* Testimonials + Founder */}
+      {/* Testimonials */}
       <section className="bg-[color-mix(in_oklab,var(--secondary)_18%,transparent)]">
-        <div className="mx-auto grid max-w-7xl gap-16 px-6 py-20 lg:grid-cols-3">
-          <div className="lg:col-span-2 space-y-10">
-            <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-accent">
-                Client stories
-              </p>
-              <h2 className="text-3xl font-medium tracking-tight md:text-4xl">
-                Real restoration journeys.
-              </h2>
-            </div>
-            <div className="space-y-10">
-              <Testimonial
-                quote="After years of chronic bloating, the Biome protocol changed my daily quality of life within weeks. I feel light again."
-                author="Meera R., Mumbai"
-              />
-              <Testimonial
-                quote="The transparency of ingredients won me over. I've never felt more supported in a wellness journey."
-                author="Rohan S., Bangalore"
-              />
-            </div>
-          </div>
-          <div className="rounded-3xl bg-background p-6 ring-1 ring-border/60">
-            <img
-              src={founderImage}
-              alt="Punita Tandon, Gut Health Coach"
-              width={1000}
-              height={1200}
-              loading="lazy"
-              className="mb-6 aspect-square w-full rounded-2xl object-cover"
-            />
-            <h3 className="text-lg font-medium">Meet Punita Tandon</h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              A certified functional gut health coach helping you find balance through
-              evidence-based nutrition and high-potency apothecary staples.
+        <div className="mx-auto max-w-3xl px-6 py-20">
+          <div className="mb-10">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-accent">
+              Client stories
             </p>
-            <Link
-              to="/about"
-              className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-accent"
-            >
-              My philosophy <ArrowRight className="size-4" />
-            </Link>
+            <h2 className="text-3xl font-medium tracking-tight md:text-4xl">
+              Real restoration journeys.
+            </h2>
+          </div>
+          <div className="space-y-10">
+            <Testimonial
+              quote="After years of chronic bloating, the Biome protocol changed my daily quality of life within weeks. I feel light again."
+              author="Meera R., Mumbai"
+            />
+            <Testimonial
+              quote="The transparency of ingredients won me over. I've never felt more supported in a wellness journey."
+              author="Rohan S., Bangalore"
+            />
           </div>
         </div>
       </section>
