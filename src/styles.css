@@ -184,30 +184,14 @@
 
 /* Rotating word slot — reserves width so layout doesn't shift */
 .typewriter-word {
-  position: relative;
-  display: inline-flex;
-  justify-content: center;
-  align-items: baseline;
+  display: inline;
   color: var(--sage);
   font-style: italic;
   font-weight: 500;
 }
 
-.typewriter-word__reserve {
-  visibility: hidden;
-  pointer-events: none;
-  user-select: none;
-  white-space: pre;
-}
-
 .typewriter-word__value {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  top: 0;
   white-space: pre;
-  display: inline-flex;
-  align-items: baseline;
 }
 
 .typewriter-cursor {
