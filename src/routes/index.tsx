@@ -23,9 +23,10 @@ function Index() {
               Gut Health · Vitality · Ritual
             </p>
             <TypewriterHeading
-              prefix="Cultivating gut "
+              line1="Cultivating"
+              line2Prefix="gut"
               words={["harmony", "balance", "vitality", "clarity", "renewal"]}
-              suffix="through ancient wisdom."
+              line3="through ancient wisdom."
             />
             <p className="mx-auto max-w-[48ch] text-pretty text-base text-foreground/80 md:text-lg">
               Ethically sourced, bioavailable supplements designed by a certified gut health coach to
