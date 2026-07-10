@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { convertToModelMessages, streamText, type UIMessage } from "ai";
+import { streamText, type ModelMessage } from "ai";
 
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
 import { buildKnowledgeContext } from "@/lib/knowledge-base";
+
+type ChatMessage = { role: "user" | "assistant"; content: string };
 
 const SYSTEM_PROMPT = `You are Bloom, the gut-health concierge for Punita Tandon Apothecary — a warm, calm, evidence-informed guide.
 
@@ -29,7 +31,7 @@ export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const { messages } = (await request.json()) as { messages?: UIMessage[] };
+        const { messages } = (await request.json()) as { messages?: ChatMessage[] };
         if (!Array.isArray(messages)) {
           return new Response("Messages are required", { status: 400 });
         }
@@ -40,13 +42,17 @@ export const Route = createFileRoute("/api/chat")({
         }
 
         const gateway = createLovableAiGatewayProvider(key);
+        const modelMessages: ModelMessage[] = messages
+          .filter((m) => m.role === "user" || m.role === "assistant")
+          .map((m) => ({ role: m.role, content: m.content }));
+
         const result = streamText({
           model: gateway("google/gemini-3-flash-preview"),
           system: SYSTEM_PROMPT,
-          messages: await convertToModelMessages(messages),
+          messages: modelMessages,
         });
 
-        return result.toUIMessageStreamResponse({ originalMessages: messages });
+        return result.toTextStreamResponse();
       },
     },
   },
