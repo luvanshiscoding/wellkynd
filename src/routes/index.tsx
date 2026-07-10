@@ -202,7 +202,10 @@ function TypewriterHeading({ text }: { text: string }) {
   }, [displayed, text]);
 
   return (
-    <h1 className="typewriter-heading max-w-[18ch] text-balance text-4xl font-medium leading-[1.05] tracking-tight text-foreground md:text-6xl">
+    <h1
+      data-finished={finished}
+      className="typewriter-heading max-w-[18ch] text-balance text-4xl font-medium leading-[1.05] tracking-tight text-foreground md:text-6xl"
+    >
       {displayed}
       <span
         className={`typewriter-cursor ${finished ? "typewriter-cursor--fade" : ""}`}
