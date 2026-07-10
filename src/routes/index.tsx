@@ -195,18 +195,31 @@ function TypewriterHeading({ text }: { text: string }) {
     if (displayed.length < text.length) {
       const timeout = setTimeout(() => {
         setDisplayed(text.slice(0, displayed.length + 1));
-      }, 55);
+      }, 85);
       return () => clearTimeout(timeout);
     }
     setFinished(true);
   }, [displayed, text]);
 
+  const renderText = (value: string) => {
+    const accent = "gut harmony";
+    const idx = value.indexOf(accent);
+    if (idx === -1) return value;
+    return (
+      <>
+        {value.slice(0, idx)}
+        <span className="typewriter-accent">{accent}</span>
+        {value.slice(idx + accent.length)}
+      </>
+    );
+  };
+
   return (
     <h1
       data-finished={finished}
-      className="typewriter-heading max-w-[18ch] text-balance text-4xl font-medium leading-[1.05] tracking-tight text-foreground md:text-6xl"
+      className="typewriter-heading text-balance text-4xl font-medium leading-[1.1] tracking-tight text-foreground md:text-6xl lg:text-7xl"
     >
-      {displayed}
+      {renderText(displayed)}
       <span
         className={`typewriter-cursor ${finished ? "typewriter-cursor--fade" : ""}`}
         aria-hidden="true"
