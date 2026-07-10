@@ -187,6 +187,31 @@ function Index() {
   );
 }
 
+function TypewriterHeading({ text }: { text: string }) {
+  const [displayed, setDisplayed] = useState("");
+  const [finished, setFinished] = useState(false);
+
+  useEffect(() => {
+    if (displayed.length < text.length) {
+      const timeout = setTimeout(() => {
+        setDisplayed(text.slice(0, displayed.length + 1));
+      }, 55);
+      return () => clearTimeout(timeout);
+    }
+    setFinished(true);
+  }, [displayed, text]);
+
+  return (
+    <h1 className="typewriter-heading max-w-[18ch] text-balance text-4xl font-medium leading-[1.05] tracking-tight text-foreground md:text-6xl">
+      {displayed}
+      <span
+        className={`typewriter-cursor ${finished ? "typewriter-cursor--fade" : ""}`}
+        aria-hidden="true"
+      />
+    </h1>
+  );
+}
+
 function Pillar({
   icon,
   index,
