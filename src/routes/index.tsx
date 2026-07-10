@@ -21,7 +21,11 @@ function Index() {
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
               Gut Health · Vitality · Ritual
             </p>
-            <TypewriterHeading text="Cultivating gut harmony through ancient wisdom." />
+            <TypewriterHeading
+              prefix="Cultivating gut "
+              words={["harmony", "balance", "vitality", "clarity", "renewal"]}
+              suffix="through ancient wisdom."
+            />
             <p className="mx-auto max-w-[48ch] text-pretty text-base text-foreground/80 md:text-lg">
               Ethically sourced, bioavailable supplements designed by a certified gut health coach to
               restore your inner ecosystem from the ground up.
@@ -187,10 +191,25 @@ function Index() {
   );
 }
 
-function TypewriterHeading({ text }: { text: string }) {
-  const [displayed, setDisplayed] = useState("");
-  const [finished, setFinished] = useState(false);
+function TypewriterHeading({
+  prefix,
+  words,
+  suffix,
+}: {
+  prefix: string;
+  words: string[];
+  suffix: string;
+}) {
+  const fullLabel = `${prefix}${words[0]} ${suffix}`;
+  const [prefixShown, setPrefixShown] = useState("");
+  const [prefixDone, setPrefixDone] = useState(false);
+  const [wordIndex, setWordIndex] = useState(0);
+  const [wordShown, setWordShown] = useState("");
+  const [deleting, setDeleting] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+
+  // longest word reserves horizontal space so layout doesn't shift
+  const longestWord = words.reduce((a, b) => (b.length > a.length ? b : a), "");
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -200,49 +219,68 @@ function TypewriterHeading({ text }: { text: string }) {
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
+  // type out prefix once
   useEffect(() => {
     if (reducedMotion) {
-      setDisplayed(text);
-      setFinished(true);
+      setPrefixShown(prefix);
+      setPrefixDone(true);
       return;
     }
-    if (displayed.length < text.length) {
-      const timeout = setTimeout(() => {
-        setDisplayed(text.slice(0, displayed.length + 1));
-      }, 85);
-      return () => clearTimeout(timeout);
+    if (prefixShown.length < prefix.length) {
+      const t = setTimeout(() => {
+        setPrefixShown(prefix.slice(0, prefixShown.length + 1));
+      }, 70);
+      return () => clearTimeout(t);
     }
-    setFinished(true);
-  }, [displayed, text, reducedMotion]);
+    setPrefixDone(true);
+  }, [prefixShown, prefix, reducedMotion]);
 
-  const renderText = (value: string) => {
-    const accent = "gut harmony";
-    const idx = value.indexOf(accent);
-    if (idx === -1) return value;
-    return (
-      <>
-        {value.slice(0, idx)}
-        <span className="typewriter-accent">{accent}</span>
-        {value.slice(idx + accent.length)}
-      </>
+  // cycle rotating words
+  useEffect(() => {
+    if (!prefixDone || reducedMotion) return;
+    const current = words[wordIndex];
+    if (!deleting && wordShown === current) {
+      const hold = setTimeout(() => setDeleting(true), 1800);
+      return () => clearTimeout(hold);
+    }
+    if (deleting && wordShown === "") {
+      setDeleting(false);
+      setWordIndex((i) => (i + 1) % words.length);
+      return;
+    }
+    const t = setTimeout(
+      () => {
+        if (deleting) {
+          setWordShown(current.slice(0, wordShown.length - 1));
+        } else {
+          setWordShown(current.slice(0, wordShown.length + 1));
+        }
+      },
+      deleting ? 45 : 90,
     );
-  };
+    return () => clearTimeout(t);
+  }, [prefixDone, deleting, wordShown, wordIndex, words, reducedMotion]);
+
+  useEffect(() => {
+    if (reducedMotion) setWordShown(words[0]);
+  }, [reducedMotion, words]);
 
   return (
     <h1
-      aria-label={text}
-      data-finished={finished}
-      className="typewriter-heading text-balance text-center text-4xl font-medium leading-[1.1] tracking-tight text-foreground md:text-6xl lg:text-7xl"
+      aria-label={fullLabel}
+      className="typewriter-heading text-balance text-center text-4xl font-medium leading-[1.15] tracking-tight text-foreground md:text-6xl lg:text-7xl"
     >
-      <span className="typewriter-reserve" aria-hidden="true">
-        {renderText(text)}
-      </span>
-      <span className="typewriter-visible">
-        {renderText(displayed)}
-        <span
-          className={`typewriter-cursor ${finished ? "typewriter-cursor--fade" : ""}`}
-          aria-hidden="true"
-        />
+      <span aria-hidden="true">
+        {prefixShown}
+        <span className="typewriter-word">
+          <span className="typewriter-word__reserve">{longestWord}</span>
+          <span className="typewriter-word__value">{wordShown}</span>
+          {!reducedMotion && (
+            <span className="typewriter-cursor" aria-hidden="true" />
+          )}
+        </span>
+        <br />
+        <span className="typewriter-suffix">{suffix}</span>
       </span>
     </h1>
   );
