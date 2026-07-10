@@ -15,7 +15,8 @@ function Index() {
   return (
     <>
       {/* Hero */}
-      <section className="mx-auto max-w-7xl px-6 py-12 md:py-24">
+      <section className="relative mx-auto max-w-7xl px-6 py-12 md:py-24">
+        <HeroSideMark />
         <div className="grid items-center gap-12 md:grid-cols-2">
           <div className="space-y-6 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
@@ -201,8 +202,6 @@ function TypewriterHeading({
   suffix: string;
 }) {
   const fullLabel = `${prefix}${words[0]} ${suffix}`;
-  const [prefixShown, setPrefixShown] = useState("");
-  const [prefixDone, setPrefixDone] = useState(false);
   const [wordIndex, setWordIndex] = useState(0);
   const [wordShown, setWordShown] = useState("");
   const [deleting, setDeleting] = useState(false);
@@ -219,25 +218,9 @@ function TypewriterHeading({
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  // type out prefix once
-  useEffect(() => {
-    if (reducedMotion) {
-      setPrefixShown(prefix);
-      setPrefixDone(true);
-      return;
-    }
-    if (prefixShown.length < prefix.length) {
-      const t = setTimeout(() => {
-        setPrefixShown(prefix.slice(0, prefixShown.length + 1));
-      }, 70);
-      return () => clearTimeout(t);
-    }
-    setPrefixDone(true);
-  }, [prefixShown, prefix, reducedMotion]);
-
   // cycle rotating words
   useEffect(() => {
-    if (!prefixDone || reducedMotion) return;
+    if (reducedMotion) return;
     const current = words[wordIndex];
     if (!deleting && wordShown === current) {
       const hold = setTimeout(() => setDeleting(true), 1800);
@@ -259,7 +242,7 @@ function TypewriterHeading({
       deleting ? 45 : 90,
     );
     return () => clearTimeout(t);
-  }, [prefixDone, deleting, wordShown, wordIndex, words, reducedMotion]);
+  }, [deleting, wordShown, wordIndex, words, reducedMotion]);
 
   useEffect(() => {
     if (reducedMotion) setWordShown(words[0]);
@@ -271,7 +254,7 @@ function TypewriterHeading({
       className="typewriter-heading text-balance text-center text-4xl font-medium leading-[1.15] tracking-tight text-foreground md:text-6xl lg:text-7xl"
     >
       <span aria-hidden="true">
-        {prefixShown}
+        {prefix}
         <span className="typewriter-word">
           <span className="typewriter-word__reserve">{longestWord}</span>
           <span className="typewriter-word__value">
@@ -285,6 +268,27 @@ function TypewriterHeading({
         {suffix}
       </span>
     </h1>
+  );
+}
+
+function HeroSideMark() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute left-4 top-1/2 hidden -translate-y-1/2 flex-col items-center gap-4 md:flex"
+    >
+      <span className="h-16 w-px bg-[color-mix(in_oklab,var(--sage)_55%,transparent)]" />
+      <span className="grid size-9 place-items-center rounded-full ring-1 ring-[color-mix(in_oklab,var(--sage)_45%,transparent)] text-[var(--sage)]">
+        <Leaf className="size-4" />
+      </span>
+      <span
+        className="text-[10px] font-semibold uppercase tracking-[0.35em] text-[color-mix(in_oklab,var(--foreground)_60%,transparent)]"
+        style={{ writingMode: "vertical-rl" }}
+      >
+        Est · Apothecary · Ritual
+      </span>
+      <span className="h-16 w-px bg-[color-mix(in_oklab,var(--sage)_55%,transparent)]" />
+    </div>
   );
 }
 

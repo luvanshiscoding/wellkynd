@@ -191,8 +191,6 @@
   color: var(--sage);
   font-style: italic;
   font-weight: 500;
-  border-bottom: 2px solid color-mix(in oklab, var(--sage) 45%, transparent);
-  padding-bottom: 0.02em;
 }
 
 .typewriter-word__reserve {
