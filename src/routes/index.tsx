@@ -201,8 +201,6 @@ function TypewriterHeading({
   suffix: string;
 }) {
   const fullLabel = `${prefix}${words[0]} ${suffix}`;
-  const [prefixShown, setPrefixShown] = useState("");
-  const [prefixDone, setPrefixDone] = useState(false);
   const [wordIndex, setWordIndex] = useState(0);
   const [wordShown, setWordShown] = useState("");
   const [deleting, setDeleting] = useState(false);
@@ -219,25 +217,9 @@ function TypewriterHeading({
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  // type out prefix once
-  useEffect(() => {
-    if (reducedMotion) {
-      setPrefixShown(prefix);
-      setPrefixDone(true);
-      return;
-    }
-    if (prefixShown.length < prefix.length) {
-      const t = setTimeout(() => {
-        setPrefixShown(prefix.slice(0, prefixShown.length + 1));
-      }, 70);
-      return () => clearTimeout(t);
-    }
-    setPrefixDone(true);
-  }, [prefixShown, prefix, reducedMotion]);
-
   // cycle rotating words
   useEffect(() => {
-    if (!prefixDone || reducedMotion) return;
+    if (reducedMotion) return;
     const current = words[wordIndex];
     if (!deleting && wordShown === current) {
       const hold = setTimeout(() => setDeleting(true), 1800);
@@ -259,7 +241,7 @@ function TypewriterHeading({
       deleting ? 45 : 90,
     );
     return () => clearTimeout(t);
-  }, [prefixDone, deleting, wordShown, wordIndex, words, reducedMotion]);
+  }, [deleting, wordShown, wordIndex, words, reducedMotion]);
 
   useEffect(() => {
     if (reducedMotion) setWordShown(words[0]);
@@ -271,7 +253,7 @@ function TypewriterHeading({
       className="typewriter-heading text-balance text-center text-4xl font-medium leading-[1.15] tracking-tight text-foreground md:text-6xl lg:text-7xl"
     >
       <span aria-hidden="true">
-        {prefixShown}
+        {prefix}
         <span className="typewriter-word">
           <span className="typewriter-word__reserve">{longestWord}</span>
           <span className="typewriter-word__value">
