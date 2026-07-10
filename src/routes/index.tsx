@@ -121,8 +121,8 @@ function Index() {
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-6 md:grid-cols-4 md:gap-8">
-          {bestSellers.map((p) => (
-            <ProductCard key={p.slug} product={p} />
+          {bestSellers.map((p, i) => (
+            <ProductCard key={p.slug} product={p} index={i} />
           ))}
         </div>
       </section>
