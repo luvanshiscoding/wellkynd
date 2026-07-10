@@ -34,12 +34,6 @@ function Index() {
               >
                 Shop the Collection <ArrowRight className="size-4" />
               </Link>
-              <Link
-                to="/about"
-                className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-foreground ring-1 ring-border transition-colors hover:bg-muted"
-              >
-                Our Method
-              </Link>
             </div>
           </div>
           <div className="overflow-hidden rounded-3xl ring-1 ring-border/60">
