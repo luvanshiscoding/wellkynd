@@ -217,7 +217,7 @@ function TypewriterHeading({ text }: { text: string }) {
   return (
     <h1
       data-finished={finished}
-      className="typewriter-heading text-balance text-4xl font-medium leading-[1.1] tracking-tight text-foreground md:text-6xl lg:text-7xl"
+      className="typewriter-heading text-balance text-center text-4xl font-medium leading-[1.1] tracking-tight text-foreground md:text-6xl lg:text-7xl"
     >
       {renderText(displayed)}
       <span
