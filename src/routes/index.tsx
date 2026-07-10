@@ -274,10 +274,12 @@ function TypewriterHeading({
         {prefixShown}
         <span className="typewriter-word">
           <span className="typewriter-word__reserve">{longestWord}</span>
-          <span className="typewriter-word__value">{wordShown}</span>
-          {!reducedMotion && (
-            <span className="typewriter-cursor" aria-hidden="true" />
-          )}
+          <span className="typewriter-word__value">
+            {wordShown}
+            {!reducedMotion && (
+              <span className="typewriter-cursor" aria-hidden="true" />
+            )}
+          </span>
         </span>
         <br />
         <span className="typewriter-suffix">{suffix}</span>
