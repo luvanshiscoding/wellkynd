@@ -207,9 +207,6 @@ function TypewriterHeading({
   const [deleting, setDeleting] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
-  // longest word reserves horizontal space so layout doesn't shift
-  const longestWord = words.reduce((a, b) => (b.length > a.length ? b : a), "");
-
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(mq.matches);
