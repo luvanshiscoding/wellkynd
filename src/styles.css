@@ -159,3 +159,56 @@
     letter-spacing: -0.01em;
   }
 }
+
+/* ---------- Ambient background blobs (GPU-only, low cost) ---------- */
+@keyframes blob-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(0, -24px, 0) scale(1.06); }
+}
+
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(60px);
+  opacity: 0.55;
+  pointer-events: none;
+  will-change: transform;
+  animation: blob-float 14s ease-in-out infinite;
+}
+
+@keyframes grain-shift {
+  0%, 100% { background-position: 0 0; }
+  50%      { background-position: 40px -30px; }
+}
+
+.grain-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: multiply;
+  background-image: radial-gradient(rgba(65,70,62,0.6) 1px, transparent 1px);
+  background-size: 3px 3px;
+  animation: grain-shift 8s steps(6) infinite;
+}
+
+/* ---------- Scroll reveal ---------- */
+@keyframes reveal-up {
+  from { opacity: 0; transform: translate3d(0, 24px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.reveal {
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+.reveal.in-view {
+  animation: reveal-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob, .grain-overlay { animation: none; }
+  .reveal { opacity: 1; }
+  .reveal.in-view { animation: none; }
+}
