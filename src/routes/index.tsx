@@ -15,7 +15,8 @@ function Index() {
   return (
     <>
       {/* Hero */}
-      <section className="mx-auto max-w-7xl px-6 py-12 md:py-24">
+      <section className="relative mx-auto max-w-7xl px-6 py-12 md:py-24">
+        <HeroSideMark />
         <div className="grid items-center gap-12 md:grid-cols-2">
           <div className="space-y-6 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
