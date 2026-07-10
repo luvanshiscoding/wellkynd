@@ -1,24 +1,258 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, Leaf, ShieldCheck, Sparkles } from "lucide-react";
+import heroImage from "@/assets/hero.jpg";
+import founderImage from "@/assets/founder.jpg";
+import { ProductCard } from "@/components/product-card";
+import { healthGoals, products } from "@/lib/products";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const bestSellers = products.filter((p) => p.bestSeller).slice(0, 4);
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <>
+      {/* Hero */}
+      <section className="mx-auto max-w-7xl px-6 py-12 md:py-24">
+        <div className="grid items-center gap-12 md:grid-cols-2">
+          <div className="space-y-6">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+              Gut Health · Vitality · Ritual
+            </p>
+            <h1 className="max-w-[18ch] text-balance text-4xl font-medium leading-[1.05] tracking-tight text-foreground md:text-6xl">
+              Cultivating gut harmony through ancient wisdom.
+            </h1>
+            <p className="max-w-[48ch] text-pretty text-base text-foreground/80 md:text-lg">
+              Ethically sourced, bioavailable supplements designed by a certified gut health coach to
+              restore your inner ecosystem from the ground up.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Link
+                to="/shop"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)]"
+              >
+                Shop the Collection <ArrowRight className="size-4" />
+              </Link>
+              <Link
+                to="/about"
+                className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-foreground ring-1 ring-border transition-colors hover:bg-muted"
+              >
+                Our Method
+              </Link>
+            </div>
+          </div>
+          <div className="overflow-hidden rounded-3xl ring-1 ring-border/60">
+            <img
+              src={heroImage}
+              alt="Amber glass apothecary bottles on warm linen"
+              width={1600}
+              height={1408}
+              className="aspect-[4/5] w-full object-cover md:aspect-[5/6]"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Shop by health goal */}
+      <section className="border-y border-border/60 bg-[color-mix(in_oklab,var(--secondary)_20%,transparent)]">
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 px-6 py-14">
+          <p className="text-xs font-semibold uppercase tracking-widest text-accent">
+            Shop by health goal
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            {healthGoals.map((g) => (
+              <Link
+                key={g}
+                to="/shop"
+                search={{ goal: g }}
+                className="rounded-full bg-background px-5 py-2 text-sm font-medium ring-1 ring-border transition-colors hover:bg-primary hover:text-primary-foreground hover:ring-primary"
+              >
+                {g}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Best sellers */}
+      <section className="mx-auto max-w-7xl px-6 py-20">
+        <div className="mb-10 flex items-end justify-between">
+          <h2 className="text-3xl font-medium tracking-tight md:text-4xl">Apothecary Essentials</h2>
+          <Link
+            to="/shop"
+            className="border-b border-border pb-1 text-sm font-medium text-foreground hover:border-primary hover:text-primary"
+          >
+            View all products
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 gap-6 md:grid-cols-4 md:gap-8">
+          {bestSellers.map((p) => (
+            <ProductCard key={p.slug} product={p} />
+          ))}
+        </div>
+      </section>
+
+      {/* Why choose us */}
+      <section className="border-y border-border/60 bg-card">
+        <div className="mx-auto grid max-w-7xl gap-12 px-6 py-20 md:grid-cols-3">
+          <Pillar
+            icon={<ShieldCheck className="size-5" />}
+            index="01"
+            title="Science-backed purity"
+            body="Every ingredient is third-party tested for heavy metals and contaminants to ensure pharmaceutical-grade safety."
+          />
+          <Pillar
+            icon={<Leaf className="size-5" />}
+            index="02"
+            title="Bioavailable focus"
+            body="We use specific molecular forms your body can actually absorb — so no ingredient goes to waste."
+          />
+          <Pillar
+            icon={<Sparkles className="size-5" />}
+            index="03"
+            title="Whole-body synergy"
+            body="Our formulas consider the gut-brain axis, treating root causes rather than temporary symptoms."
+          />
+        </div>
+      </section>
+
+      {/* Testimonials + Founder */}
+      <section className="bg-[color-mix(in_oklab,var(--secondary)_18%,transparent)]">
+        <div className="mx-auto grid max-w-7xl gap-16 px-6 py-20 lg:grid-cols-3">
+          <div className="lg:col-span-2 space-y-10">
+            <div>
+              <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-accent">
+                Client stories
+              </p>
+              <h2 className="text-3xl font-medium tracking-tight md:text-4xl">
+                Real restoration journeys.
+              </h2>
+            </div>
+            <div className="space-y-10">
+              <Testimonial
+                quote="After years of chronic bloating, the Biome protocol changed my daily quality of life within weeks. I feel light again."
+                author="Meera R., Mumbai"
+              />
+              <Testimonial
+                quote="The transparency of ingredients won me over. I've never felt more supported in a wellness journey."
+                author="Rohan S., Bangalore"
+              />
+            </div>
+          </div>
+          <div className="rounded-3xl bg-background p-6 ring-1 ring-border/60">
+            <img
+              src={founderImage}
+              alt="Punita Tandon, Gut Health Coach"
+              width={1000}
+              height={1200}
+              loading="lazy"
+              className="mb-6 aspect-square w-full rounded-2xl object-cover"
+            />
+            <h3 className="text-lg font-medium">Meet Punita Tandon</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              A certified functional gut health coach helping you find balance through
+              evidence-based nutrition and high-potency apothecary staples.
+            </p>
+            <Link
+              to="/about"
+              className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-accent"
+            >
+              My philosophy <ArrowRight className="size-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ preview */}
+      <section className="mx-auto max-w-3xl px-6 py-20">
+        <h2 className="mb-10 text-center text-2xl font-medium md:text-3xl">Common questions</h2>
+        <div className="space-y-3">
+          {[
+            "How soon will I see results?",
+            "Are these products safe during pregnancy?",
+            "What is your shipping and returns policy?",
+          ].map((q) => (
+            <Link
+              key={q}
+              to="/faq"
+              className="flex items-center justify-between rounded-2xl bg-card px-6 py-5 ring-1 ring-border/60 transition-colors hover:bg-muted"
+            >
+              <span className="text-sm font-medium">{q}</span>
+              <span className="text-primary">+</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Newsletter */}
+      <section className="bg-[color-mix(in_oklab,var(--primary)_15%,transparent)]">
+        <div className="mx-auto max-w-2xl px-6 py-20 text-center">
+          <h2 className="text-3xl font-medium tracking-tight md:text-4xl">
+            Gut-friendly rituals to your inbox.
+          </h2>
+          <p className="mx-auto mt-4 max-w-md text-sm text-foreground/70">
+            Weekly tips on microbiome health, seasonal protocols, and exclusive shop drops.
+          </p>
+          <form
+            className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row"
+            onSubmit={(e) => e.preventDefault()}
+          >
+            <input
+              type="email"
+              required
+              placeholder="Your email address"
+              className="flex-1 rounded-full bg-background px-5 py-3 text-sm ring-1 ring-border outline-none focus:ring-primary"
+            />
+            <button
+              type="submit"
+              className="rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background transition-colors hover:bg-accent"
+            >
+              Subscribe
+            </button>
+          </form>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function Pillar({
+  icon,
+  index,
+  title,
+  body,
+}: {
+  icon: React.ReactNode;
+  index: string;
+  title: string;
+  body: string;
+}) {
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-3">
+        <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary">
+          {icon}
+        </span>
+        <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          {index}
+        </span>
+      </div>
+      <h3 className="text-lg font-medium">{title}</h3>
+      <p className="max-w-[40ch] text-sm leading-relaxed text-muted-foreground">{body}</p>
     </div>
+  );
+}
+
+function Testimonial({ quote, author }: { quote: string; author: string }) {
+  return (
+    <blockquote className="border-l-2 border-primary pl-8">
+      <p className="text-pretty text-lg italic leading-relaxed text-foreground/90 md:text-xl">
+        “{quote}”
+      </p>
+      <cite className="mt-3 block text-sm font-medium not-italic text-muted-foreground">
+        — {author}
+      </cite>
+    </blockquote>
   );
 }

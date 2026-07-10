@@ -1,0 +1,143 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { z } from "zod";
+import { ProductCard } from "@/components/product-card";
+import { healthGoals, products, categories } from "@/lib/products";
+
+const shopSearchSchema = z.object({
+  goal: z.string().optional(),
+  category: z.string().optional(),
+  q: z.string().optional(),
+});
+
+export const Route = createFileRoute("/shop")({
+  validateSearch: shopSearchSchema,
+  head: () => ({
+    meta: [
+      { title: "Shop — Punita Tandon Apothecary" },
+      {
+        name: "description",
+        content:
+          "Browse the full apothecary: probiotics, digestive bitters, immunity elixirs, and rituals for a happy gut.",
+      },
+      { property: "og:title", content: "Shop — Punita Tandon Apothecary" },
+      {
+        property: "og:description",
+        content: "Premium gut health supplements, teas and rituals — shop the full collection.",
+      },
+    ],
+  }),
+  component: ShopPage,
+});
+
+function ShopPage() {
+  const search = Route.useSearch();
+  const [query, setQuery] = useState(search.q ?? "");
+  const [goal, setGoal] = useState<string | undefined>(search.goal);
+  const [category, setCategory] = useState<string | undefined>(search.category);
+  const [sort, setSort] = useState<"featured" | "price-asc" | "price-desc">("featured");
+
+  const filtered = useMemo(() => {
+    let list = [...products];
+    if (query.trim()) {
+      const q = query.toLowerCase();
+      list = list.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.tagline.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q),
+      );
+    }
+    if (goal) list = list.filter((p) => p.goals.includes(goal));
+    if (category) list = list.filter((p) => p.category === category);
+    if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
+    if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
+    return list;
+  }, [query, goal, category, sort]);
+
+  return (
+    <div className="mx-auto max-w-7xl px-6 py-16">
+      <header className="mb-12 max-w-2xl">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+          The Apothecary
+        </p>
+        <h1 className="mt-3 text-4xl font-medium tracking-tight md:text-5xl">Shop all products</h1>
+        <p className="mt-4 text-base text-muted-foreground">
+          Every formula is designed by Punita, third-party tested, and made without unnecessary
+          fillers.
+        </p>
+      </header>
+
+      <div className="mb-10 grid gap-4 md:grid-cols-[1fr_auto_auto]">
+        <input
+          type="search"
+          placeholder="Search products..."
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="rounded-full bg-background px-5 py-3 text-sm ring-1 ring-border outline-none focus:ring-primary"
+        />
+        <select
+          value={category ?? ""}
+          onChange={(e) => setCategory(e.target.value || undefined)}
+          className="rounded-full bg-background px-4 py-3 text-sm ring-1 ring-border focus:ring-primary"
+        >
+          <option value="">All categories</option>
+          {categories.map((c) => (
+            <option key={c.slug} value={c.name}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <select
+          value={sort}
+          onChange={(e) => setSort(e.target.value as typeof sort)}
+          className="rounded-full bg-background px-4 py-3 text-sm ring-1 ring-border focus:ring-primary"
+        >
+          <option value="featured">Sort: Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </select>
+      </div>
+
+      <div className="mb-10 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setGoal(undefined)}
+          className={`rounded-full px-4 py-1.5 text-xs font-medium ring-1 transition-colors ${
+            !goal
+              ? "bg-primary text-primary-foreground ring-primary"
+              : "bg-background ring-border hover:bg-muted"
+          }`}
+        >
+          All goals
+        </button>
+        {healthGoals.map((g) => (
+          <button
+            key={g}
+            type="button"
+            onClick={() => setGoal(g === goal ? undefined : g)}
+            className={`rounded-full px-4 py-1.5 text-xs font-medium ring-1 transition-colors ${
+              g === goal
+                ? "bg-primary text-primary-foreground ring-primary"
+                : "bg-background ring-border hover:bg-muted"
+            }`}
+          >
+            {g}
+          </button>
+        ))}
+      </div>
+
+      {filtered.length === 0 ? (
+        <p className="py-24 text-center text-sm text-muted-foreground">
+          No products match those filters.
+        </p>
+      ) : (
+        <div className="grid grid-cols-2 gap-6 md:grid-cols-3 md:gap-8 lg:grid-cols-4">
+          {filtered.map((p) => (
+            <ProductCard key={p.slug} product={p} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

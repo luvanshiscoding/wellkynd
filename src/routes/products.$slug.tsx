@@ -1,0 +1,193 @@
+import { createFileRoute, notFound, useNavigate, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
+import { formatINR, getProduct, products, type Product } from "@/lib/products";
+import { ProductCard } from "@/components/product-card";
+import { useCart } from "@/lib/cart";
+
+export const Route = createFileRoute("/products/$slug")({
+  loader: ({ params }) => {
+    const product = getProduct(params.slug);
+    if (!product) throw notFound();
+    return { product } as { product: Product };
+  },
+  head: ({ loaderData }) => {
+    if (!loaderData) {
+      return {
+        meta: [
+          { title: "Product not found — Punita Tandon" },
+          { name: "robots", content: "noindex" },
+        ],
+      };
+    }
+    const { product } = loaderData;
+    return {
+      meta: [
+        { title: `${product.name} — Punita Tandon` },
+        { name: "description", content: product.description },
+        { property: "og:title", content: `${product.name} — Punita Tandon` },
+        { property: "og:description", content: product.description },
+        { property: "og:image", content: product.image },
+        { name: "twitter:image", content: product.image },
+      ],
+    };
+  },
+  component: ProductPage,
+  notFoundComponent: ProductNotFound,
+});
+
+function ProductPage() {
+  const { product } = Route.useLoaderData() as { product: Product };
+  const [qty, setQty] = useState(1);
+  const { add } = useCart();
+  const navigate = useNavigate();
+  const [added, setAdded] = useState(false);
+
+  const related = products.filter((p) => p.slug !== product.slug).slice(0, 4);
+
+  return (
+    <div className="mx-auto max-w-7xl px-6 py-12">
+      <nav className="mb-8 text-xs uppercase tracking-widest text-muted-foreground">
+        <Link to="/shop" className="hover:text-primary">
+          Shop
+        </Link>
+        <span className="mx-2">/</span>
+        <span>{product.category}</span>
+      </nav>
+
+      <div className="grid gap-12 md:grid-cols-2">
+        <div className="overflow-hidden rounded-3xl bg-card ring-1 ring-border/60">
+          <img
+            src={product.image}
+            alt={product.name}
+            width={900}
+            height={1100}
+            className="aspect-[4/5] w-full object-cover"
+          />
+        </div>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+            {product.category}
+          </p>
+          <h1 className="mt-3 text-3xl font-medium tracking-tight md:text-4xl">{product.name}</h1>
+          <p className="mt-2 text-lg text-muted-foreground">{product.tagline}</p>
+          <p className="mt-6 text-2xl font-semibold">{formatINR(product.price)}</p>
+          <p className="mt-6 max-w-prose text-base text-foreground/85">{product.description}</p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="inline-flex items-center rounded-full bg-background ring-1 ring-border">
+              <button
+                type="button"
+                onClick={() => setQty((q) => Math.max(1, q - 1))}
+                className="grid size-10 place-items-center rounded-full hover:bg-muted"
+                aria-label="Decrease quantity"
+              >
+                <Minus className="size-4" />
+              </button>
+              <span className="w-8 text-center text-sm font-medium">{qty}</span>
+              <button
+                type="button"
+                onClick={() => setQty((q) => Math.min(product.stock, q + 1))}
+                className="grid size-10 place-items-center rounded-full hover:bg-muted"
+                aria-label="Increase quantity"
+              >
+                <Plus className="size-4" />
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                add(product.slug, qty);
+                setAdded(true);
+                setTimeout(() => setAdded(false), 1600);
+              }}
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)]"
+            >
+              {added ? (
+                <>
+                  <Check className="size-4" /> Added
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="size-4" /> Add to Cart
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                add(product.slug, qty);
+                void navigate({ to: "/cart" });
+              }}
+              className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-foreground ring-1 ring-border transition-colors hover:bg-muted"
+            >
+              Buy Now
+            </button>
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">
+            {product.stock > 10
+              ? "In stock — ships within 2 business days"
+              : `Only ${product.stock} left in stock`}
+          </p>
+
+          <div className="mt-10 grid gap-8">
+            <Section title="Benefits">
+              <ul className="space-y-2">
+                {product.benefits.map((b) => (
+                  <li key={b} className="flex items-start gap-2 text-sm text-foreground/85">
+                    <Check className="mt-0.5 size-4 text-primary" /> {b}
+                  </li>
+                ))}
+              </ul>
+            </Section>
+            <Section title="Ingredients">
+              <ul className="list-disc space-y-1 pl-5 text-sm text-foreground/85">
+                {product.ingredients.map((i) => (
+                  <li key={i}>{i}</li>
+                ))}
+              </ul>
+            </Section>
+            <Section title="How to use">
+              <p className="text-sm text-foreground/85">{product.usage}</p>
+            </Section>
+          </div>
+        </div>
+      </div>
+
+      <section className="mt-24">
+        <h2 className="mb-8 text-2xl font-medium tracking-tight">You may also love</h2>
+        <div className="grid grid-cols-2 gap-6 md:grid-cols-4 md:gap-8">
+          {related.map((p) => (
+            <ProductCard key={p.slug} product={p} />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent">{title}</p>
+      {children}
+    </div>
+  );
+}
+
+function ProductNotFound() {
+  return (
+    <div className="mx-auto max-w-md px-6 py-32 text-center">
+      <h1 className="text-2xl font-medium">Product not found</h1>
+      <p className="mt-3 text-sm text-muted-foreground">
+        The product you're looking for doesn't exist or is no longer available.
+      </p>
+      <Link
+        to="/shop"
+        className="mt-6 inline-flex rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
+      >
+        Back to shop
+      </Link>
+    </div>
+  );
+}

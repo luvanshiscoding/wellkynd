@@ -1,0 +1,75 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+
+export const Route = createFileRoute("/faq")({
+  head: () => ({
+    meta: [
+      { title: "FAQ — Punita Tandon" },
+      {
+        name: "description",
+        content: "Answers to common questions about our products, shipping, and coaching.",
+      },
+      { property: "og:title", content: "FAQ — Punita Tandon" },
+      { property: "og:description", content: "Common questions, thoughtfully answered." },
+    ],
+  }),
+  component: FaqPage,
+});
+
+const faqs = [
+  {
+    q: "How soon will I see results?",
+    a: "Many customers notice improvements in digestion and energy within 2–3 weeks. Deeper microbiome shifts typically take 8–12 weeks.",
+  },
+  {
+    q: "Are these products safe during pregnancy or breastfeeding?",
+    a: "Some are, some are not. Please consult your healthcare provider before starting any supplement during pregnancy or breastfeeding.",
+  },
+  {
+    q: "Do you ship across India?",
+    a: "Yes. We ship to all serviceable pincodes in India. Free shipping on orders above ₹1,500.",
+  },
+  {
+    q: "Are the products third-party tested?",
+    a: "Every batch is tested for heavy metals, microbial safety, and label accuracy by independent NABL-accredited labs.",
+  },
+  {
+    q: "Can I book a 1:1 coaching session with Punita?",
+    a: "Yes — please reach out via the Contact page for availability and pricing.",
+  },
+];
+
+function FaqPage() {
+  const [open, setOpen] = useState<number | null>(0);
+  return (
+    <div className="mx-auto max-w-3xl px-6 py-20">
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Support</p>
+      <h1 className="mt-3 text-4xl font-medium tracking-tight md:text-5xl">Frequently asked</h1>
+
+      <div className="mt-12 space-y-3">
+        {faqs.map((f, i) => {
+          const isOpen = open === i;
+          return (
+            <div key={f.q} className="rounded-2xl bg-card ring-1 ring-border/60">
+              <button
+                type="button"
+                onClick={() => setOpen(isOpen ? null : i)}
+                className="flex w-full items-center justify-between px-6 py-5 text-left"
+                aria-expanded={isOpen}
+              >
+                <span className="text-sm font-medium">{f.q}</span>
+                <ChevronDown
+                  className={`size-4 text-primary transition-transform ${isOpen ? "rotate-180" : ""}`}
+                />
+              </button>
+              {isOpen ? (
+                <p className="px-6 pb-6 text-sm leading-relaxed text-foreground/80">{f.a}</p>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

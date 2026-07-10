@@ -1,0 +1,115 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { z } from "zod";
+
+export const Route = createFileRoute("/contact")({
+  head: () => ({
+    meta: [
+      { title: "Contact — Punita Tandon" },
+      {
+        name: "description",
+        content: "Questions about products, coaching, or orders? We usually reply within a business day.",
+      },
+      { property: "og:title", content: "Contact — Punita Tandon" },
+      { property: "og:description", content: "Reach the Punita Tandon team." },
+    ],
+  }),
+  component: ContactPage,
+});
+
+const contactSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  email: z.string().trim().email().max(255),
+  message: z.string().trim().min(1).max(2000),
+});
+
+function ContactPage() {
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  return (
+    <div className="mx-auto max-w-4xl px-6 py-20">
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Get in touch</p>
+      <h1 className="mt-3 text-4xl font-medium tracking-tight md:text-5xl">
+        We'd love to hear from you.
+      </h1>
+      <p className="mt-4 max-w-prose text-base text-muted-foreground">
+        Whether you have a question about a product, want to book a coaching session, or need
+        help with an order — send us a note.
+      </p>
+
+      <form
+        className="mt-12 grid gap-6"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const form = new FormData(e.currentTarget);
+          const result = contactSchema.safeParse({
+            name: form.get("name"),
+            email: form.get("email"),
+            message: form.get("message"),
+          });
+          if (!result.success) {
+            setError(result.error.issues[0]?.message ?? "Please check the form.");
+            return;
+          }
+          setError(null);
+          setSent(true);
+        }}
+      >
+        <div className="grid gap-6 md:grid-cols-2">
+          <Field label="Your name" name="name" />
+          <Field label="Email" name="email" type="email" />
+        </div>
+        <div>
+          <label className="mb-2 block text-xs font-semibold uppercase tracking-widest text-accent">
+            Message
+          </label>
+          <textarea
+            name="message"
+            rows={6}
+            required
+            maxLength={2000}
+            className="w-full rounded-2xl bg-background px-4 py-3 text-sm ring-1 ring-border outline-none focus:ring-primary"
+          />
+        </div>
+        {error ? <p className="text-sm text-destructive">{error}</p> : null}
+        {sent ? (
+          <p className="text-sm text-primary">Thanks — we'll be in touch shortly.</p>
+        ) : null}
+        <div>
+          <button
+            type="submit"
+            className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)]"
+          >
+            Send message
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function Field({
+  label,
+  name,
+  type = "text",
+}: {
+  label: string;
+  name: string;
+  type?: string;
+}) {
+  return (
+    <div>
+      <label className="mb-2 block text-xs font-semibold uppercase tracking-widest text-accent">
+        {label}
+      </label>
+      <input
+        name={name}
+        type={type}
+        required
+        maxLength={255}
+        className="w-full rounded-full bg-background px-5 py-3 text-sm ring-1 ring-border outline-none focus:ring-primary"
+      />
+    </div>
+  );
+}
