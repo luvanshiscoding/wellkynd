@@ -17,12 +17,12 @@ function Index() {
       {/* Hero */}
       <section className="mx-auto max-w-7xl px-6 py-12 md:py-24">
         <div className="grid items-center gap-12 md:grid-cols-2">
-          <div className="space-y-6">
-            <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+          <div className="space-y-6 text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
               Gut Health · Vitality · Ritual
             </p>
             <TypewriterHeading text="Cultivating gut harmony through ancient wisdom." />
-            <p className="max-w-[48ch] text-pretty text-base text-foreground/80 md:text-lg">
+            <p className="mx-auto max-w-[48ch] text-pretty text-base text-foreground/80 md:text-lg">
               Ethically sourced, bioavailable supplements designed by a certified gut health coach to
               restore your inner ecosystem from the ground up.
             </p>
@@ -195,18 +195,31 @@ function TypewriterHeading({ text }: { text: string }) {
     if (displayed.length < text.length) {
       const timeout = setTimeout(() => {
         setDisplayed(text.slice(0, displayed.length + 1));
-      }, 55);
+      }, 85);
       return () => clearTimeout(timeout);
     }
     setFinished(true);
   }, [displayed, text]);
 
+  const renderText = (value: string) => {
+    const accent = "gut harmony";
+    const idx = value.indexOf(accent);
+    if (idx === -1) return value;
+    return (
+      <>
+        {value.slice(0, idx)}
+        <span className="typewriter-accent">{accent}</span>
+        {value.slice(idx + accent.length)}
+      </>
+    );
+  };
+
   return (
     <h1
       data-finished={finished}
-      className="typewriter-heading max-w-[18ch] text-balance text-4xl font-medium leading-[1.05] tracking-tight text-foreground md:text-6xl"
+      className="typewriter-heading text-balance text-center text-4xl font-medium leading-[1.1] tracking-tight text-foreground md:text-6xl lg:text-7xl"
     >
-      {displayed}
+      {renderText(displayed)}
       <span
         className={`typewriter-cursor ${finished ? "typewriter-cursor--fade" : ""}`}
         aria-hidden="true"
