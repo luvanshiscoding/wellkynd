@@ -14,8 +14,48 @@ function Index() {
   return (
     <>
       {/* Hero */}
-      <section className="mx-auto max-w-7xl px-6 py-12 md:py-24">
-        <div className="grid items-center gap-12 md:grid-cols-2">
+      <section className="relative overflow-hidden">
+        {/* Ambient background: soft floating blobs + subtle grain */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+          <div
+            className="blob"
+            style={{
+              top: "-6rem",
+              left: "-4rem",
+              width: "22rem",
+              height: "22rem",
+              background:
+                "radial-gradient(circle at 30% 30%, color-mix(in oklab, var(--sage) 65%, transparent), transparent 70%)",
+              animationDelay: "0s",
+            }}
+          />
+          <div
+            className="blob"
+            style={{
+              top: "10%",
+              right: "-6rem",
+              width: "26rem",
+              height: "26rem",
+              background:
+                "radial-gradient(circle at 60% 40%, color-mix(in oklab, var(--earth) 55%, transparent), transparent 70%)",
+              animationDelay: "-5s",
+            }}
+          />
+          <div
+            className="blob"
+            style={{
+              bottom: "-8rem",
+              left: "30%",
+              width: "20rem",
+              height: "20rem",
+              background:
+                "radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--stone) 60%, transparent), transparent 70%)",
+              animationDelay: "-9s",
+            }}
+          />
+          <div className="grain-overlay" />
+        </div>
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-12 md:grid-cols-2 md:py-24">
           <div className="space-y-6">
             <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-accent">
               Gut Health · Vitality · Ritual
@@ -45,7 +85,6 @@ function Index() {
               className="aspect-[4/5] w-full object-cover md:aspect-[5/6]"
             />
           </div>
-        </div>
       </section>
 
       {/* Shop by health goal */}
