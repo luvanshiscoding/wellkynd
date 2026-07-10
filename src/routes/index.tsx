@@ -190,8 +190,22 @@ function Index() {
 function TypewriterHeading({ text }: { text: string }) {
   const [displayed, setDisplayed] = useState("");
   const [finished, setFinished] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mq.matches);
+    const onChange = () => setReducedMotion(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setDisplayed(text);
+      setFinished(true);
+      return;
+    }
     if (displayed.length < text.length) {
       const timeout = setTimeout(() => {
         setDisplayed(text.slice(0, displayed.length + 1));
@@ -199,7 +213,7 @@ function TypewriterHeading({ text }: { text: string }) {
       return () => clearTimeout(timeout);
     }
     setFinished(true);
-  }, [displayed, text]);
+  }, [displayed, text, reducedMotion]);
 
   const renderText = (value: string) => {
     const accent = "gut harmony";
@@ -216,14 +230,20 @@ function TypewriterHeading({ text }: { text: string }) {
 
   return (
     <h1
+      aria-label={text}
       data-finished={finished}
       className="typewriter-heading text-balance text-center text-4xl font-medium leading-[1.1] tracking-tight text-foreground md:text-6xl lg:text-7xl"
     >
-      {renderText(displayed)}
-      <span
-        className={`typewriter-cursor ${finished ? "typewriter-cursor--fade" : ""}`}
-        aria-hidden="true"
-      />
+      <span className="typewriter-reserve" aria-hidden="true">
+        {renderText(text)}
+      </span>
+      <span className="typewriter-visible">
+        {renderText(displayed)}
+        <span
+          className={`typewriter-cursor ${finished ? "typewriter-cursor--fade" : ""}`}
+          aria-hidden="true"
+        />
+      </span>
     </h1>
   );
 }
