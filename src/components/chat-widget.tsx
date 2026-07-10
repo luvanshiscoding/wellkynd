@@ -15,7 +15,7 @@ const WELCOME: ChatMessage = {
   id: "welcome",
   role: "assistant",
   content:
-    "Hi, I'm Bloom 🌿 — your gut-health assistant. Ask me for quick wellness tips or product suggestions for bloating, digestion, sleep, and daily rituals.",
+    "Hi, I'm Bloom 🌿 — your fitness and gut-health coach. Ask me for food habits, wellness tips, or product picks for digestion, energy, sleep, and daily rituals.",
 };
 
 export function ChatWidget() {
@@ -101,7 +101,7 @@ export function ChatWidget() {
               </span>
               <div>
                 <p className="text-sm font-semibold text-foreground">Bloom</p>
-                <p className="text-xs text-muted-foreground">Gut health concierge</p>
+                <p className="text-xs text-muted-foreground">Fitness & gut coach</p>
               </div>
             </div>
             <button
@@ -204,7 +204,7 @@ export function ChatWidget() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about gut health…"
+              placeholder="Ask about food habits or wellness…"
               className="flex-1 rounded-full border border-border bg-background px-4 py-2 text-sm outline-none focus:border-primary"
               disabled={isLoading}
             />
