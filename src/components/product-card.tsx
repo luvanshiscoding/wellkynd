@@ -1,12 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import { formatINR, type Product } from "@/lib/products";
+import { useReveal } from "@/hooks/use-reveal";
+import { cn } from "@/lib/utils";
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
+  const { ref, inView } = useReveal<HTMLAnchorElement>();
   return (
     <Link
       to="/products/$slug"
       params={{ slug: product.slug }}
-      className="group block"
+      ref={ref}
+      className={cn("group block reveal", inView && "in-view")}
+      style={{ animationDelay: `${(index % 4) * 90}ms` }}
     >
       <div className="mb-4 overflow-hidden rounded-2xl bg-card ring-1 ring-border/60">
         <img
