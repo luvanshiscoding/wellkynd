@@ -1,7 +1,17 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { formatINR } from "@/lib/products";
+import { createRazorpayOrder, verifyRazorpayPayment } from "@/lib/razorpay.functions";
+import { RAZORPAY_KEY_ID } from "@/lib/razorpay-config";
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
+  }
+}
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -14,9 +24,67 @@ export const Route = createFileRoute("/cart")({
 });
 
 function CartPage() {
-  const { detailedItems, subtotal, setQty, remove, count } = useCart();
+  const { detailedItems, items, subtotal, setQty, remove, count, clear } = useCart();
+  const createOrder = useServerFn(createRazorpayOrder);
+  const verifyPayment = useServerFn(verifyRazorpayPayment);
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const shipping = subtotal >= 1500 || subtotal === 0 ? 0 : 99;
   const total = subtotal + shipping;
+
+  async function handleCheckout() {
+    if (count === 0 || loading) return;
+    setError(null);
+    setLoading(true);
+    try {
+      if (typeof window === "undefined" || !window.Razorpay) {
+        // Give the script a moment to load if user was fast
+        await new Promise((r) => setTimeout(r, 400));
+      }
+      if (!window.Razorpay) throw new Error("Payment SDK failed to load. Please refresh and try again.");
+
+      const order = await createOrder({ data: { items } });
+
+      const rz = new window.Razorpay({
+        key: RAZORPAY_KEY_ID,
+        amount: order.amount,
+        currency: order.currency,
+        order_id: order.orderId,
+        name: "Punita Tandon",
+        description: "Gut Health Apothecary",
+        theme: { color: "#3d2f1f" },
+        handler: async (response: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
+          try {
+            await verifyPayment({ data: response });
+            clear();
+            void navigate({
+              to: "/checkout/success",
+              search: {
+                payment_id: response.razorpay_payment_id,
+                order_id: response.razorpay_order_id,
+              },
+            });
+          } catch (err) {
+            console.error(err);
+            setError("Payment verification failed. If you were charged, please contact us.");
+          }
+        },
+        modal: {
+          ondismiss: () => setLoading(false),
+        },
+      });
+      rz.open();
+    } catch (err) {
+      console.error(err);
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setLoading(false);
+    }
+  }
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-16">
@@ -114,17 +182,19 @@ function CartPage() {
                 Add {formatINR(1500 - subtotal)} more to get free shipping.
               </p>
             ) : null}
+            {error ? (
+              <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</p>
+            ) : null}
             <button
               type="button"
-              onClick={() =>
-                alert("Checkout coming next — payment integration goes here.")
-              }
-              className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)]"
+              onClick={handleCheckout}
+              disabled={loading}
+              className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)] disabled:opacity-60"
             >
-              Checkout
+              {loading ? "Processing…" : "Checkout"}
             </button>
             <p className="mt-3 text-center text-[10px] uppercase tracking-widest text-muted-foreground">
-              Secure checkout · Encrypted
+              Test mode · Secured by Razorpay
             </p>
           </aside>
         </div>
