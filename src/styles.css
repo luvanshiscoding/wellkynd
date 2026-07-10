@@ -64,6 +64,7 @@
   --color-bark: var(--bark);
   --color-stone: var(--stone);
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
 }
 
 :root {
