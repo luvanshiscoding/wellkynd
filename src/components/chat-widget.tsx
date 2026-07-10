@@ -2,6 +2,71 @@ import { MessageCircle, Send, X, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { Link } from "@tanstack/react-router";
+import { products, formatINR } from "@/lib/products";
+
+const productBySlug = new Map(products.map((p) => [p.slug, p]));
+
+function ProductCard({ slug, onNavigate }: { slug: string; onNavigate: () => void }) {
+  const p = productBySlug.get(slug);
+  if (!p) return null;
+  return (
+    <Link
+      to="/products/$slug"
+      params={{ slug: p.slug }}
+      onClick={onNavigate}
+      className="mt-2 flex items-center gap-3 rounded-xl border border-border bg-background p-2 shadow-sm transition hover:border-primary/40 hover:shadow-md"
+    >
+      <img
+        src={p.image}
+        alt={p.name}
+        className="size-14 shrink-0 rounded-lg object-cover"
+      />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold text-foreground">{p.name}</p>
+        <p className="truncate text-xs text-muted-foreground">{p.tagline}</p>
+        <p className="text-xs font-medium text-primary">{formatINR(p.price)}</p>
+      </div>
+    </Link>
+  );
+}
+
+function renderAssistantContent(text: string, onNavigate: () => void) {
+  const parts = text.split(/(\[\[product:[a-z0-9-]+\]\])/gi);
+  return parts.map((part, i) => {
+    const match = /^\[\[product:([a-z0-9-]+)\]\]$/i.exec(part);
+    if (match) {
+      return <ProductCard key={i} slug={match[1]} onNavigate={onNavigate} />;
+    }
+    if (!part.trim()) return null;
+    return (
+      <div
+        key={i}
+        className="prose prose-sm max-w-none prose-p:my-1.5 prose-ul:my-1.5 prose-li:my-0 prose-a:text-primary prose-a:font-medium"
+      >
+        <ReactMarkdown
+          components={{
+            a: ({ href, children }) => {
+              if (href?.startsWith("/")) {
+                return (
+                  <Link to={href} onClick={onNavigate}>
+                    {children}
+                  </Link>
+                );
+              }
+              return (
+                <a href={href} target="_blank" rel="noopener noreferrer">
+                  {children}
+                </a>
+              );
+            },
+          }}
+        >
+          {part}
+        </ReactMarkdown>
+      </div>
+    );
+  });
+}
 
 type ChatMessage = { id: string; role: "user" | "assistant"; content: string };
 
@@ -135,27 +200,8 @@ export function ChatWidget() {
                       {isUser ? (
                         <p className="whitespace-pre-wrap">{text}</p>
                       ) : (
-                        <div className="prose prose-sm max-w-none prose-p:my-1.5 prose-ul:my-1.5 prose-li:my-0 prose-a:text-primary prose-a:font-medium">
-                          <ReactMarkdown
-                            components={{
-                              a: ({ href, children }) => {
-                                if (href?.startsWith("/")) {
-                                  return (
-                                    <Link to={href} onClick={() => setOpen(false)}>
-                                      {children}
-                                    </Link>
-                                  );
-                                }
-                                return (
-                                  <a href={href} target="_blank" rel="noopener noreferrer">
-                                    {children}
-                                  </a>
-                                );
-                              },
-                            }}
-                          >
-                            {text}
-                          </ReactMarkdown>
+                        <div className="space-y-1">
+                          {renderAssistantContent(text, () => setOpen(false))}
                         </div>
                       )}
                     </div>
