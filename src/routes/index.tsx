@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Leaf, ShieldCheck, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
 import heroImage from "@/assets/hero.jpg";
 
 import { ProductCard } from "@/components/product-card";
@@ -20,11 +21,7 @@ function Index() {
             <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-accent">
               Gut Health · Vitality · Ritual
             </p>
-            <h1 className="max-w-[18ch] text-balance text-4xl font-medium leading-[1.05] tracking-tight text-foreground md:text-6xl">
-              Cultivating{" "}
-              <span className="hero-highlight">gut harmony</span>{" "}
-              through ancient wisdom.
-            </h1>
+            <TypewriterHeading text="Cultivating gut harmony through ancient wisdom." />
             <p className="max-w-[48ch] text-pretty text-base text-foreground/80 md:text-lg">
               Ethically sourced, bioavailable supplements designed by a certified gut health coach to
               restore your inner ecosystem from the ground up.
@@ -187,6 +184,34 @@ function Index() {
         </div>
       </section>
     </>
+  );
+}
+
+function TypewriterHeading({ text }: { text: string }) {
+  const [displayed, setDisplayed] = useState("");
+  const [finished, setFinished] = useState(false);
+
+  useEffect(() => {
+    if (displayed.length < text.length) {
+      const timeout = setTimeout(() => {
+        setDisplayed(text.slice(0, displayed.length + 1));
+      }, 55);
+      return () => clearTimeout(timeout);
+    }
+    setFinished(true);
+  }, [displayed, text]);
+
+  return (
+    <h1
+      data-finished={finished}
+      className="typewriter-heading max-w-[18ch] text-balance text-4xl font-medium leading-[1.05] tracking-tight text-foreground md:text-6xl"
+    >
+      {displayed}
+      <span
+        className={`typewriter-cursor ${finished ? "typewriter-cursor--fade" : ""}`}
+        aria-hidden="true"
+      />
+    </h1>
   );
 }
 
