@@ -15,7 +15,7 @@ const gutHealthPrimer = [
   },
   {
     topic: "The gut-immune connection",
-    body: "About 70% of the immune system lives in the gut lining. A healthy gut barrier keeps pathogens out and trains immune cells to respond appropriately. Support it with fermented foods, colorful plants, quality sleep, and stress management. Elderberry, amla, tulsi, and giloy are traditional botanicals for seasonal immune resilience.",
+    body: "About 70% of the immune system lives in the gut lining. A healthy gut barrier keeps pathogens out and trains immune cells to respond appropriately. Support it with fermented foods, colorful plants, quality sleep, and stress management. Elderberry, amla, tulsi, and giloy are traditional herbs for seasonal immune resilience.",
   },
   {
     topic: "Sleep, magnesium, and the gut",
@@ -26,12 +26,12 @@ const gutHealthPrimer = [
     body: "Your liver, kidneys, and gut are your detox organs. 'Detox' supplements do not replace them — they support elimination. Bentonite clay and psyllium can gently bind everyday toxins in the digestive tract; always take them away from meals and medications, with plenty of water.",
   },
   {
-    topic: "Building a daily gut ritual",
+    topic: "Building a daily gut routine",
     body: "A simple, sustainable rhythm: warm water with lemon on waking, bitters before your largest meal, a probiotic with breakfast, digestive tea after dinner, magnesium before bed. Consistency matters more than intensity — most people notice changes in 3 to 4 weeks.",
   },
   {
     topic: "When to see a doctor",
-    body: "Persistent bloating, unintended weight loss, blood in stool, severe abdominal pain, or symptoms that last more than 4 weeks warrant a consultation with a qualified healthcare provider. Supplements support wellness — they are not a substitute for medical care.",
+    body: "Persistent bloating, unintended weight loss, blood in stool, severe abdominal pain, or symptoms that last more than 4 weeks warrant a consultation with a qualified healthcare provider. Supplements support health — they are not a substitute for medical care.",
   },
 ];
 

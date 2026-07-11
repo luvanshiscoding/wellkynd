@@ -80,7 +80,7 @@ const WELCOME: ChatMessage = {
   id: "welcome",
   role: "assistant",
   content:
-    "Hi, I'm Bloom 🌿 — your fitness and gut-health coach. Ask me for food habits, wellness tips, or product picks for digestion, energy, sleep, and daily rituals.",
+    "Hi, I'm Bloom 🌿 — your fitness and gut-health coach. Ask me for food habits, health tips, or product picks for digestion, energy, sleep, and daily routines.",
 };
 
 export function ChatWidget() {
@@ -250,7 +250,7 @@ export function ChatWidget() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about food habits or wellness…"
+              placeholder="Ask about food habits or health…"
               className="flex-1 rounded-full border border-border bg-background px-4 py-2 text-sm outline-none focus:border-primary"
               disabled={isLoading}
             />
