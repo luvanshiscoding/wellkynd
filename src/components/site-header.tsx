@@ -2,11 +2,11 @@ import { Link } from "@tanstack/react-router";
 import { ShoppingBag, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
+import { UserMenu } from "@/components/user-menu";
 
 const navLinks = [
   { to: "/", label: "Home" },
   { to: "/shop", label: "Shop" },
-  { to: "/orders", label: "Orders" },
   { to: "/about", label: "About" },
   { to: "/faq", label: "FAQ" },
   { to: "/contact", label: "Contact" },
@@ -45,6 +45,7 @@ export function SiteHeader() {
               {count}
             </span>
           </Link>
+          <UserMenu />
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
