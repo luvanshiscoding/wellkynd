@@ -7,25 +7,16 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl px-6 py-16">
         <div className="flex flex-col justify-between gap-12 md:flex-row">
           <div className="max-w-xs space-y-4">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               <img
                 src={logo}
                 alt=""
-                width={56}
-                height={56}
+                width={44}
+                height={44}
                 loading="lazy"
-                className="size-14 rounded-full object-contain"
+                className="size-11 rounded-full object-contain"
               />
-              <p
-                className="text-4xl leading-none"
-                style={{
-                  fontFamily: '"Fraunces", "Cormorant Garamond", serif',
-                  fontWeight: 600,
-                  fontStyle: "italic",
-                  color: "#2E332B",
-                  letterSpacing: "-0.01em",
-                }}
-              >
+              <p className="font-serif text-xl font-semibold tracking-wide text-foreground md:text-2xl">
                 GutGood
               </p>
             </div>
