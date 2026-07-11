@@ -1,0 +1,3 @@
+export function renderErrorPage(): string {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Something went wrong</title><style>body{font-family:system-ui,sans-serif;background:#0b0b0f;color:#f4f4f5;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;text-align:center}h1{font-size:1.5rem;margin:0 0 8px}p{opacity:.7;margin:0 0 16px}a{color:#a5b4fc;text-decoration:none}</style></head><body><div><h1>Something went wrong</h1><p>An unexpected error occurred. Please try again.</p><a href="/">Return home</a></div></body></html>`;
+}
