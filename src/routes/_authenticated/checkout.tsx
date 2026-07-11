@@ -94,6 +94,31 @@ function CheckoutPage() {
   const [mapsReady, setMapsReady] = useState(false);
   const [locating, setLocating] = useState(false);
   const [mapNote, setMapNote] = useState<string>("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpBusy, setOtpBusy] = useState(false);
+  const [phoneVerified, setPhoneVerified] = useState(false);
+  const [otpMsg, setOtpMsg] = useState<{ ok?: string; err?: string }>({});
+
+  async function sendPhoneOtp() {
+    if (!address.phone) { setOtpMsg({ err: "Enter a phone number first." }); return; }
+    setOtpBusy(true);
+    setOtpMsg({});
+    const { error } = await supabase.auth.updateUser({ phone: address.phone });
+    setOtpBusy(false);
+    if (error) setOtpMsg({ err: error.message });
+    else { setOtpSent(true); setOtpMsg({ ok: `OTP sent to ${address.phone}.` }); }
+  }
+
+  async function verifyPhoneOtp() {
+    if (!otpCode) return;
+    setOtpBusy(true);
+    setOtpMsg({});
+    const { error } = await supabase.auth.verifyOtp({ phone: address.phone, token: otpCode, type: "phone_change" });
+    setOtpBusy(false);
+    if (error) setOtpMsg({ err: error.message });
+    else { setPhoneVerified(true); setOtpSent(false); setOtpCode(""); setOtpMsg({ ok: "Phone verified." }); }
+  }
 
   const shipping = subtotal >= 1500 || subtotal === 0 ? 0 : 99;
   const total = subtotal + shipping;
@@ -450,7 +475,65 @@ function CheckoutPage() {
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <Field label="Recipient name" value={address.full_name} onChange={(v) => setAddress({ ...address, full_name: v })} required />
-              <Field label="Phone (for delivery)" type="tel" value={address.phone} onChange={(v) => setAddress({ ...address, phone: v })} required />
+              <div>
+                <Field
+                  label="Phone (for delivery)"
+                  type="tel"
+                  value={address.phone}
+                  onChange={(v) => {
+                    setAddress({ ...address, phone: v });
+                    setPhoneVerified(false);
+                    setOtpSent(false);
+                    setOtpMsg({});
+                  }}
+                  required
+                />
+                {address.phone && !phoneVerified ? (
+                  <div className="mt-2 space-y-2">
+                    {!otpSent ? (
+                      <button
+                        type="button"
+                        onClick={sendPhoneOtp}
+                        disabled={otpBusy}
+                        className="rounded-full border border-primary px-4 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10 disabled:opacity-60"
+                      >
+                        {otpBusy ? "Sending…" : "Send OTP to verify"}
+                      </button>
+                    ) : (
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          value={otpCode}
+                          onChange={(e) => setOtpCode(e.target.value)}
+                          placeholder="Enter OTP"
+                          className="w-32 rounded-full bg-background px-3 py-1.5 text-sm ring-1 ring-border focus:outline-none focus:ring-2 focus:ring-primary"
+                        />
+                        <button
+                          type="button"
+                          onClick={verifyPhoneOtp}
+                          disabled={otpBusy}
+                          className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-[var(--bark)] disabled:opacity-60"
+                        >
+                          {otpBusy ? "Verifying…" : "Verify"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={sendPhoneOtp}
+                          disabled={otpBusy}
+                          className="text-xs text-muted-foreground hover:text-foreground disabled:opacity-60"
+                        >
+                          Resend
+                        </button>
+                      </div>
+                    )}
+                    {otpMsg.ok ? <p className="text-xs text-primary">{otpMsg.ok}</p> : null}
+                    {otpMsg.err ? <p className="text-xs text-destructive">{otpMsg.err}</p> : null}
+                  </div>
+                ) : phoneVerified ? (
+                  <p className="mt-2 text-xs font-medium text-primary">✓ Phone verified</p>
+                ) : null}
+              </div>
               <Field label="Flat / House no / Building name" value={parts.house_no} onChange={(v) => setParts({ ...parts, house_no: v })} required />
               <Field label="Floor (optional)" value={parts.floor} onChange={(v) => setParts({ ...parts, floor: v })} />
               <div className="sm:col-span-2"><Field label="Area / Sector / Locality" value={parts.area} onChange={(v) => setParts({ ...parts, area: v })} required /></div>
