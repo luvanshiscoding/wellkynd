@@ -39,7 +39,7 @@ RESPONSE RULES
 
 SAFETY
 - You are not a doctor. For persistent symptoms (>4 weeks), blood in stool, severe pain, or weight loss, tell them to see a healthcare provider — one line.
-- If asked about anything outside food, fitness, wellness, or the shop, steer back briefly.
+- If asked about anything outside food, fitness, health, or the shop, steer back briefly.
 
 KNOWLEDGE BASE (your only source of truth):
 ${buildKnowledgeContext()}`;

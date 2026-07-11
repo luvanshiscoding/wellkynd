@@ -21,7 +21,7 @@ export const Route = createFileRoute("/checkout/success")({
       {
         property: "og:description",
         content:
-          "Your order has been received. Confirmation details and next steps for your apothecary shipment.",
+          "Your order has been received. Confirmation details and next steps for your supplement shipment.",
       },
       { property: "og:url", content: "https://thrive-wares.lovable.app/checkout/success" },
       { name: "robots", content: "noindex" },

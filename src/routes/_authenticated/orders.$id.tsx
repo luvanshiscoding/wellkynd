@@ -28,9 +28,9 @@ function formatDate(d: Date) { return d.toLocaleDateString("en-IN", { dateStyle:
 type StageKey = "paid" | "packed" | "shipped" | "delivered" | "refunded" | "cancelled";
 const STAGE_META: Record<StageKey, { label: string; description: string }> = {
   paid: { label: "Order placed", description: "We've received your order and payment is confirmed." },
-  packed: { label: "Packed", description: "Your apothecary items are hand-packed." },
+  packed: { label: "Packed", description: "Your items are carefully packed." },
   shipped: { label: "Shipped", description: "Handed to the courier partner." },
-  delivered: { label: "Delivered", description: "Enjoy your ritual." },
+  delivered: { label: "Delivered", description: "Start feeling better." },
   refunded: { label: "Refunded", description: "Your payment has been refunded." },
   cancelled: { label: "Cancelled", description: "This order was cancelled." },
 };

@@ -19,12 +19,12 @@ export const Route = createFileRoute("/shop")({
       {
         name: "description",
         content:
-          "Shop the full range: probiotics, digestive bitters, gut-friendly teas, magnesium, and immunity tonics — every batch lab-tested and free of fillers.",
+          "Shop the full range: probiotics, digestive bitters, gut-friendly teas, magnesium, and immunity blends — every batch lab-tested and free of fillers.",
       },
       { property: "og:title", content: "Shop Gut Health Supplements, Probiotics & Teas — GutGood" },
       {
         property: "og:description",
-        content: "Probiotics, digestive bitters, gut-friendly teas and immunity tonics — lab-tested, small-batch, made in India.",
+        content: "Probiotics, digestive bitters, gut-friendly teas and immunity blends — lab-tested, small-batch, made in India.",
       },
       { property: "og:url", content: "https://thrive-wares.lovable.app/shop" },
     ],
@@ -64,11 +64,11 @@ function ShopPage() {
     <div className="mx-auto max-w-7xl px-6 py-16">
       <header className="mb-12 max-w-2xl">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-          The Apothecary
+          Our Products
         </p>
         <h1 className="mt-3 text-4xl font-medium tracking-tight md:text-5xl">Shop all products</h1>
         <p className="mt-4 text-base text-muted-foreground">
-          Every formula is made with care, lab-tested, and free of unnecessary fillers.
+          Every formula is lab-tested and free of unnecessary fillers.
         </p>
       </header>
 

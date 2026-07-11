@@ -144,8 +144,8 @@ export const products: Product[] = [
   },
   {
     slug: "immunity-elixir",
-    name: "Immunity Elixir",
-    tagline: "Daily Immune Tonic",
+    name: "Immunity Blend",
+    tagline: "Daily Immune Support",
     category: "Immunity",
     goals: ["Immune Resilience"],
     price: 1850,
