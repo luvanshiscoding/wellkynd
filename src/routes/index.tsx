@@ -29,9 +29,10 @@ export const Route = createFileRoute("/")({
       { property: "og:image", content: `https://thrive-wares.lovable.app${heroImage}` },
       { name: "twitter:image", content: `https://thrive-wares.lovable.app${heroImage}` },
     ],
-    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/" }],
-  }),
-});
+    links: [
+      { rel: "canonical", href: "https://thrive-wares.lovable.app/" },
+      { rel: "preload", as: "image", href: heroImage, fetchpriority: "high" },
+    ],
   }),
   component: Index,
 });
