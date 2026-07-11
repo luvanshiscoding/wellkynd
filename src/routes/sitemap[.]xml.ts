@@ -11,6 +11,7 @@ interface SitemapEntry {
 }
 
 export const Route = createFileRoute("/sitemap.xml")({
+  // @ts-expect-error server routes are supported at runtime but not in current type defs
   server: {
     handlers: {
       GET: async () => {
