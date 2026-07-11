@@ -79,8 +79,20 @@ export function UserMenu() {
             <p className="truncate font-semibold text-foreground">{name}</p>
             <p className="mt-0.5 truncate text-muted-foreground">{user.email}</p>
           </div>
-          <MenuLink to="/profile" icon={<User className="size-4" />} label="Profile" onClick={() => setOpen(false)} />
-          <MenuLink to="/orders" icon={<PackageOpen className="size-4" />} label="My orders" onClick={() => setOpen(false)} />
+          <Link
+            to="/profile"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-foreground/85 transition-colors hover:bg-muted"
+          >
+            <User className="size-4" /> Profile
+          </Link>
+          <Link
+            to="/orders"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-foreground/85 transition-colors hover:bg-muted"
+          >
+            <PackageOpen className="size-4" /> My orders
+          </Link>
           <button
             type="button"
             onClick={handleSignOut}
@@ -94,17 +106,5 @@ export function UserMenu() {
   );
 }
 
-function MenuLink({ to, icon, label, onClick }: { to: string; icon: React.ReactNode; label: string; onClick: () => void }) {
-  return (
-    <Link
-      to={to}
-      onClick={onClick}
-      className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-foreground/85 transition-colors hover:bg-muted"
-    >
-      {icon} {label}
-    </Link>
-  );
-}
-
-// Icon-import kept for tree-shaking clarity; UserRound reserved for future avatar fallback design.
+// UserRound reserved for future icon variants.
 void UserRound;
