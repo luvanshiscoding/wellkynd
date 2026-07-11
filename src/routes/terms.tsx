@@ -26,7 +26,7 @@ export const Route = createFileRoute("/terms")({
         By using this website, you agree to these terms. Our products are dietary supplements — they
         are not intended to diagnose, treat, cure, or prevent any disease.
       </p>
-      <h2>Wellness disclaimer</h2>
+      <h2>Health disclaimer</h2>
       <p>
         Content on this site is for educational purposes only and does not replace professional
         medical advice. Please consult your healthcare provider before starting any new supplement
