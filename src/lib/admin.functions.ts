@@ -270,6 +270,8 @@ export const adminUpsertProductOverride = createServerFn({ method: "POST" })
       ingredients: z.array(z.string().max(300)).max(30).nullable().optional(),
       usage: z.string().max(1000).nullable().optional(),
       deleted: z.boolean().optional(),
+      featured: z.boolean().optional(),
+      best_seller: z.boolean().nullable().optional(),
     }).parse(data),
   )
   .handler(async ({ data, context }) => {
