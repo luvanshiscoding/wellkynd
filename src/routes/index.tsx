@@ -8,6 +8,7 @@ import { healthGoals, products } from "@/lib/products";
 import { useEffectiveProducts } from "@/lib/effective-products";
 import { Marquee } from "@/components/magicui/marquee";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -195,26 +196,119 @@ function Index() {
           <p className="mx-auto mt-4 max-w-md text-sm text-foreground/70">
             Weekly tips for a happy gut, seasonal routines, and first looks at new drops.
           </p>
-          <form
-            className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row"
-            onSubmit={(e) => e.preventDefault()}
-          >
-            <input
-              type="email"
-              aria-label="Email address for newsletter"
-              required
-              placeholder="Your email address"
-              className="flex-1 rounded-full bg-background px-5 py-3 text-sm ring-1 ring-border outline-none focus:ring-primary"
-            />
-            <button
-              type="submit"
-              className="rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background transition-colors hover:bg-accent"
-            >
-              Subscribe
-            </button>
-          </form>
+          <NewsletterForm />
         </div>
       </section>
+    </>
+  );
+}
+
+function NewsletterForm() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [message, setMessage] = useState<string | null>(null);
+  const [showPopup, setShowPopup] = useState(false);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const trimmed = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setStatus("error");
+      setMessage("Please enter a valid email address.");
+      setShowPopup(true);
+      return;
+    }
+    setStatus("loading");
+    setMessage(null);
+    try {
+      const { error } = await supabase
+        .from("newsletter_subscribers" as never)
+        .insert({ email: trimmed, source: "homepage" } as never);
+      if (error && (error as { code?: string }).code !== "23505") {
+        throw error;
+      }
+      setStatus("success");
+      setMessage(
+        error
+          ? "You're already on the list — thanks for the love!"
+          : "You're in! We'll send gut-friendly tips and first looks at new drops.",
+      );
+      setEmail("");
+      setShowPopup(true);
+    } catch (err) {
+      setStatus("error");
+      setMessage(
+        err instanceof Error ? err.message : "Something went wrong. Please try again.",
+      );
+      setShowPopup(true);
+    }
+  }
+
+  return (
+    <>
+      <form
+        className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row"
+        onSubmit={onSubmit}
+      >
+        <input
+          type="email"
+          aria-label="Email address for newsletter"
+          required
+          placeholder="Your email address"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          disabled={status === "loading"}
+          className="flex-1 rounded-full bg-background px-5 py-3 text-sm ring-1 ring-border outline-none focus:ring-primary disabled:opacity-60"
+        />
+        <button
+          type="submit"
+          disabled={status === "loading"}
+          className="rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background transition-colors hover:bg-accent disabled:opacity-60"
+        >
+          {status === "loading" ? "Subscribing…" : "Subscribe"}
+        </button>
+      </form>
+
+      {showPopup && message ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 px-4 backdrop-blur-sm"
+          onClick={() => setShowPopup(false)}
+        >
+          <div
+            className="relative w-full max-w-sm rounded-2xl bg-background p-6 text-center shadow-xl ring-1 ring-border"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              className={cn(
+                "mx-auto mb-3 flex size-12 items-center justify-center rounded-full",
+                status === "success"
+                  ? "bg-[color-mix(in_oklab,var(--primary)_20%,transparent)] text-primary"
+                  : "bg-destructive/15 text-destructive",
+              )}
+              aria-hidden
+            >
+              {status === "success" ? (
+                <Sparkles className="size-6" />
+              ) : (
+                <span className="text-xl font-semibold">!</span>
+              )}
+            </div>
+            <h3 className="text-lg font-medium">
+              {status === "success" ? "Welcome to GutGood" : "Couldn't subscribe"}
+            </h3>
+            <p className="mt-2 text-sm text-foreground/70">{message}</p>
+            <button
+              type="button"
+              onClick={() => setShowPopup(false)}
+              className="mt-5 inline-flex rounded-full bg-foreground px-5 py-2 text-sm font-semibold text-background transition-opacity hover:opacity-90"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      ) : null}
     </>
   );
 }
