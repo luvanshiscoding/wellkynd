@@ -15,16 +15,16 @@ export const Route = createFileRoute("/shop")({
   validateSearch: shopSearchSchema,
   head: () => ({
     meta: [
-      { title: "Shop — GutGood" },
+      { title: "Shop Gut Health Supplements, Probiotics & Teas — GutGood" },
       {
         name: "description",
         content:
-          "Browse the full apothecary: probiotics, digestive bitters, immunity elixirs, and rituals for a happy gut.",
+          "Shop the full range: probiotics, digestive bitters, gut-friendly teas, magnesium, and immunity tonics — every batch lab-tested and free of fillers.",
       },
-      { property: "og:title", content: "Shop — GutGood" },
+      { property: "og:title", content: "Shop Gut Health Supplements, Probiotics & Teas — GutGood" },
       {
         property: "og:description",
-        content: "Premium gut health supplements, teas and rituals — shop the full collection.",
+        content: "Probiotics, digestive bitters, gut-friendly teas and immunity tonics — lab-tested, small-batch, made in India.",
       },
       { property: "og:url", content: "https://thrive-wares.lovable.app/shop" },
     ],

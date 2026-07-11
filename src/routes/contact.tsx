@@ -6,13 +6,13 @@ import { submitFeedback } from "@/lib/feedback.functions";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — GutGood" },
+      { title: "Contact GutGood — Gut Health Coaching & Support" },
       {
         name: "description",
-        content: "Questions about products, coaching, or orders? We usually reply within a business day.",
+        content: "Questions about gut health supplements, 1:1 coaching, or orders? Reach the GutGood team — we usually reply within one business day.",
       },
-      { property: "og:title", content: "Contact — GutGood" },
-      { property: "og:description", content: "Reach the GutGood team." },
+      { property: "og:title", content: "Contact GutGood — Gut Health Coaching & Support" },
+      { property: "og:description", content: "Reach the GutGood team about products, coaching, or your order." },
       { property: "og:url", content: "https://thrive-wares.lovable.app/contact" },
     ],
     links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/contact" }],
