@@ -19,12 +19,18 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/40 bg-gradient-to-b from-background/85 via-background/70 to-background/40 backdrop-blur-xl supports-[backdrop-filter]:bg-gradient-to-b">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-        <Link to="/" className="flex items-center gap-2 text-foreground">
-          <img src={logo} alt="GutGood" width={40} height={40} className="size-10 object-contain" />
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
+        <Link to="/" className="flex items-center gap-3 text-foreground">
+          <img
+            src={logo}
+            alt="GutGood"
+            width={56}
+            height={56}
+            className="size-12 rounded-full object-contain md:size-14"
+          />
           <span
-            className="text-2xl tracking-tight"
-            style={{ fontFamily: '"Cormorant Garamond", serif', fontWeight: 600, letterSpacing: "0.01em" }}
+            className="text-2xl leading-none text-primary md:text-3xl"
+            style={{ fontFamily: '"Berkshire Swash", cursive', letterSpacing: "0.01em" }}
           >
             GutGood
           </span>
