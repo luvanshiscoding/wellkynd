@@ -29,7 +29,10 @@ export const Route = createFileRoute("/")({
       { property: "og:image", content: `https://thrive-wares.lovable.app${heroImage}` },
       { name: "twitter:image", content: `https://thrive-wares.lovable.app${heroImage}` },
     ],
-    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/" }],
+    links: [
+      { rel: "canonical", href: "https://thrive-wares.lovable.app/" },
+      { rel: "preload", as: "image", href: heroImage, fetchpriority: "high" },
+    ],
   }),
   component: Index,
 });
@@ -76,6 +79,8 @@ function Index() {
               alt="GutGood supplements arranged on warm linen"
               width={1600}
               height={1408}
+              fetchPriority="high"
+              decoding="async"
               className="aspect-[4/5] w-full object-cover md:aspect-[5/6] lg:h-full lg:aspect-auto"
             />
           </div>
@@ -403,6 +408,8 @@ function ReviewCard({
           width="36"
           height="36"
           alt={name}
+          loading="lazy"
+          decoding="async"
           src={img}
         />
         <div className="flex flex-col">
