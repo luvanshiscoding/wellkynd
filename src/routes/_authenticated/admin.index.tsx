@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { adminListOrders, adminListUsers } from "@/lib/admin.functions";
+import { adminListOrders, adminUserCount } from "@/lib/admin.functions";
 import { formatINR } from "@/lib/products";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
@@ -10,11 +10,11 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 
 function AdminOverview() {
   const orders = useQuery({ queryKey: ["admin", "orders"], queryFn: () => adminListOrders() });
-  const users = useQuery({ queryKey: ["admin", "users"], queryFn: () => adminListUsers() });
+  const users = useQuery({ queryKey: ["admin", "user-count"], queryFn: () => adminUserCount() });
 
   const totalRevenue = (orders.data?.orders ?? []).reduce((s, o: any) => s + (o.total_inr ?? 0), 0);
   const orderCount = orders.data?.orders.length ?? 0;
-  const userCount = users.data?.users.length ?? 0;
+  const userCount = users.data?.count ?? 0;
 
   return (
     <div className="grid gap-4 sm:grid-cols-3">
