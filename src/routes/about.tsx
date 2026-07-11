@@ -16,7 +16,9 @@ export const Route = createFileRoute("/about")({
         content: "A decade of clinical practice, distilled into an apothecary you can trust.",
       },
       { property: "og:image", content: founder },
+      { property: "og:url", content: "https://thrive-wares.lovable.app/about" },
     ],
+    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/about" }],
   }),
   component: AboutPage,
 });
