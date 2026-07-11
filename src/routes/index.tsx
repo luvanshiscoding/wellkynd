@@ -52,7 +52,7 @@ function Index() {
             <TypewriterHeading
               line1="Cultivating"
               line2Prefix="gut"
-              words={["harmony", "balance", "vitality", "clarity", "renewal"]}
+              words={["ease", "balance", "energy", "clarity", "comfort"]}
               line3="through ancient wisdom."
             />
             <p className="mx-auto max-w-[48ch] text-pretty text-base text-foreground/80 md:text-lg">
@@ -151,7 +151,7 @@ function Index() {
               Client stories
             </p>
             <h2 className="text-3xl font-medium tracking-tight md:text-4xl">
-              Real restoration journeys.
+              Real gut health journeys.
             </h2>
           </div>
           <div className="space-y-10">
