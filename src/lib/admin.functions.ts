@@ -128,24 +128,64 @@ export const adminUpdateOrderStatus = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-export const adminListUsers = createServerFn({ method: "GET" })
+export const adminListAdmins = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context.supabase, context.userId);
-    const [{ data: profiles, error: pErr }, { data: roles, error: rErr }] = await Promise.all([
-      context.supabase.from("profiles").select("id, full_name, phone, avatar_url, created_at").order("created_at", { ascending: false }).limit(500),
-      context.supabase.from("user_roles").select("user_id, role"),
-    ]);
-    if (pErr) throw new Error(pErr.message);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: roles, error: rErr } = await supabaseAdmin
+      .from("user_roles")
+      .select("user_id")
+      .eq("role", "admin");
     if (rErr) throw new Error(rErr.message);
-    const roleMap = new Map<string, string[]>();
-    for (const r of roles ?? []) {
-      const arr = roleMap.get(r.user_id) ?? [];
-      arr.push(r.role);
-      roleMap.set(r.user_id, arr);
-    }
+    const ids = (roles ?? []).map((r) => r.user_id);
+    if (ids.length === 0) return { admins: [] as { id: string; email: string | null; full_name: string | null }[] };
+    const [{ data: profiles }, { data: authUsers }] = await Promise.all([
+      supabaseAdmin.from("profiles").select("id, full_name").in("id", ids),
+      supabaseAdmin.schema("auth").from("users").select("id, email").in("id", ids),
+    ]);
+    const nameMap = new Map((profiles ?? []).map((p: any) => [p.id, p.full_name]));
+    const emailMap = new Map((authUsers ?? []).map((u: any) => [u.id, u.email]));
     return {
-      users: (profiles ?? []).map((p) => ({ ...p, roles: roleMap.get(p.id) ?? [] })),
+      admins: ids.map((id) => ({
+        id,
+        email: emailMap.get(id) ?? null,
+        full_name: nameMap.get(id) ?? null,
+      })),
+    };
+  });
+
+export const adminSearchUserByEmail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => z.object({ q: z.string().min(1).max(200) }).parse(data))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: users, error } = await supabaseAdmin
+      .schema("auth")
+      .from("users")
+      .select("id, email")
+      .ilike("email", `%${data.q.trim()}%`)
+      .limit(10);
+    if (error) throw new Error(error.message);
+    const ids = (users ?? []).map((u: any) => u.id);
+    const [{ data: profiles }, { data: roles }] = await Promise.all([
+      ids.length
+        ? supabaseAdmin.from("profiles").select("id, full_name").in("id", ids)
+        : Promise.resolve({ data: [] as any[] }),
+      ids.length
+        ? supabaseAdmin.from("user_roles").select("user_id, role").in("user_id", ids)
+        : Promise.resolve({ data: [] as any[] }),
+    ]);
+    const nameMap = new Map((profiles ?? []).map((p: any) => [p.id, p.full_name]));
+    const adminSet = new Set((roles ?? []).filter((r: any) => r.role === "admin").map((r: any) => r.user_id));
+    return {
+      results: (users ?? []).map((u: any) => ({
+        id: u.id,
+        email: u.email,
+        full_name: nameMap.get(u.id) ?? null,
+        is_admin: adminSet.has(u.id),
+      })),
     };
   });
 
