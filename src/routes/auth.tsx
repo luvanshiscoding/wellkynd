@@ -37,6 +37,7 @@ function AuthPage() {
   const [step, setStep] = useState<"email" | "password" | "otp">("email");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
@@ -121,7 +122,10 @@ function AuthPage() {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(target)}` },
+          options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(target)}`,
+            data: { full_name: displayName.trim() || email.split("@")[0] },
+          },
         });
         if (error) throw error;
         setMessage("Check your inbox to confirm your email, then sign in.");
