@@ -18,9 +18,24 @@ type CartContextValue = {
 const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = "pt.cart.v1";
 const AUTH_MERGE_KEY = "pt.cart.merge-after-auth.v1";
-const MAX_QTY_PER_ITEM = 99;
+const MAX_QTY_PER_ITEM = 10;
 
 type StoredCart = CartItem[] | { items?: CartItem[]; ownerId?: string | null };
+
+function maxQtyForSlug(slug: string) {
+  const product = products.find((p) => p.slug === slug);
+  return Math.max(1, Math.min(MAX_QTY_PER_ITEM, product?.stock ?? MAX_QTY_PER_ITEM));
+}
+
+function cleanQty(slug: string, qty: unknown) {
+  const value = Math.floor(Number(qty));
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  const max = maxQtyForSlug(slug);
+  // Old cart bugs could persist impossible values like 99/8704 in the saved row.
+  // Treat those as corrupt instead of showing the capped value to the customer.
+  if (value > max) return 0;
+  return value;
+}
 
 function sanitizeCart(value: unknown): CartItem[] {
   if (!Array.isArray(value)) return [];
@@ -28,9 +43,9 @@ function sanitizeCart(value: unknown): CartItem[] {
   for (const item of value) {
     if (!item || typeof item !== "object") continue;
     const slug = typeof (item as CartItem).slug === "string" ? (item as CartItem).slug : null;
-    const qty = Math.max(0, Math.floor(Number((item as CartItem).qty)));
+    const qty = cleanQty(slug, (item as CartItem).qty);
     if (!slug || qty <= 0) continue;
-    map.set(slug, Math.min(MAX_QTY_PER_ITEM, (map.get(slug) ?? 0) + qty));
+    map.set(slug, Math.min(maxQtyForSlug(slug), (map.get(slug) ?? 0) + qty));
   }
   return Array.from(map, ([slug, qty]) => ({ slug, qty }));
 }
@@ -60,15 +75,17 @@ function writeStoredCart(items: CartItem[], ownerId: string | null) {
 
 export function markCartForAuthMerge() {
   try {
-    const { items } = readStoredCart();
-    if (items.length > 0) sessionStorage.setItem(AUTH_MERGE_KEY, "1");
+    const { items, ownerId } = readStoredCart();
+    if (items.length > 0 && !ownerId) sessionStorage.setItem(AUTH_MERGE_KEY, "1");
   } catch {}
 }
 
 function mergeCarts(a: CartItem[], b: CartItem[]): CartItem[] {
   const map = new Map<string, number>();
   for (const it of [...a, ...b]) {
-    map.set(it.slug, Math.min(MAX_QTY_PER_ITEM, (map.get(it.slug) ?? 0) + Math.max(0, Math.floor(it.qty))));
+    const qty = cleanQty(it.slug, it.qty);
+    if (qty <= 0) continue;
+    map.set(it.slug, Math.min(maxQtyForSlug(it.slug), (map.get(it.slug) ?? 0) + qty));
   }
   return Array.from(map, ([slug, qty]) => ({ slug, qty })).filter((i) => i.qty > 0);
 }
@@ -110,7 +127,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const { data } = await supabase.from("user_carts").select("items").eq("user_id", userId).maybeSingle();
       if (cancelled) return;
       const remote = sanitizeCart(data?.items);
-      const next = mergeLocal ? mergeCarts(latestItemsRef.current, remote) : remote;
+      const local = mergeLocal ? sanitizeCart(latestItemsRef.current) : [];
+      const next = mergeLocal ? mergeCarts(local, remote) : remote;
       localOwnerRef.current = userId;
       // Only skip the next write if the remote was already clean. If we
       // sanitized/capped anything, allow the write-back to heal the row.
@@ -140,7 +158,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (!uid) return;
       let shouldMerge = false;
       try {
-        shouldMerge = sessionStorage.getItem(AUTH_MERGE_KEY) === "1" && localOwnerRef.current !== uid;
+        shouldMerge =
+          sessionStorage.getItem(AUTH_MERGE_KEY) === "1" &&
+          localOwnerRef.current !== uid &&
+          latestItemsRef.current.length > 0;
       } catch {}
       // Existing session on load: adopt server cart as source of truth. Never merge,
       // because `items` may already reflect a previous adoption from the same user.
@@ -151,7 +172,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const uid = session?.user?.id ?? null;
       if (event === "SIGNED_IN" && uid) {
         // True sign-in transition — merge guest cart into remote once per user.
-        if (syncedUserRef.current !== uid) void loadRemote(uid, localOwnerRef.current !== uid);
+        let shouldMerge = false;
+        try {
+          shouldMerge =
+            sessionStorage.getItem(AUTH_MERGE_KEY) === "1" &&
+            localOwnerRef.current !== uid &&
+            latestItemsRef.current.length > 0;
+        } catch {}
+        if (syncedUserRef.current !== uid) void loadRemote(uid, shouldMerge);
       }
       if (event === "SIGNED_OUT") {
         userIdRef.current = null;
@@ -199,17 +227,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
       add: (slug, qty = 1) =>
         setItems((prev) => {
           const existing = prev.find((i) => i.slug === slug);
+          const clean = Math.max(1, Math.min(maxQtyForSlug(slug), Math.floor(Number(qty) || 1)));
           if (existing) {
-            return prev.map((i) => (i.slug === slug ? { ...i, qty: Math.min(MAX_QTY_PER_ITEM, i.qty + qty) } : i));
+            return prev.map((i) => (i.slug === slug ? { ...i, qty: Math.min(maxQtyForSlug(slug), i.qty + clean) } : i));
           }
-          return [...prev, { slug, qty: Math.min(MAX_QTY_PER_ITEM, Math.max(1, qty)) }];
+          return [...prev, { slug, qty: clean }];
         }),
       remove: (slug) => setItems((prev) => prev.filter((i) => i.slug !== slug)),
       setQty: (slug, qty) =>
         setItems((prev) =>
           qty <= 0
             ? prev.filter((i) => i.slug !== slug)
-            : prev.map((i) => (i.slug === slug ? { ...i, qty: Math.min(MAX_QTY_PER_ITEM, qty) } : i)),
+            : prev.map((i) => (i.slug === slug ? { ...i, qty: Math.min(maxQtyForSlug(slug), qty) } : i)),
         ),
       clear: () => setItems([]),
       count: detailedItems.reduce((s, i) => s + i.qty, 0),
