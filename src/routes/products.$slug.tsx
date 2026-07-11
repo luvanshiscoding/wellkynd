@@ -11,7 +11,7 @@ export const Route = createFileRoute("/products/$slug")({
     if (!product) throw notFound();
     return { product } as { product: Product };
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, params }) => {
     if (!loaderData) {
       return {
         meta: [
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/products/$slug")({
       };
     }
     const { product } = loaderData;
+    const url = `https://thrive-wares.lovable.app/products/${params.slug}`;
     return {
       meta: [
         { title: `${product.name} — Punita Tandon` },
@@ -28,7 +29,33 @@ export const Route = createFileRoute("/products/$slug")({
         { property: "og:title", content: `${product.name} — Punita Tandon` },
         { property: "og:description", content: product.description },
         { property: "og:image", content: product.image },
+        { property: "og:type", content: "product" },
+        { property: "og:url", content: url },
         { name: "twitter:image", content: product.image },
+      ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: product.name,
+            image: product.image,
+            description: product.description,
+            category: product.category,
+            offers: {
+              "@type": "Offer",
+              price: product.price,
+              priceCurrency: "INR",
+              availability:
+                product.stock > 0
+                  ? "https://schema.org/InStock"
+                  : "https://schema.org/OutOfStock",
+              url,
+            },
+          }),
+        },
       ],
     };
   },
