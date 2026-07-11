@@ -43,11 +43,13 @@ const faqs = [
 function FaqPage() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <div className="mx-auto max-w-3xl px-6 py-20">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Support</p>
-      <h1 className="mt-3 text-4xl font-medium tracking-tight md:text-5xl">Frequently asked</h1>
+    <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.35fr)] lg:gap-16 lg:px-10 lg:py-20 xl:px-14">
+      <div className="min-w-0 lg:max-w-sm">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Support</p>
+        <h1 className="mt-3 text-4xl font-medium tracking-tight md:text-5xl">Frequently asked</h1>
+      </div>
 
-      <div className="mt-12 space-y-3">
+      <div className="min-w-0 space-y-3">
         {faqs.map((f, i) => {
           const isOpen = open === i;
           return (
