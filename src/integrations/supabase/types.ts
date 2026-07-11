@@ -70,6 +70,7 @@ export type Database = {
           customer_email: string | null
           id: string
           items: Json
+          order_number: number
           razorpay_order_id: string
           razorpay_payment_id: string
           shipping_inr: number
@@ -86,6 +87,7 @@ export type Database = {
           customer_email?: string | null
           id?: string
           items?: Json
+          order_number?: number
           razorpay_order_id: string
           razorpay_payment_id: string
           shipping_inr: number
@@ -102,6 +104,7 @@ export type Database = {
           customer_email?: string | null
           id?: string
           items?: Json
+          order_number?: number
           razorpay_order_id?: string
           razorpay_payment_id?: string
           shipping_inr?: number
