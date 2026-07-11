@@ -56,12 +56,30 @@ function SuccessPage() {
           )}
         </dl>
       )}
-      <Link
-        to="/shop"
-        className="mt-10 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground"
-      >
-        Continue shopping
-      </Link>
+      <div className="mt-10 flex flex-wrap justify-center gap-3">
+        {order_id ? (
+          <Link
+            to="/orders/$id"
+            params={{ id: order_id }}
+            className="inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground"
+          >
+            Track your order
+          </Link>
+        ) : (
+          <Link
+            to="/orders"
+            className="inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground"
+          >
+            View my orders
+          </Link>
+        )}
+        <Link
+          to="/shop"
+          className="inline-flex rounded-full border border-border px-6 py-3 text-sm font-semibold text-foreground hover:bg-muted"
+        >
+          Continue shopping
+        </Link>
+      </div>
     </div>
   );
 }
