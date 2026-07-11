@@ -142,7 +142,7 @@ export const adminListAdmins = createServerFn({ method: "GET" })
     if (ids.length === 0) return { admins: [] as { id: string; email: string | null; full_name: string | null }[] };
     const [{ data: profiles }, { data: authUsers }] = await Promise.all([
       supabaseAdmin.from("profiles").select("id, full_name").in("id", ids),
-      supabaseAdmin.schema("auth").from("users").select("id, email").in("id", ids),
+      (supabaseAdmin as any).schema("auth").from("users").select("id, email").in("id", ids),
     ]);
     const nameMap = new Map((profiles ?? []).map((p: any) => [p.id, p.full_name]));
     const emailMap = new Map((authUsers ?? []).map((u: any) => [u.id, u.email]));
@@ -161,7 +161,7 @@ export const adminSearchUserByEmail = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: users, error } = await supabaseAdmin
+    const { data: users, error } = await (supabaseAdmin as any)
       .schema("auth")
       .from("users")
       .select("id, email")
@@ -187,6 +187,18 @@ export const adminSearchUserByEmail = createServerFn({ method: "POST" })
         is_admin: adminSet.has(u.id),
       })),
     };
+  });
+
+export const adminUserCount = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { count, error } = await supabaseAdmin
+      .from("profiles")
+      .select("id", { count: "exact", head: true });
+    if (error) throw new Error(error.message);
+    return { count: count ?? 0 };
   });
 
 export const adminSetUserRole = createServerFn({ method: "POST" })
