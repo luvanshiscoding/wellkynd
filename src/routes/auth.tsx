@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
@@ -37,6 +37,35 @@ function AuthPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [resendAt, setResendAt] = useState<number | null>(null);
+  const [expiresAt, setExpiresAt] = useState<number | null>(null);
+  const [now, setNow] = useState<number>(() => Date.now());
+  const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (!otpSent) return;
+    tickRef.current = setInterval(() => setNow(Date.now()), 1000);
+    return () => {
+      if (tickRef.current) clearInterval(tickRef.current);
+      tickRef.current = null;
+    };
+  }, [otpSent]);
+
+  const resendSecondsLeft = useMemo(
+    () => (resendAt ? Math.max(0, Math.ceil((resendAt - now) / 1000)) : 0),
+    [resendAt, now],
+  );
+  const expirySecondsLeft = useMemo(
+    () => (expiresAt ? Math.max(0, Math.ceil((expiresAt - now) / 1000)) : 0),
+    [expiresAt, now],
+  );
+  const expired = otpSent && expiresAt !== null && expirySecondsLeft === 0;
+
+  function fmtMMSS(total: number) {
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return `${m}:${s.toString().padStart(2, "0")}`;
+  }
 
   const target = safeNext(next);
 
@@ -79,6 +108,7 @@ function AuthPage() {
       setError("Enter your email above first, then request a code.");
       return;
     }
+    if (resendAt && Date.now() < resendAt) return;
     setLoading(true);
     try {
       const { error } = await supabase.auth.signInWithOtp({
@@ -90,7 +120,12 @@ function AuthPage() {
       });
       if (error) throw error;
       setOtpSent(true);
-      setMessage(`We sent a 6-digit code to ${email}.`);
+      setOtp("");
+      const nowMs = Date.now();
+      setResendAt(nowMs + 60_000); // 60s cooldown
+      setExpiresAt(nowMs + 5 * 60_000); // 5 min expiry
+      setNow(nowMs);
+      setMessage(`We sent a code to ${email}. It expires in 5 minutes.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not send code.");
     } finally {
@@ -101,6 +136,10 @@ function AuthPage() {
   async function handleVerifyOtp(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (expired) {
+      setError("This code has expired. Please request a new one.");
+      return;
+    }
     setLoading(true);
     try {
       const { error } = await supabase.auth.verifyOtp({ email, token: otp, type: "email" });
@@ -173,7 +212,7 @@ function AuthPage() {
             disabled={loading}
             className="w-full text-center text-xs text-muted-foreground hover:text-foreground disabled:opacity-60"
           >
-            Email me a 6-digit code instead
+            Email me a code instead
           </button>
           <button
             type="button"
@@ -186,10 +225,15 @@ function AuthPage() {
       ) : (
         <form onSubmit={handleVerifyOtp} className="space-y-4">
           <Field label="Email" type="email" value={email} onChange={setEmail} required autoComplete="email" disabled />
-          <Field label="6-digit code" type="text" value={otp} onChange={setOtp} required inputMode="numeric" maxLength={6} />
+          <Field label="Code" type="text" value={otp} onChange={setOtp} required inputMode="numeric" maxLength={6} disabled={expired} />
+          <p className="text-center text-xs text-muted-foreground">
+            {expired
+              ? "Code expired. Request a new one below."
+              : `Code expires in ${fmtMMSS(expirySecondsLeft)}`}
+          </p>
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || expired}
             className="inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)] disabled:opacity-60"
           >
             {loading ? "Please wait…" : "Verify & sign in"}
@@ -197,14 +241,14 @@ function AuthPage() {
           <button
             type="button"
             onClick={handleSendOtp}
-            disabled={loading}
+            disabled={loading || resendSecondsLeft > 0}
             className="w-full text-center text-xs text-muted-foreground hover:text-foreground disabled:opacity-60"
           >
-            Resend code
+            {resendSecondsLeft > 0 ? `Resend code in ${resendSecondsLeft}s` : "Resend code"}
           </button>
           <button
             type="button"
-            onClick={() => { setOtpSent(false); setOtp(""); setMessage(null); setError(null); }}
+            onClick={() => { setOtpSent(false); setOtp(""); setMessage(null); setError(null); setResendAt(null); setExpiresAt(null); }}
             className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
           >
             Use a different email or password
