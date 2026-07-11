@@ -23,17 +23,21 @@ export const Route = createFileRoute("/products/$slug")({
       };
     }
     const { product } = loaderData;
-    const url = `https://thrive-wares.lovable.app/products/${params.slug}`;
+    const base = "https://thrive-wares.lovable.app";
+    const url = `${base}/products/${params.slug}`;
+    const image = typeof product.image === "string" && product.image.startsWith("http")
+      ? product.image
+      : `${base}${product.image}`;
     return {
       meta: [
-        { title: `${product.name} — GutGood` },
+        { title: `${product.name} — ${product.tagline} | GutGood` },
         { name: "description", content: product.description },
         { property: "og:title", content: `${product.name} — GutGood` },
         { property: "og:description", content: product.description },
-        { property: "og:image", content: product.image },
+        { property: "og:image", content: image },
         { property: "og:type", content: "product" },
         { property: "og:url", content: url },
-        { name: "twitter:image", content: product.image },
+        { name: "twitter:image", content: image },
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [
@@ -43,9 +47,10 @@ export const Route = createFileRoute("/products/$slug")({
             "@context": "https://schema.org",
             "@type": "Product",
             name: product.name,
-            image: product.image,
+            image,
             description: product.description,
             category: product.category,
+            brand: { "@type": "Brand", name: "GutGood" },
             offers: {
               "@type": "Offer",
               price: product.price,
@@ -56,6 +61,18 @@ export const Route = createFileRoute("/products/$slug")({
                   : "https://schema.org/OutOfStock",
               url,
             },
+          }),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: base },
+              { "@type": "ListItem", position: 2, name: "Shop", item: `${base}/shop` },
+              { "@type": "ListItem", position: 3, name: product.name, item: url },
+            ],
           }),
         },
       ],

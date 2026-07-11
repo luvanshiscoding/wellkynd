@@ -8,6 +8,27 @@ import { healthGoals, products } from "@/lib/products";
 import { useEffectiveProducts } from "@/lib/effective-products";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "GutGood — Gut Health Supplements, Probiotics & Digestive Teas" },
+      {
+        name: "description",
+        content:
+          "Shop clean, lab-tested probiotics, digestive bitters, teas and immunity tonics from GutGood — small-batch gut health supplements from a certified coach in India.",
+      },
+      { property: "og:title", content: "GutGood — Gut Health Supplements, Probiotics & Digestive Teas" },
+      {
+        property: "og:description",
+        content:
+          "Clean, lab-tested probiotics, digestive bitters, teas and immunity tonics — small-batch gut health from a certified coach in India.",
+      },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://thrive-wares.lovable.app/" },
+      { property: "og:image", content: `https://thrive-wares.lovable.app${heroImage}` },
+      { name: "twitter:image", content: `https://thrive-wares.lovable.app${heroImage}` },
+    ],
+    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/" }],
+  }),
   component: Index,
 });
 
