@@ -25,12 +25,13 @@ export type UserOrder = {
   currency: string;
   items: { slug: string; qty: number }[];
   address: OrderAddress | null;
+  status_history: { status: string; at: string }[];
   created_at: string;
   updated_at: string;
 };
 
 const COLS =
-  "id, order_number, razorpay_order_id, razorpay_payment_id, status, subtotal_inr, shipping_inr, total_inr, currency, items, address, created_at, updated_at";
+  "id, order_number, razorpay_order_id, razorpay_payment_id, status, subtotal_inr, shipping_inr, total_inr, currency, items, address, status_history, created_at, updated_at";
 
 export const listMyOrders = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -98,5 +99,5 @@ export const cancelMyOrder = createServerFn({ method: "POST" })
 
 export function formatOrderNumber(n: number | null | undefined): string {
   if (!n && n !== 0) return "#—";
-  return "#" + String(n).padStart(5, "0");
+  return "#" + String(n).padStart(2, "0");
 }
