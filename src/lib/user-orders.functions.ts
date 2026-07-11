@@ -2,6 +2,17 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+export type OrderAddress = {
+  full_name?: string;
+  phone?: string;
+  line1?: string;
+  line2?: string | null;
+  city?: string;
+  state?: string;
+  postal_code?: string;
+  country?: string;
+};
+
 export type UserOrder = {
   id: string;
   order_number: number;
@@ -13,7 +24,7 @@ export type UserOrder = {
   total_inr: number;
   currency: string;
   items: { slug: string; qty: number }[];
-  address: Record<string, unknown> | null;
+  address: OrderAddress | null;
   created_at: string;
   updated_at: string;
 };
