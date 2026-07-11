@@ -76,7 +76,7 @@ export function mergeProducts(overrides: ProductOverride[]): Product[] {
 async function fetchOverrides(): Promise<ProductOverride[]> {
   const { data, error } = await supabase.from("product_overrides").select("*");
   if (error) return [];
-  return (data ?? []) as ProductOverride[];
+  return (data ?? []) as unknown as ProductOverride[];
 }
 
 export function useEffectiveProducts() {
