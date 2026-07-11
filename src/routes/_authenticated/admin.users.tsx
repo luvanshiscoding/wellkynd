@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Search, ShieldCheck, Users } from "lucide-react";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ChevronLeft, ChevronRight, Search, ShieldCheck, Users } from "lucide-react";
 import {
   adminListAdmins,
-  adminListAllUsers,
+  adminListUsersPaginated,
   adminSearchUserByEmail,
   adminSetUserRole,
 } from "@/lib/admin.functions";
@@ -20,11 +20,23 @@ function AdminUsers() {
   const qc = useQueryClient();
   const [q, setQ] = useState("");
   const [debounced, setDebounced] = useState("");
+  const [usersQuery, setUsersQuery] = useState("");
+  const [usersQueryDebounced, setUsersQueryDebounced] = useState("");
+  const [page, setPage] = useState(1);
+  const pageSize = 25;
 
   useEffect(() => {
     const t = setTimeout(() => setDebounced(q.trim()), 250);
     return () => clearTimeout(t);
   }, [q]);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setUsersQueryDebounced(usersQuery.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [usersQuery]);
 
   const admins = useQuery({
     queryKey: ["admin", "admins"],
@@ -32,8 +44,10 @@ function AdminUsers() {
   });
 
   const allUsers = useQuery({
-    queryKey: ["admin", "all-users"],
-    queryFn: () => adminListAllUsers(),
+    queryKey: ["admin", "all-users", usersQueryDebounced, page, pageSize],
+    queryFn: () =>
+      adminListUsersPaginated({ data: { q: usersQueryDebounced, page, pageSize } }),
+    placeholderData: keepPreviousData,
   });
 
   const search = useQuery({
@@ -53,6 +67,9 @@ function AdminUsers() {
       await qc.invalidateQueries({ queryKey: ["admin", "all-users"] });
     },
   });
+
+  const totalUsers = allUsers.data?.total ?? 0;
+  const totalPages = allUsers.data?.totalPages ?? 1;
 
   return (
     <div className="space-y-8">
@@ -111,9 +128,19 @@ function AdminUsers() {
         <h2 className="flex items-center gap-2 text-sm font-semibold">
           <Users className="size-4" /> All registered users
           {allUsers.data ? (
-            <span className="text-xs font-normal text-muted-foreground">({allUsers.data.users.length})</span>
+            <span className="text-xs font-normal text-muted-foreground">({totalUsers})</span>
           ) : null}
         </h2>
+        <div className="relative mt-3">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            type="search"
+            value={usersQuery}
+            onChange={(e) => setUsersQuery(e.target.value)}
+            placeholder="Filter by email or name"
+            className="w-full rounded-full bg-background py-2.5 pl-10 pr-4 text-sm ring-1 ring-border focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+        </div>
         <div className="mt-3 overflow-hidden rounded-2xl ring-1 ring-border/60">
           {allUsers.isLoading ? (
             <p className="p-4 text-xs text-muted-foreground">Loading…</p>
@@ -123,7 +150,7 @@ function AdminUsers() {
             <p className="p-4 text-xs text-muted-foreground">No users yet.</p>
           ) : (
             <ul className="divide-y divide-border/50">
-              {(allUsers.data?.users ?? []).map((u) => (
+              {(allUsers.data?.users ?? []).map((u: SearchResult & { created_at: string }) => (
                 <li key={u.id} className="flex items-center justify-between gap-3 p-3 text-sm">
                   <div className="min-w-0">
                     <p className="truncate font-medium">{u.full_name ?? "No name"}</p>
@@ -144,6 +171,31 @@ function AdminUsers() {
             </ul>
           )}
         </div>
+        {totalUsers > pageSize ? (
+          <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
+            <span>
+              Page {page} of {totalPages} · {totalUsers} users
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page <= 1 || allUsers.isFetching}
+                className="flex items-center gap-1 rounded-full px-3 py-1 ring-1 ring-border hover:bg-muted disabled:opacity-50"
+              >
+                <ChevronLeft className="size-3" /> Prev
+              </button>
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page >= totalPages || allUsers.isFetching}
+                className="flex items-center gap-1 rounded-full px-3 py-1 ring-1 ring-border hover:bg-muted disabled:opacity-50"
+              >
+                Next <ChevronRight className="size-3" />
+              </button>
+            </div>
+          </div>
+        ) : null}
       </section>
 
       <section>

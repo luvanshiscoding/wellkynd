@@ -170,19 +170,40 @@ export const adminListAdmins = createServerFn({ method: "GET" })
     };
   });
 
-export const adminListAllUsers = createServerFn({ method: "GET" })
+export const adminListUsersPaginated = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { data, error } = await (context.supabase as any).rpc("admin_list_all_users", { lim: 200 });
+  .inputValidator((data: unknown) =>
+    z
+      .object({
+        q: z.string().max(200).optional().default(""),
+        page: z.number().int().min(1).max(10_000).optional().default(1),
+        pageSize: z.number().int().min(1).max(100).optional().default(25),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const offset = (data.page - 1) * data.pageSize;
+    const term = data.q.trim();
+    const { data: rows, error } = await (context.supabase as any).rpc(
+      "admin_list_users_paginated",
+      { _q: term.length ? term : null, _limit: data.pageSize, _offset: offset },
+    );
     if (error) throw new Error(error.message);
+    const list = (rows ?? []) as Array<{
+      id: string;
+      email: string | null;
+      full_name: string | null;
+      is_admin: boolean;
+      created_at: string;
+      total_count: number;
+    }>;
+    const total = list[0]?.total_count ? Number(list[0].total_count) : 0;
     return {
-      users: ((data ?? []) as Array<{
-        id: string;
-        email: string | null;
-        full_name: string | null;
-        is_admin: boolean;
-        created_at: string;
-      }>),
+      users: list.map(({ total_count: _t, ...u }) => u),
+      total,
+      page: data.page,
+      pageSize: data.pageSize,
+      totalPages: Math.max(1, Math.ceil(total / data.pageSize)),
     };
   });
 
