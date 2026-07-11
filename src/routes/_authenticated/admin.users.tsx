@@ -83,9 +83,9 @@ function AdminUsers() {
                 {results.map((u) => (
                   <li key={u.id} className="flex items-center justify-between gap-3 p-3 text-sm">
                     <div className="min-w-0">
-                      <p className="truncate font-medium">{u.email ?? "—"}</p>
+                      <p className="truncate font-medium">{u.full_name ?? "No name"}</p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {u.full_name ?? "No name"} · {u.is_admin ? "Admin" : "Customer"}
+                        {u.email ?? "—"} · {u.is_admin ? "Admin" : "Customer"}
                       </p>
                     </div>
                     <button
@@ -120,8 +120,8 @@ function AdminUsers() {
               {(admins.data?.admins ?? []).map((a) => (
                 <li key={a.id} className="flex items-center justify-between gap-3 p-3 text-sm">
                   <div className="min-w-0">
-                    <p className="truncate font-medium">{a.email ?? "—"}</p>
-                    <p className="truncate text-xs text-muted-foreground">{a.full_name ?? "No name"}</p>
+                    <p className="truncate font-medium">{a.full_name ?? "No name"}</p>
+                    <p className="truncate text-xs text-muted-foreground">{a.email ?? "—"}</p>
                   </div>
                   <button
                     type="button"
