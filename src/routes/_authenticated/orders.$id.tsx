@@ -88,14 +88,19 @@ function OrderDetailPage() {
   const eta = new Date(new Date(order.created_at).getTime() + 6 * 24 * 60 * 60 * 1000);
   const addr = order.address ?? null;
 
-  // Build timeline: reached statuses (from history, timestamped) + expected upcoming happy-path steps.
+  // Build a unified 4-stage timeline. Reached stages come from history (timestamped),
+  // upcoming stages are shown greyed-out with an expected date.
   const history = (order.status_history ?? []).slice().sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
   const reachedAt = new Map<string, string>();
   for (const h of history) if (!reachedAt.has(h.status)) reachedAt.set(h.status, h.at);
   const terminated = isCancelled || isRefunded;
-  const upcoming = terminated
-    ? []
-    : HAPPY_PATH.filter((k) => !reachedAt.has(k) && HAPPY_PATH.indexOf(k) > HAPPY_PATH.indexOf(order.status as StageKey));
+  const currentIdx = HAPPY_PATH.indexOf(order.status as StageKey);
+  const timeline = HAPPY_PATH.map((k, i) => {
+    const at = reachedAt.get(k);
+    const completed = !terminated && (at !== undefined || (currentIdx >= 0 && i <= currentIdx));
+    const expectedAt = new Date(new Date(order.created_at).getTime() + (i * 2) * 24 * 60 * 60 * 1000);
+    return { key: k, completed, at, expectedAt };
+  });
 
   const enrichedItems = (order.items ?? []).map((it) => {
     const p = products.find((x) => x.slug === it.slug);
@@ -159,44 +164,68 @@ function OrderDetailPage() {
       </section>
 
       <section className="mt-8 rounded-3xl bg-card p-6 ring-1 ring-border/60 md:p-8">
-        <h2 className="text-lg font-medium tracking-tight">Tracking</h2>
-        <ol className="mt-6 space-y-6">
-          {history.map((h, idx) => {
-            const meta = stageMeta(h.status);
-            const isTerminal = h.status === "cancelled" || h.status === "refunded";
-            const isLast = idx === history.length - 1 && upcoming.length === 0;
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="text-lg font-medium tracking-tight">Tracking</h2>
+          {!terminated ? (
+            <p className="text-xs text-muted-foreground">
+              Current status: <span className="font-medium text-foreground">{stageMeta(order.status).label}</span>
+            </p>
+          ) : null}
+        </div>
+
+        {terminated ? (
+          <div className="mt-6 flex items-start gap-4 rounded-2xl bg-destructive/5 p-4 ring-1 ring-destructive/20">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-destructive text-destructive-foreground">
+              <XCircle className="size-4" aria-hidden />
+            </span>
+            <div>
+              <p className="text-sm font-medium text-destructive">{stageMeta(order.status).label}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{stageMeta(order.status).description}</p>
+              {reachedAt.get(order.status) ? (
+                <p className="mt-0.5 text-xs text-muted-foreground">{formatDateTime(reachedAt.get(order.status)!)}</p>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+
+        <ol className={"mt-6 space-y-6 " + (terminated ? "opacity-60" : "")}>
+          {timeline.map((stage, idx) => {
+            const meta = stageMeta(stage.key);
+            const isLast = idx === timeline.length - 1;
+            const nextCompleted = idx < timeline.length - 1 && timeline[idx + 1].completed;
             return (
-              <li key={idx + h.status} className="flex gap-4">
+              <li key={stage.key} className="flex gap-4">
                 <div className="flex flex-col items-center">
-                  <span className={"flex size-8 shrink-0 items-center justify-center rounded-full ring-1 " + (isTerminal ? "bg-destructive text-destructive-foreground ring-destructive" : "bg-primary text-primary-foreground ring-primary")}>
-                    {isTerminal ? <XCircle className="size-4" aria-hidden /> : <Check className="size-4" aria-hidden />}
+                  <span
+                    className={
+                      "flex size-8 shrink-0 items-center justify-center rounded-full ring-1 transition-colors " +
+                      (stage.completed
+                        ? "bg-emerald-500 text-white ring-emerald-500"
+                        : "bg-muted text-muted-foreground ring-border")
+                    }
+                    aria-label={stage.completed ? "Completed" : "Pending"}
+                  >
+                    {stage.completed ? <Check className="size-4" aria-hidden /> : <Circle className="size-3" aria-hidden />}
                   </span>
-                  {!isLast ? <span className={"mt-1 w-px flex-1 " + (isTerminal ? "bg-border" : "bg-primary/60")} aria-hidden /> : null}
+                  {!isLast ? (
+                    <span
+                      className={"mt-1 w-px flex-1 " + (nextCompleted ? "bg-emerald-500/60" : "bg-border")}
+                      aria-hidden
+                    />
+                  ) : null}
                 </div>
                 <div className="pb-2">
-                  <p className={"text-sm font-medium " + (isTerminal ? "text-destructive" : "text-foreground")}>{meta.label}</p>
+                  <p className={"text-sm font-medium " + (stage.completed ? "text-foreground" : "text-muted-foreground")}>
+                    {meta.label}
+                  </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">{meta.description}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">{formatDateTime(h.at)}</p>
-                </div>
-              </li>
-            );
-          })}
-          {upcoming.map((k, idx) => {
-            const meta = stageMeta(k);
-            const isLast = idx === upcoming.length - 1;
-            const expectedAt = new Date(new Date(order.created_at).getTime() + (HAPPY_PATH.indexOf(k) * 2 + 1) * 24 * 60 * 60 * 1000);
-            return (
-              <li key={"up-" + k} className="flex gap-4">
-                <div className="flex flex-col items-center">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-background text-muted-foreground ring-1 ring-border">
-                    <Circle className="size-3" aria-hidden />
-                  </span>
-                  {!isLast ? <span className="mt-1 w-px flex-1 bg-border" aria-hidden /> : null}
-                </div>
-                <div className="pb-2">
-                  <p className="text-sm font-medium text-muted-foreground">{meta.label}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">{meta.description}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">Expected {formatDate(expectedAt)}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {stage.at
+                      ? formatDateTime(stage.at)
+                      : terminated
+                        ? "—"
+                        : `Expected ${formatDate(stage.expectedAt)}`}
+                  </p>
                 </div>
               </li>
             );
