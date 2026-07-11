@@ -1,10 +1,27 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { streamText, type ModelMessage } from "ai";
+import { z } from "zod";
 
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
 import { buildKnowledgeContext } from "@/lib/knowledge-base";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
+
+const MAX_MESSAGES = 20;
+const MAX_CONTENT_LEN = 4000;
+const MAX_TOTAL_LEN = 40000;
+
+const chatBodySchema = z.object({
+  messages: z
+    .array(
+      z.object({
+        role: z.enum(["user", "assistant"]),
+        content: z.string().min(1).max(MAX_CONTENT_LEN),
+      }),
+    )
+    .min(1)
+    .max(MAX_MESSAGES),
+});
 
 const SYSTEM_PROMPT = `You are Bloom, a fitness & gut-health coach for Punita Tandon Apothecary. Warm, human, and to the point — never robotic.
 
@@ -31,9 +48,20 @@ export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const { messages } = (await request.json()) as { messages?: ChatMessage[] };
-        if (!Array.isArray(messages)) {
-          return new Response("Messages are required", { status: 400 });
+        let body: unknown;
+        try {
+          body = await request.json();
+        } catch {
+          return new Response("Invalid JSON", { status: 400 });
+        }
+        const parsed = chatBodySchema.safeParse(body);
+        if (!parsed.success) {
+          return new Response("Invalid request", { status: 400 });
+        }
+        const messages: ChatMessage[] = parsed.data.messages;
+        const totalLen = messages.reduce((n, m) => n + m.content.length, 0);
+        if (totalLen > MAX_TOTAL_LEN) {
+          return new Response("Payload too large", { status: 413 });
         }
 
         const key = process.env.LOVABLE_API_KEY;
