@@ -36,6 +36,7 @@ function AdminOrders() {
             <th className="p-3">When</th>
             <th className="p-3">Customer</th>
             <th className="p-3">Items</th>
+            <th className="p-3">Payment</th>
             <th className="p-3">Total</th>
             <th className="p-3">Status</th>
           </tr>
@@ -51,6 +52,10 @@ function AdminOrders() {
               </td>
               <td className="p-3 text-xs">
                 {(o.items ?? []).map((i: any) => `${i.slug} × ${i.qty}`).join(", ")}
+              </td>
+              <td className="p-3 text-xs">
+                <div className="font-mono">{o.razorpay_payment_id}</div>
+                <div className="font-mono text-muted-foreground">{o.razorpay_order_id}</div>
               </td>
               <td className="p-3 font-medium">{formatINR(o.total_inr)}</td>
               <td className="p-3">

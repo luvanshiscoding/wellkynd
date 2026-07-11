@@ -1,15 +1,49 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { adminListProductOverrides, adminUpsertProductOverride } from "@/lib/admin.functions";
-import { products, formatINR } from "@/lib/products";
+import { Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  adminDeleteProduct,
+  adminListProductOverrides,
+  adminUpsertProductOverride,
+} from "@/lib/admin.functions";
+import { products as staticProducts, formatINR, type Product } from "@/lib/products";
+import { mergeProducts, type ProductOverride } from "@/lib/effective-products";
 
 export const Route = createFileRoute("/_authenticated/admin/products")({
   head: () => ({ meta: [{ title: "Admin — Products" }, { name: "robots", content: "noindex" }] }),
   component: AdminProducts,
 });
 
-type Row = { slug: string; price_inr: number | null; stock: number | null; active: boolean };
+type FormState = {
+  slug: string;
+  name: string;
+  tagline: string;
+  description: string;
+  category: string;
+  image_url: string;
+  price: string;
+  stock: string;
+  benefits: string;
+  ingredients: string;
+  usage: string;
+  active: boolean;
+};
+
+const EMPTY: FormState = {
+  slug: "",
+  name: "",
+  tagline: "",
+  description: "",
+  category: "Gut Health",
+  image_url: "",
+  price: "",
+  stock: "",
+  benefits: "",
+  ingredients: "",
+  usage: "",
+  active: true,
+};
 
 function AdminProducts() {
   const qc = useQueryClient();
@@ -17,102 +51,260 @@ function AdminProducts() {
     queryKey: ["admin", "product-overrides"],
     queryFn: () => adminListProductOverrides(),
   });
+  const overrides = (data?.overrides ?? []) as unknown as ProductOverride[];
+  const merged = useMemo(() => mergeProducts(overrides), [overrides]);
+  const overridesMap = useMemo(() => {
+    const m = new Map<string, ProductOverride>();
+    for (const o of overrides) m.set(o.slug, o);
+    return m;
+  }, [overrides]);
+
+  const [editing, setEditing] = useState<FormState | null>(null);
+
   const upsert = useMutation({
-    mutationFn: (v: Row) => adminUpsertProductOverride({ data: v }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "product-overrides"] }),
+    mutationFn: (v: {
+      slug: string;
+      price_inr: number | null;
+      stock: number | null;
+      active: boolean;
+      name?: string | null;
+      tagline?: string | null;
+      description?: string | null;
+      category?: string | null;
+      image_url?: string | null;
+      benefits?: string[] | null;
+      ingredients?: string[] | null;
+      usage?: string | null;
+      deleted?: boolean;
+    }) => adminUpsertProductOverride({ data: v }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin", "product-overrides"] });
+      qc.invalidateQueries({ queryKey: ["product-overrides"] });
+      setEditing(null);
+    },
+  });
+  const del = useMutation({
+    mutationFn: (slug: string) => adminDeleteProduct({ data: { slug } }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin", "product-overrides"] });
+      qc.invalidateQueries({ queryKey: ["product-overrides"] });
+    },
   });
 
-  const overridesMap = useMemo(() => {
-    const m = new Map<string, Row>();
-    for (const o of data?.overrides ?? []) m.set(o.slug, o as Row);
-    return m;
-  }, [data]);
+  function openEdit(p: Product) {
+    const o = overridesMap.get(p.slug);
+    setEditing({
+      slug: p.slug,
+      name: p.name,
+      tagline: p.tagline,
+      description: p.description,
+      category: p.category,
+      image_url: o?.image_url ?? (typeof p.image === "string" ? p.image : ""),
+      price: String(p.price),
+      stock: String(p.stock),
+      benefits: (p.benefits ?? []).join("\n"),
+      ingredients: (p.ingredients ?? []).join("\n"),
+      usage: p.usage,
+      active: o?.active ?? true,
+    });
+  }
+
+  function openNew() {
+    setEditing({ ...EMPTY });
+  }
+
+  function handleSave(f: FormState) {
+    const slug = f.slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-");
+    if (!slug) return;
+    upsert.mutate({
+      slug,
+      name: f.name.trim() || null,
+      tagline: f.tagline.trim() || null,
+      description: f.description.trim() || null,
+      category: f.category.trim() || null,
+      image_url: f.image_url.trim() || null,
+      price_inr: f.price === "" ? null : Number(f.price),
+      stock: f.stock === "" ? null : Number(f.stock),
+      benefits: f.benefits.split("\n").map((s) => s.trim()).filter(Boolean),
+      ingredients: f.ingredients.split("\n").map((s) => s.trim()).filter(Boolean),
+      usage: f.usage.trim() || null,
+      active: f.active,
+      deleted: false,
+    });
+  }
+
+  // All slugs: static + any override (including new products)
+  const allSlugs = new Set<string>([
+    ...staticProducts.map((p) => p.slug),
+    ...overrides.map((o) => o.slug),
+  ]);
+  const rows = Array.from(allSlugs).map((slug) => {
+    const shown = merged.find((m) => m.slug === slug);
+    const base = staticProducts.find((p) => p.slug === slug);
+    const o = overridesMap.get(slug);
+    return { slug, shown, base, override: o };
+  });
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted-foreground">
-        Override catalog price, stock, or availability without a redeploy. Leaving a value blank keeps the catalog default.
-      </p>
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-sm text-muted-foreground">
+          Full product management: edit name, description, price, stock, or delete. Add brand-new products with the button on the right.
+        </p>
+        <button
+          type="button"
+          onClick={openNew}
+          className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
+        >
+          <Plus className="size-4" /> Add product
+        </button>
+      </div>
       <div className="overflow-x-auto rounded-2xl ring-1 ring-border/60">
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left text-xs uppercase tracking-widest">
             <tr>
               <th className="p-3">Product</th>
-              <th className="p-3">Catalog</th>
-              <th className="p-3">Price override (₹)</th>
-              <th className="p-3">Stock override</th>
-              <th className="p-3">Active</th>
-              <th className="p-3"></th>
+              <th className="p-3">Price</th>
+              <th className="p-3">Stock</th>
+              <th className="p-3">Status</th>
+              <th className="p-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border/50">
-            {products.map((p) => (
-              <ProductRow
-                key={p.slug}
-                slug={p.slug}
-                name={p.name}
-                defaultPrice={p.price}
-                defaultStock={p.stock}
-                override={overridesMap.get(p.slug)}
-                onSave={(v) => upsert.mutate(v)}
-                saving={upsert.isPending}
-              />
-            ))}
+            {rows.map(({ slug, shown, base, override }) => {
+              const display = shown ?? base;
+              const deleted = override?.deleted;
+              const inactive = override?.active === false;
+              return (
+                <tr key={slug} className={deleted ? "opacity-50" : ""}>
+                  <td className="p-3">
+                    <div className="font-medium">{display?.name ?? override?.name ?? slug}</div>
+                    <div className="text-xs text-muted-foreground">{slug}</div>
+                  </td>
+                  <td className="p-3">{display ? formatINR(display.price) : "—"}</td>
+                  <td className="p-3">
+                    {display?.stock ?? 0}
+                    {display && display.stock <= 10 && display.stock > 0 ? (
+                      <span className="ml-2 rounded-full bg-destructive/10 px-2 py-0.5 text-[10px] font-semibold text-destructive">low</span>
+                    ) : null}
+                    {display && display.stock === 0 ? (
+                      <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold">sold out</span>
+                    ) : null}
+                  </td>
+                  <td className="p-3 text-xs">
+                    {deleted ? "Deleted" : inactive ? "Hidden" : "Active"}
+                  </td>
+                  <td className="p-3 text-right">
+                    <button
+                      type="button"
+                      onClick={() => display && openEdit(display)}
+                      disabled={!display}
+                      className="mr-2 inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-border hover:bg-muted disabled:opacity-50"
+                    >
+                      <Pencil className="size-3" /> Edit
+                    </button>
+                    <button
+                      type="button"
+                      disabled={del.isPending || deleted}
+                      onClick={() => {
+                        if (confirm(`Delete ${display?.name ?? slug}? It will be hidden from the shop.`)) {
+                          del.mutate(slug);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-destructive ring-1 ring-destructive/40 hover:bg-destructive/10 disabled:opacity-50"
+                    >
+                      <Trash2 className="size-3" /> Delete
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
+      </div>
+
+      {editing ? (
+        <ProductEditor
+          value={editing}
+          onChange={setEditing}
+          onCancel={() => setEditing(null)}
+          onSave={handleSave}
+          saving={upsert.isPending}
+          isNew={!staticProducts.some((p) => p.slug === editing.slug) && !overridesMap.has(editing.slug)}
+          error={upsert.error instanceof Error ? upsert.error.message : null}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function ProductEditor({
+  value, onChange, onCancel, onSave, saving, isNew, error,
+}: {
+  value: FormState;
+  onChange: (v: FormState) => void;
+  onCancel: () => void;
+  onSave: (v: FormState) => void;
+  saving: boolean;
+  isNew: boolean;
+  error: string | null;
+}) {
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-background/80 p-4 backdrop-blur-sm" role="dialog">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-card p-6 ring-1 ring-border/60">
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-medium">{isNew ? "Add product" : "Edit product"}</h3>
+          <button type="button" onClick={onCancel} className="text-sm text-muted-foreground hover:text-foreground">Close</button>
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <F label="Slug (URL)" value={value.slug} onChange={(v) => onChange({ ...value, slug: v })} disabled={!isNew} />
+          <F label="Name" value={value.name} onChange={(v) => onChange({ ...value, name: v })} />
+          <F label="Tagline" value={value.tagline} onChange={(v) => onChange({ ...value, tagline: v })} />
+          <F label="Category" value={value.category} onChange={(v) => onChange({ ...value, category: v })} />
+          <F label="Price (₹)" value={value.price} onChange={(v) => onChange({ ...value, price: v.replace(/[^0-9]/g, "") })} />
+          <F label="Stock" value={value.stock} onChange={(v) => onChange({ ...value, stock: v.replace(/[^0-9]/g, "") })} />
+          <div className="sm:col-span-2"><F label="Image URL" value={value.image_url} onChange={(v) => onChange({ ...value, image_url: v })} /></div>
+          <div className="sm:col-span-2"><T label="Description" value={value.description} onChange={(v) => onChange({ ...value, description: v })} rows={3} /></div>
+          <T label="Benefits (one per line)" value={value.benefits} onChange={(v) => onChange({ ...value, benefits: v })} rows={4} />
+          <T label="Ingredients (one per line)" value={value.ingredients} onChange={(v) => onChange({ ...value, ingredients: v })} rows={4} />
+          <div className="sm:col-span-2"><T label="Usage" value={value.usage} onChange={(v) => onChange({ ...value, usage: v })} rows={2} /></div>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={value.active} onChange={(e) => onChange({ ...value, active: e.target.checked })} />
+            Visible on shop
+          </label>
+        </div>
+        {error ? <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</p> : null}
+        <div className="mt-6 flex justify-end gap-3">
+          <button type="button" onClick={onCancel} className="rounded-full px-4 py-2 text-sm ring-1 ring-border">Cancel</button>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => onSave(value)}
+            className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+          >
+            {saving ? "Saving…" : "Save"}
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-function ProductRow({
-  slug, name, defaultPrice, defaultStock, override, onSave, saving,
-}: {
-  slug: string; name: string; defaultPrice: number; defaultStock: number;
-  override?: Row; onSave: (v: Row) => void; saving: boolean;
-}) {
-  const [price, setPrice] = useState<string>(override?.price_inr?.toString() ?? "");
-  const [stock, setStock] = useState<string>(override?.stock?.toString() ?? "");
-  const [active, setActive] = useState<boolean>(override?.active ?? true);
-
+function F({ label, value, onChange, disabled }: { label: string; value: string; onChange: (v: string) => void; disabled?: boolean }) {
   return (
-    <tr>
-      <td className="p-3 font-medium">{name}</td>
-      <td className="p-3 text-xs text-muted-foreground">
-        {formatINR(defaultPrice)}<br />stock {defaultStock}
-      </td>
-      <td className="p-3">
-        <input
-          type="number" min={0} value={price} onChange={(e) => setPrice(e.target.value)}
-          className="w-28 rounded-lg bg-background px-2 py-1 text-sm ring-1 ring-border"
-          placeholder={String(defaultPrice)}
-        />
-      </td>
-      <td className="p-3">
-        <input
-          type="number" min={0} value={stock} onChange={(e) => setStock(e.target.value)}
-          className="w-24 rounded-lg bg-background px-2 py-1 text-sm ring-1 ring-border"
-          placeholder={String(defaultStock)}
-        />
-      </td>
-      <td className="p-3">
-        <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
-      </td>
-      <td className="p-3 text-right">
-        <button
-          type="button"
-          disabled={saving}
-          onClick={() => onSave({
-            slug,
-            price_inr: price === "" ? null : Number(price),
-            stock: stock === "" ? null : Number(stock),
-            active,
-          })}
-          className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground disabled:opacity-60"
-        >
-          Save
-        </button>
-      </td>
-    </tr>
+    <label className="block text-sm">
+      <span className="mb-1 block text-xs font-medium uppercase tracking-widest text-muted-foreground">{label}</span>
+      <input value={value} onChange={(e) => onChange(e.target.value)} disabled={disabled}
+        className="w-full rounded-lg bg-background px-3 py-2 text-sm ring-1 ring-border disabled:opacity-60" />
+    </label>
+  );
+}
+function T({ label, value, onChange, rows }: { label: string; value: string; onChange: (v: string) => void; rows: number }) {
+  return (
+    <label className="block text-sm">
+      <span className="mb-1 block text-xs font-medium uppercase tracking-widest text-muted-foreground">{label}</span>
+      <textarea value={value} rows={rows} onChange={(e) => onChange(e.target.value)}
+        className="w-full resize-y rounded-lg bg-background px-3 py-2 text-sm ring-1 ring-border" />
+    </label>
   );
 }

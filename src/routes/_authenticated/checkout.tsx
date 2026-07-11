@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCart } from "@/lib/cart";
 import { formatINR } from "@/lib/products";
@@ -12,6 +12,8 @@ import { persistPaidOrder } from "@/lib/admin.functions";
 declare global {
   interface Window {
     Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
+    google?: any;
+    initGoogleMapsAddress?: () => void;
   }
 }
 
@@ -50,6 +52,8 @@ function CheckoutPage() {
   const [address, setAddress] = useState<Address>(EMPTY);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const acRef = useRef<HTMLDivElement | null>(null);
+  const [mapsReady, setMapsReady] = useState(false);
 
   const shipping = subtotal >= 1500 || subtotal === 0 ? 0 : 99;
   const total = subtotal + shipping;
@@ -64,6 +68,66 @@ function CheckoutPage() {
       }
     })();
   }, [user.id]);
+
+  // Load Google Maps JS + Places API (New) for address autocomplete
+  useEffect(() => {
+    const key = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY as string | undefined;
+    const tracking = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_TRACKING_ID as string | undefined;
+    if (!key) return;
+    if (window.google?.maps?.importLibrary) {
+      setMapsReady(true);
+      return;
+    }
+    const existing = document.getElementById("gmaps-js");
+    if (existing) return;
+    window.initGoogleMapsAddress = () => setMapsReady(true);
+    const s = document.createElement("script");
+    s.id = "gmaps-js";
+    s.async = true;
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&libraries=places&loading=async&callback=initGoogleMapsAddress${tracking ? `&channel=${encodeURIComponent(tracking)}` : ""}`;
+    document.head.appendChild(s);
+  }, []);
+
+  // Mount the PlaceAutocompleteElement once the API is ready
+  useEffect(() => {
+    if (!mapsReady || !acRef.current) return;
+    let el: any;
+    let cancelled = false;
+    (async () => {
+      try {
+        const places = await window.google.maps.importLibrary("places");
+        if (cancelled || !acRef.current) return;
+        el = new places.PlaceAutocompleteElement();
+        el.style.width = "100%";
+        acRef.current.innerHTML = "";
+        acRef.current.appendChild(el);
+        el.addEventListener("gmp-select", async (e: any) => {
+          const placeRaw = e?.placePrediction?.toPlace?.() ?? e?.place;
+          if (!placeRaw) return;
+          await placeRaw.fetchFields({ fields: ["addressComponents", "formattedAddress"] });
+          const parts: Record<string, string> = {};
+          for (const c of placeRaw.addressComponents ?? []) {
+            for (const t of c.types ?? []) parts[t] = c.longText ?? c.shortText ?? "";
+          }
+          setAddress((a) => ({
+            ...a,
+            line1: [parts.street_number, parts.route].filter(Boolean).join(" ") || parts.premise || parts.sublocality_level_1 || a.line1,
+            line2: parts.sublocality_level_2 || parts.neighborhood || a.line2 || "",
+            city: parts.locality || parts.administrative_area_level_2 || a.city,
+            state: parts.administrative_area_level_1 || a.state,
+            postal_code: parts.postal_code || a.postal_code,
+            country: parts.country || a.country,
+          }));
+        });
+      } catch (err) {
+        console.warn("Google Maps autocomplete failed", err);
+      }
+    })();
+    return () => {
+      cancelled = true;
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    };
+  }, [mapsReady]);
 
   async function handleContinue(e: React.FormEvent) {
     e.preventDefault();
@@ -170,6 +234,13 @@ function CheckoutPage() {
         <div className="space-y-8">
           <section className="rounded-3xl bg-card p-6 ring-1 ring-border/60 md:p-8">
             <h2 className="text-lg font-medium">Shipping address</h2>
+            <div className="mt-4">
+              <label className="block text-sm">
+                <span className="mb-1 block text-xs font-medium uppercase tracking-widest text-muted-foreground">Search address (Google Maps)</span>
+                <div ref={acRef} className="rounded-full bg-background ring-1 ring-border [&_gmp-place-autocomplete]:w-full [&_input]:!rounded-full [&_input]:!bg-transparent [&_input]:!px-4 [&_input]:!py-2.5 [&_input]:!text-sm [&_input]:!outline-none" />
+                {!mapsReady ? <span className="mt-1 block text-[10px] text-muted-foreground">Loading address suggestions…</span> : null}
+              </label>
+            </div>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <Field label="Recipient name" value={address.full_name} onChange={(v) => setAddress({ ...address, full_name: v })} required />
               <Field label="Phone (for delivery)" type="tel" value={address.phone} onChange={(v) => setAddress({ ...address, phone: v })} required />

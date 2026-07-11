@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { z } from "zod";
 import { ProductCard } from "@/components/product-card";
 import { healthGoals, products, categories } from "@/lib/products";
+import { useEffectiveProducts } from "@/lib/effective-products";
 
 const shopSearchSchema = z.object({
   goal: z.string().optional(),
@@ -38,9 +39,11 @@ function ShopPage() {
   const [goal, setGoal] = useState<string | undefined>(search.goal);
   const [category, setCategory] = useState<string | undefined>(search.category);
   const [sort, setSort] = useState<"featured" | "price-asc" | "price-desc">("featured");
+  const effective = useEffectiveProducts();
+  const source = effective.length ? effective : products;
 
   const filtered = useMemo(() => {
-    let list = [...products];
+    let list = [...source];
     if (query.trim()) {
       const q = query.toLowerCase();
       list = list.filter(
@@ -55,7 +58,7 @@ function ShopPage() {
     if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
     if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
     return list;
-  }, [query, goal, category, sort]);
+  }, [query, goal, category, sort, source]);
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-16">
