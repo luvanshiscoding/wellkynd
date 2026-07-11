@@ -89,6 +89,7 @@ function ContactPage() {
           label="Phone number"
           name="phone"
           type="tel"
+          required={false}
           placeholder="Optional"
         />
         <div>
