@@ -5,6 +5,7 @@ import { formatINR, getProduct, products, type Product } from "@/lib/products";
 import { ProductCard } from "@/components/product-card";
 import { useCart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
+import { useEffectiveProduct, useEffectiveProducts } from "@/lib/effective-products";
 
 export const Route = createFileRoute("/products/$slug")({
   loader: ({ params }) => {
@@ -65,13 +66,18 @@ export const Route = createFileRoute("/products/$slug")({
 });
 
 function ProductPage() {
-  const { product } = Route.useLoaderData() as { product: Product };
+  const { product: base } = Route.useLoaderData() as { product: Product };
+  const effective = useEffectiveProduct(base.slug, base);
+  const product = effective ?? base;
+  const unavailable = !effective;
   const [qty, setQty] = useState(1);
   const { add } = useCart();
   const navigate = useNavigate();
   const [added, setAdded] = useState(false);
-
-  const related = products.filter((p) => p.slug !== product.slug).slice(0, 4);
+  const allEffective = useEffectiveProducts();
+  const related = (allEffective.length ? allEffective : products)
+    .filter((p) => p.slug !== product.slug)
+    .slice(0, 4);
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-12">
@@ -125,11 +131,13 @@ function ProductPage() {
             <button
               type="button"
               onClick={() => {
+                if (unavailable || product.stock <= 0) return;
                 add(product.slug, qty);
                 setAdded(true);
                 setTimeout(() => setAdded(false), 1600);
               }}
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)]"
+              disabled={unavailable || product.stock <= 0}
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)] disabled:opacity-50"
             >
               {added ? (
                 <>
@@ -137,28 +145,39 @@ function ProductPage() {
                 </>
               ) : (
                 <>
-                  <ShoppingBag className="size-4" /> Add to Cart
+                  <ShoppingBag className="size-4" />
+                  {unavailable ? "Unavailable" : product.stock <= 0 ? "Sold out" : "Add to Cart"}
                 </>
               )}
             </button>
             <button
               type="button"
               onClick={async () => {
+                if (unavailable || product.stock <= 0) return;
                 add(product.slug, qty);
                 const { data } = await supabase.auth.getSession();
                 if (data.session) void navigate({ to: "/checkout" });
                 else void navigate({ to: "/auth", search: { next: "/checkout" } });
               }}
-              className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-foreground ring-1 ring-border transition-colors hover:bg-muted"
+              disabled={unavailable || product.stock <= 0}
+              className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-foreground ring-1 ring-border transition-colors hover:bg-muted disabled:opacity-50"
             >
               Buy Now
             </button>
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">
-            {product.stock > 10
-              ? "In stock — ships within 2 business days"
-              : `Only ${product.stock} left in stock`}
-          </p>
+          {unavailable ? (
+            <p className="mt-3 text-xs text-destructive">Currently unavailable.</p>
+          ) : product.stock <= 0 ? (
+            <p className="mt-3 text-xs text-destructive">Sold out — check back soon.</p>
+          ) : product.stock <= 10 ? (
+            <p className="mt-3 rounded-full bg-destructive/10 px-3 py-1 text-xs font-semibold text-destructive inline-block">
+              🔥 Hurry! Only {product.stock} left in stock
+            </p>
+          ) : (
+            <p className="mt-3 text-xs text-muted-foreground">
+              In stock — ships within 2 business days
+            </p>
+          )}
 
           <div className="mt-10 grid gap-8">
             <Section title="Benefits">
