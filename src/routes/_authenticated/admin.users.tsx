@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search, ShieldCheck } from "lucide-react";
 import { adminListAdmins, adminSearchUserByEmail, adminSetUserRole } from "@/lib/admin.functions";
@@ -14,70 +14,62 @@ type SearchResult = { id: string; email: string | null; full_name: string | null
 function AdminUsers() {
   const qc = useQueryClient();
   const [q, setQ] = useState("");
-  const [results, setResults] = useState<SearchResult[] | null>(null);
+  const [debounced, setDebounced] = useState("");
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(q.trim()), 250);
+    return () => clearTimeout(t);
+  }, [q]);
 
   const admins = useQuery({
     queryKey: ["admin", "admins"],
     queryFn: () => adminListAdmins(),
   });
 
-  const search = useMutation({
-    mutationFn: (query: string) => adminSearchUserByEmail({ data: { q: query } }),
-    onSuccess: (data) => setResults(data.results as SearchResult[]),
+  const search = useQuery({
+    queryKey: ["admin", "user-search", debounced],
+    queryFn: () => adminSearchUserByEmail({ data: { q: debounced } }),
+    enabled: debounced.length >= 2,
+    staleTime: 30_000,
   });
+  const results = (search.data?.results ?? null) as SearchResult[] | null;
 
   const setRole = useMutation({
     mutationFn: (v: { user_id: string; role: "admin" | "customer"; grant: boolean }) =>
       adminSetUserRole({ data: v }),
-    onSuccess: async (_data, vars) => {
+    onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["admin", "admins"] });
-      if (results) {
-        setResults(results.map((r) => (r.id === vars.user_id ? { ...r, is_admin: vars.grant } : r)));
-      }
+      await qc.invalidateQueries({ queryKey: ["admin", "user-search"] });
     },
   });
-
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    const query = q.trim();
-    if (query.length < 2) return;
-    search.mutate(query);
-  }
 
   return (
     <div className="space-y-8">
       <section>
         <h2 className="text-sm font-semibold">Grant admin access</h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          Find a user by email, then grant them admin access. Only registered users appear in results.
+          Start typing an email to find registered users, then grant them admin access.
         </p>
-        <form onSubmit={submit} className="mt-4 flex gap-2">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              type="search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search by email address"
-              className="w-full rounded-full bg-background py-2.5 pl-10 pr-4 text-sm ring-1 ring-border focus:outline-none focus:ring-2 focus:ring-primary"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={search.isPending || q.trim().length < 2}
-            className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
-          >
-            {search.isPending ? "Searching…" : "Search"}
-          </button>
-        </form>
+        <div className="relative mt-4">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search by email address"
+            className="w-full rounded-full bg-background py-2.5 pl-10 pr-4 text-sm ring-1 ring-border focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+        </div>
         {search.error ? (
           <p className="mt-3 text-xs text-destructive">{(search.error as Error).message}</p>
         ) : null}
 
-        {results !== null ? (
+        {debounced.length < 2 ? null : search.isLoading ? (
+          <p className="mt-4 text-xs text-muted-foreground">Searching…</p>
+        ) : results !== null ? (
           <div className="mt-4 overflow-hidden rounded-2xl ring-1 ring-border/60">
             {results.length === 0 ? (
-              <p className="p-4 text-xs text-muted-foreground">No users match "{q}".</p>
+              <p className="p-4 text-xs text-muted-foreground">No users match "{debounced}".</p>
             ) : (
               <ul className="divide-y divide-border/50">
                 {results.map((u) => (
