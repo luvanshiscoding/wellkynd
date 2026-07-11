@@ -176,6 +176,7 @@ function Index() {
           >
             <input
               type="email"
+              aria-label="Email address for newsletter"
               required
               placeholder="Your email address"
               className="flex-1 rounded-full bg-background px-5 py-3 text-sm ring-1 ring-border outline-none focus:ring-primary"
