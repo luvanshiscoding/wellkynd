@@ -43,6 +43,37 @@ type Address = {
 
 const EMPTY: Address = { full_name: "", phone: "", line1: "", line2: "", city: "", state: "", postal_code: "", country: "India" };
 
+type LocalParts = { house_no: string; floor: string; area: string; landmark: string };
+const EMPTY_PARTS: LocalParts = { house_no: "", floor: "", area: "", landmark: "" };
+
+function parseAddressToParts(a: Address): LocalParts {
+  // line1 was stored as "<house>, Floor <floor>" (best-effort split)
+  const l1 = (a.line1 ?? "").trim();
+  let house_no = l1;
+  let floor = "";
+  const floorMatch = l1.match(/^(.*?),\s*Floor\s+(.+)$/i);
+  if (floorMatch) {
+    house_no = floorMatch[1].trim();
+    floor = floorMatch[2].trim();
+  }
+  // line2 was stored as "<area>, Landmark: <landmark>"
+  const l2 = (a.line2 ?? "").trim();
+  let area = l2;
+  let landmark = "";
+  const lmMatch = l2.match(/^(.*?),\s*Landmark:\s*(.+)$/i);
+  if (lmMatch) {
+    area = lmMatch[1].trim();
+    landmark = lmMatch[2].trim();
+  }
+  return { house_no, floor, area, landmark };
+}
+
+function composeAddress(a: Address, parts: LocalParts): Address {
+  const line1 = [parts.house_no.trim(), parts.floor.trim() ? `Floor ${parts.floor.trim()}` : ""].filter(Boolean).join(", ");
+  const line2 = [parts.area.trim(), parts.landmark.trim() ? `Landmark: ${parts.landmark.trim()}` : ""].filter(Boolean).join(", ");
+  return { ...a, line1, line2: line2 || null };
+}
+
 function CheckoutPage() {
   const { user } = Route.useRouteContext();
   const { detailedItems, items, subtotal, count, clear } = useCart();
@@ -53,6 +84,7 @@ function CheckoutPage() {
   const doReverseGeocode = useServerFn(reverseGeocode);
 
   const [address, setAddress] = useState<Address>(EMPTY);
+  const [parts, setParts] = useState<LocalParts>(EMPTY_PARTS);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const acRef = useRef<HTMLDivElement | null>(null);
@@ -69,7 +101,11 @@ function CheckoutPage() {
   useEffect(() => {
     void (async () => {
       const { data } = await supabase.from("addresses").select("*").eq("user_id", user.id).eq("is_default", true).maybeSingle();
-      if (data) setAddress(data as Address);
+      if (data) {
+        const a = data as Address;
+        setAddress(a);
+        setParts(parseAddressToParts(a));
+      }
       else {
         const { data: prof } = await supabase.from("profiles").select("full_name, phone").eq("id", user.id).maybeSingle();
         if (prof) setAddress((a) => ({ ...a, full_name: prof.full_name ?? "", phone: prof.phone ?? "" }));
@@ -113,18 +149,20 @@ function CheckoutPage() {
           const placeRaw = e?.placePrediction?.toPlace?.() ?? e?.place;
           if (!placeRaw) return;
           await placeRaw.fetchFields({ fields: ["addressComponents", "formattedAddress", "location"] });
-          const parts: Record<string, string> = {};
+          const gp: Record<string, string> = {};
           for (const c of placeRaw.addressComponents ?? []) {
-            for (const t of c.types ?? []) parts[t] = c.longText ?? c.shortText ?? "";
+            for (const t of c.types ?? []) gp[t] = c.longText ?? c.shortText ?? "";
           }
+          const areaGuess = [gp.sublocality_level_1, gp.sublocality_level_2, gp.neighborhood, gp.locality]
+            .filter(Boolean)
+            .join(", ");
+          setParts((p) => ({ ...p, area: areaGuess || p.area }));
           setAddress((a) => ({
             ...a,
-            line1: [parts.street_number, parts.route].filter(Boolean).join(" ") || parts.premise || parts.sublocality_level_1 || a.line1,
-            line2: parts.sublocality_level_2 || parts.neighborhood || a.line2 || "",
-            city: parts.locality || parts.administrative_area_level_2 || a.city,
-            state: parts.administrative_area_level_1 || a.state,
-            postal_code: parts.postal_code || a.postal_code,
-            country: parts.country || a.country,
+            city: gp.locality || gp.administrative_area_level_2 || a.city,
+            state: gp.administrative_area_level_1 || a.state,
+            postal_code: gp.postal_code || a.postal_code,
+            country: gp.country || a.country,
           }));
           const loc = placeRaw.location;
           if (loc && mapRef.current && markerRef.current) {
@@ -169,19 +207,17 @@ function CheckoutPage() {
         const applyReverse = async (lat: number, lng: number) => {
           try {
             const r = await doReverseGeocode({ data: { lat, lng } });
-            const parts = r.parts ?? {};
+            const gp = r.parts ?? {};
+            const areaGuess = [gp.sublocality_level_1, gp.sublocality_level_2, gp.neighborhood, gp.locality]
+              .filter(Boolean)
+              .join(", ");
+            setParts((p) => ({ ...p, area: areaGuess || p.area }));
             setAddress((a) => ({
               ...a,
-              line1:
-                [parts.street_number, parts.route].filter(Boolean).join(" ") ||
-                parts.premise ||
-                parts.sublocality_level_1 ||
-                a.line1,
-              line2: parts.sublocality_level_2 || parts.neighborhood || a.line2 || "",
-              city: parts.locality || parts.administrative_area_level_2 || a.city,
-              state: parts.administrative_area_level_1 || a.state,
-              postal_code: parts.postal_code || a.postal_code,
-              country: parts.country || a.country,
+              city: gp.locality || gp.administrative_area_level_2 || a.city,
+              state: gp.administrative_area_level_1 || a.state,
+              postal_code: gp.postal_code || a.postal_code,
+              country: gp.country || a.country,
             }));
             setMapNote(r.formatted || "");
           } catch (err) {
@@ -223,19 +259,17 @@ function CheckoutPage() {
         }
         try {
           const r = await doReverseGeocode({ data: p });
-          const parts = r.parts ?? {};
+          const gp = r.parts ?? {};
+          const areaGuess = [gp.sublocality_level_1, gp.sublocality_level_2, gp.neighborhood, gp.locality]
+            .filter(Boolean)
+            .join(", ");
+          setParts((prev) => ({ ...prev, area: areaGuess || prev.area }));
           setAddress((a) => ({
             ...a,
-            line1:
-              [parts.street_number, parts.route].filter(Boolean).join(" ") ||
-              parts.premise ||
-              parts.sublocality_level_1 ||
-              a.line1,
-            line2: parts.sublocality_level_2 || parts.neighborhood || a.line2 || "",
-            city: parts.locality || parts.administrative_area_level_2 || a.city,
-            state: parts.administrative_area_level_1 || a.state,
-            postal_code: parts.postal_code || a.postal_code,
-            country: parts.country || a.country,
+            city: gp.locality || gp.administrative_area_level_2 || a.city,
+            state: gp.administrative_area_level_1 || a.state,
+            postal_code: gp.postal_code || a.postal_code,
+            country: gp.country || a.country,
           }));
           setMapNote(r.formatted || "");
         } catch (err) {
@@ -261,11 +295,15 @@ function CheckoutPage() {
     setError(null);
     setLoading(true);
     try {
-      const payload = { ...address, user_id: user.id, is_default: true };
+      const composed = composeAddress(address, parts);
+      if (!parts.house_no.trim()) throw new Error("Please enter your flat / house no / building name.");
+      if (!parts.area.trim()) throw new Error("Please pin your area on the map.");
+      const payload = { ...composed, user_id: user.id, is_default: true };
       const saved = address.id
         ? await supabase.from("addresses").update(payload).eq("id", address.id)
         : await supabase.from("addresses").insert(payload);
       if (saved.error) throw new Error(saved.error.message);
+      setAddress(composed);
 
       if (typeof window === "undefined" || !window.Razorpay) {
         await new Promise((r) => setTimeout(r, 400));
