@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { PackageOpen } from "lucide-react";
 import { listMyOrders, formatOrderNumber, type UserOrder } from "@/lib/user-orders.functions";
@@ -59,11 +59,14 @@ function itemsPreview(o: UserOrder): string {
 }
 
 function OrdersPage() {
+  const location = useLocation();
   const { data, isLoading, error } = useQuery({
     queryKey: ["my", "orders"],
     queryFn: () => listMyOrders(),
   });
   const orders = data?.orders ?? null;
+
+  if (location.pathname !== "/orders") return <Outlet />;
 
   return (
     <div className="mx-auto max-w-4xl px-6 py-16">
@@ -95,7 +98,7 @@ function OrdersPage() {
             const image = firstImageForOrder(o);
             return (
               <li key={o.id}>
-                <Link to="/orders/$id" params={{ id: o.razorpay_order_id }} className="block rounded-2xl bg-card p-6 ring-1 ring-border/60 transition-colors hover:ring-primary/40">
+                <Link to="/orders/$id" params={{ id: o.id }} className="block rounded-2xl bg-card p-6 ring-1 ring-border/60 transition-colors hover:ring-primary/40">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="flex min-w-0 flex-1 items-start gap-4">
                       {image ? (
