@@ -18,7 +18,6 @@ export function UserMenu() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [avatarBroken, setAvatarBroken] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const { data: adminData } = useQuery({
     queryKey: ["is-admin", user?.id ?? "anon"],
@@ -54,9 +53,8 @@ export function UserMenu() {
     );
   }
 
-  const meta = (user.user_metadata ?? {}) as { full_name?: string; name?: string; avatar_url?: string };
+  const meta = (user.user_metadata ?? {}) as { full_name?: string; name?: string };
   const name = meta.full_name ?? meta.name ?? user.email ?? null;
-  const avatar = meta.avatar_url;
 
   async function handleSignOut() {
     setOpen(false);
@@ -73,13 +71,9 @@ export function UserMenu() {
         onClick={() => setOpen((v) => !v)}
         aria-label="Account menu"
         aria-expanded={open}
-        className="inline-flex size-9 items-center justify-center overflow-hidden rounded-full bg-muted text-sm font-semibold text-foreground ring-1 ring-border transition-colors hover:ring-primary/60"
+        className="inline-flex size-9 items-center justify-center overflow-hidden rounded-full bg-primary text-sm font-semibold text-primary-foreground ring-1 ring-border transition-colors hover:ring-primary/60"
       >
-        {avatar && !avatarBroken ? (
-          <img src={avatar} alt="" className="size-full object-cover" onError={() => setAvatarBroken(true)} />
-        ) : (
-          <span>{initialsOf(name, user.email)}</span>
-        )}
+        <span>{initialsOf(name, user.email)}</span>
       </button>
       {open ? (
         <div className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl bg-background p-1 shadow-lg ring-1 ring-border">
