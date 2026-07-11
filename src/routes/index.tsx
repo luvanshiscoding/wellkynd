@@ -5,13 +5,19 @@ import heroImage from "@/assets/hero.jpg";
 
 import { ProductCard } from "@/components/product-card";
 import { healthGoals, products } from "@/lib/products";
+import { useEffectiveProducts } from "@/lib/effective-products";
 
 export const Route = createFileRoute("/")({
   component: Index,
 });
 
 function Index() {
-  const bestSellers = products.filter((p) => p.bestSeller).slice(0, 4);
+  const effective = useEffectiveProducts();
+  const source = effective.length ? effective : products;
+  const featured = source.filter((p) => p.featured);
+  const bestSellers = source.filter((p) => p.bestSeller);
+  // Prefer admin-picked featured; fall back to bestsellers so the section is never empty.
+  const showcase = (featured.length ? featured : bestSellers).slice(0, 4);
   return (
     <>
       {/* Hero */}
@@ -77,7 +83,7 @@ function Index() {
       {/* Best sellers */}
       <section className="mx-auto max-w-7xl px-6 py-20">
         <div className="mb-10 flex items-end justify-between">
-          <h2 className="text-3xl font-medium tracking-tight md:text-4xl">Apothecary Essentials</h2>
+          <h2 className="text-3xl font-medium tracking-tight md:text-4xl">Featured Products</h2>
           <Link
             to="/shop"
             className="border-b border-border pb-1 text-sm font-medium text-foreground hover:border-primary hover:text-primary"
@@ -86,7 +92,7 @@ function Index() {
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-6 md:grid-cols-4 md:gap-8">
-          {bestSellers.map((p, i) => (
+          {showcase.map((p, i) => (
             <ProductCard key={p.slug} product={p} index={i} />
           ))}
         </div>

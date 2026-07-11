@@ -156,9 +156,11 @@ export type Database = {
         Row: {
           active: boolean
           benefits: string[] | null
+          best_seller: boolean | null
           category: string | null
           deleted: boolean
           description: string | null
+          featured: boolean
           image_url: string | null
           ingredients: string[] | null
           name: string | null
@@ -172,9 +174,11 @@ export type Database = {
         Insert: {
           active?: boolean
           benefits?: string[] | null
+          best_seller?: boolean | null
           category?: string | null
           deleted?: boolean
           description?: string | null
+          featured?: boolean
           image_url?: string | null
           ingredients?: string[] | null
           name?: string | null
@@ -188,9 +192,11 @@ export type Database = {
         Update: {
           active?: boolean
           benefits?: string[] | null
+          best_seller?: boolean | null
           category?: string | null
           deleted?: boolean
           description?: string | null
+          featured?: boolean
           image_url?: string | null
           ingredients?: string[] | null
           name?: string | null
