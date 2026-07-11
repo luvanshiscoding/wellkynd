@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { products, type Product } from "./products";
 import { supabase } from "@/integrations/supabase/client";
+import { useQuery } from "@tanstack/react-query";
 
 type CartItem = { slug: string; qty: number };
 
@@ -22,9 +23,16 @@ const MAX_QTY_PER_ITEM = 10;
 
 type StoredCart = CartItem[] | { items?: CartItem[]; ownerId?: string | null };
 
+// Live stock overrides pulled from `product_overrides`. Populated by the
+// CartProvider so cart operations respect admin-updated inventory even when
+// items were added from a page that renders static product data (homepage).
+let liveStockOverrides: Record<string, number> = {};
+
 function maxQtyForSlug(slug: string) {
-  const product = products.find((p) => p.slug === slug);
-  return Math.max(1, Math.min(MAX_QTY_PER_ITEM, product?.stock ?? MAX_QTY_PER_ITEM));
+  const base = products.find((p) => p.slug === slug);
+  const override = liveStockOverrides[slug];
+  const stock = typeof override === "number" ? override : base?.stock ?? MAX_QTY_PER_ITEM;
+  return Math.max(1, Math.min(MAX_QTY_PER_ITEM, stock));
 }
 
 function cleanQty(slug: string, qty: unknown) {
@@ -99,6 +107,37 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const latestItemsRef = useRef<CartItem[]>([]);
   const skipNextWriteRef = useRef(false);
   const syncedUserRef = useRef<string | null>(null);
+
+  // Keep the shared stock override map in sync with the same query the
+  // storefront uses so admin stock edits apply to add-to-cart everywhere.
+  const { data: overridesData } = useQuery({
+    queryKey: ["product-overrides"],
+    queryFn: async () => {
+      const { data } = await supabase.from("product_overrides").select("slug, stock");
+      return data ?? [];
+    },
+    staleTime: 30_000,
+  });
+  useEffect(() => {
+    const next: Record<string, number> = {};
+    for (const row of overridesData ?? []) {
+      const r = row as { slug?: string; stock?: number | null };
+      if (r.slug && typeof r.stock === "number") next[r.slug] = r.stock;
+    }
+    liveStockOverrides = next;
+    // Re-cap any existing cart lines to respect the latest stock.
+    setItems((prev) => {
+      let changed = false;
+      const capped = prev
+        .map((i) => {
+          const max = maxQtyForSlug(i.slug);
+          if (i.qty > max) { changed = true; return { ...i, qty: max }; }
+          return i;
+        })
+        .filter((i) => i.qty > 0);
+      return changed ? capped : prev;
+    });
+  }, [overridesData]);
 
   useEffect(() => {
     const stored = readStoredCart();
