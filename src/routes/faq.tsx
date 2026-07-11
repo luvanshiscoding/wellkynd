@@ -20,7 +20,7 @@ const faqs = [
     a: "Every batch is tested for heavy metals, microbial safety, and label accuracy by independent NABL-accredited labs.",
   },
   {
-    q: "Can I book a 1:1 coaching session with GutGood?",
+    q: "Can I book a 1:1 coaching session with a gut health coach?",
     a: "Yes — please reach out via the Contact page for availability and pricing.",
   },
 ];
