@@ -16,6 +16,8 @@ export type ProductOverride = {
   stock: number | null;
   active: boolean;
   deleted: boolean;
+  featured?: boolean;
+  best_seller?: boolean | null;
 };
 
 function mergeOne(base: Product | null, o: ProductOverride | undefined): Product | null {
@@ -36,6 +38,8 @@ function mergeOne(base: Product | null, o: ProductOverride | undefined): Product
       ingredients: o.ingredients ?? [],
       usage: o.usage ?? "",
       description: o.description ?? "",
+      bestSeller: o.best_seller ?? false,
+      featured: o.featured ?? false,
     };
   }
   if (!o) return base;
@@ -52,6 +56,8 @@ function mergeOne(base: Product | null, o: ProductOverride | undefined): Product
     benefits: o.benefits && o.benefits.length ? o.benefits : base.benefits,
     ingredients: o.ingredients && o.ingredients.length ? o.ingredients : base.ingredients,
     usage: o.usage ?? base.usage,
+    bestSeller: o.best_seller ?? base.bestSeller,
+    featured: o.featured ?? base.featured,
   };
 }
 
