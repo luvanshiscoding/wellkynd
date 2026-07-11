@@ -50,10 +50,10 @@ function Index() {
               Gut Health · Daily Care · Simple Supplements
             </p>
             <TypewriterHeading
-              line1="Cultivating"
+              line1="Better"
               line2Prefix="gut"
               words={["ease", "balance", "energy", "clarity", "comfort"]}
-              line3="through ancient wisdom."
+              line3="starts with simple daily habits."
             />
             <p className="mx-auto max-w-[48ch] text-pretty text-base text-foreground/80 md:text-lg">
             Simple, clean supplements made by a certified gut health coach to help your
