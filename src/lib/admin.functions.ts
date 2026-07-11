@@ -138,6 +138,22 @@ export const adminListAdmins = createServerFn({ method: "GET" })
     };
   });
 
+export const adminListAllUsers = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await (context.supabase as any).rpc("admin_list_all_users", { lim: 200 });
+    if (error) throw new Error(error.message);
+    return {
+      users: ((data ?? []) as Array<{
+        id: string;
+        email: string | null;
+        full_name: string | null;
+        is_admin: boolean;
+        created_at: string;
+      }>),
+    };
+  });
+
 export const adminSearchUserByEmail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => z.object({ q: z.string().min(1).max(200) }).parse(data))
@@ -227,7 +243,15 @@ export const adminUpsertProductOverride = createServerFn({ method: "POST" })
       tagline: z.string().max(300).nullable().optional(),
       description: z.string().max(4000).nullable().optional(),
       category: z.string().max(80).nullable().optional(),
-      image_url: z.string().url().max(1000).nullable().optional(),
+      image_url: z
+        .string()
+        .max(1000)
+        .refine(
+          (v) => v === "" || v.startsWith("/") || /^https?:\/\//.test(v),
+          { message: "Image URL must start with /, http://, or https://" },
+        )
+        .nullable()
+        .optional(),
       benefits: z.array(z.string().max(300)).max(20).nullable().optional(),
       ingredients: z.array(z.string().max(300)).max(30).nullable().optional(),
       usage: z.string().max(1000).nullable().optional(),
