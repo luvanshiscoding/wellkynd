@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Star, Trash2, Award } from "lucide-react";
 import {
   adminDeleteProduct,
   adminListProductOverrides,
@@ -28,6 +28,8 @@ type FormState = {
   ingredients: string;
   usage: string;
   active: boolean;
+  featured: boolean;
+  bestSeller: boolean;
 };
 
 const EMPTY: FormState = {
@@ -43,6 +45,8 @@ const EMPTY: FormState = {
   ingredients: "",
   usage: "",
   active: true,
+  featured: false,
+  bestSeller: false,
 };
 
 function AdminProducts() {
@@ -76,6 +80,8 @@ function AdminProducts() {
       ingredients?: string[] | null;
       usage?: string | null;
       deleted?: boolean;
+      featured?: boolean;
+      best_seller?: boolean | null;
     }) => adminUpsertProductOverride({ data: v }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin", "product-overrides"] });
@@ -106,6 +112,8 @@ function AdminProducts() {
       ingredients: (p.ingredients ?? []).join("\n"),
       usage: p.usage,
       active: o?.active ?? true,
+      featured: p.featured ?? false,
+      bestSeller: p.bestSeller ?? false,
     });
   }
 
@@ -130,6 +138,21 @@ function AdminProducts() {
       usage: f.usage.trim() || null,
       active: f.active,
       deleted: false,
+      featured: f.featured,
+      best_seller: f.bestSeller,
+    });
+  }
+
+  function quickToggle(p: Product, patch: { featured?: boolean; bestSeller?: boolean }) {
+    upsert.mutate({
+      slug: p.slug,
+      // Preserve current values (send nulls so overrides fall back to static base)
+      price_inr: null,
+      stock: null,
+      active: overridesMap.get(p.slug)?.active ?? true,
+      deleted: false,
+      featured: patch.featured ?? p.featured ?? false,
+      best_seller: patch.bestSeller ?? p.bestSeller ?? false,
     });
   }
 
@@ -167,6 +190,7 @@ function AdminProducts() {
               <th className="p-3">Price</th>
               <th className="p-3">Stock</th>
               <th className="p-3">Status</th>
+              <th className="p-3">Display</th>
               <th className="p-3 text-right">Actions</th>
             </tr>
           </thead>
@@ -193,6 +217,36 @@ function AdminProducts() {
                   </td>
                   <td className="p-3 text-xs">
                     {deleted ? "Deleted" : inactive ? "Hidden" : "Active"}
+                  </td>
+                  <td className="p-3">
+                    <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        title="Toggle Featured"
+                        disabled={!display || deleted}
+                        onClick={() => display && quickToggle(display, { featured: !display.featured })}
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold ring-1 transition-colors disabled:opacity-50 ${
+                          display?.featured
+                            ? "bg-primary text-primary-foreground ring-primary"
+                            : "bg-background ring-border hover:bg-muted"
+                        }`}
+                      >
+                        <Star className="size-3" /> Featured
+                      </button>
+                      <button
+                        type="button"
+                        title="Toggle Bestseller"
+                        disabled={!display || deleted}
+                        onClick={() => display && quickToggle(display, { bestSeller: !display.bestSeller })}
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold ring-1 transition-colors disabled:opacity-50 ${
+                          display?.bestSeller
+                            ? "bg-accent text-accent-foreground ring-accent"
+                            : "bg-background ring-border hover:bg-muted"
+                        }`}
+                      >
+                        <Award className="size-3" /> Bestseller
+                      </button>
+                    </div>
                   </td>
                   <td className="p-3 text-right">
                     <button
@@ -271,6 +325,14 @@ function ProductEditor({
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={value.active} onChange={(e) => onChange({ ...value, active: e.target.checked })} />
             Visible on shop
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={value.featured} onChange={(e) => onChange({ ...value, featured: e.target.checked })} />
+            Show as Featured on homepage
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={value.bestSeller} onChange={(e) => onChange({ ...value, bestSeller: e.target.checked })} />
+            Mark as Bestseller
           </label>
         </div>
         {error ? <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</p> : null}
