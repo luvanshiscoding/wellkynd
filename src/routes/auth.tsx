@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { markCartForAuthMerge } from "@/lib/cart";
 import { checkEmailExists } from "@/lib/auth-check.functions";
+import { verifyEmailDeliverable } from "@/lib/email-verify.functions";
 
 const searchSchema = z.object({
   next: z.string().optional(),
@@ -170,7 +171,17 @@ function AuthPage() {
         setError("Please use an email from a trusted provider (Gmail, Outlook, Yahoo, iCloud, Proton, Zoho, etc.).");
         return;
       }
-      setStep("password");
+      setLoading(true);
+      try {
+        const v = await verifyEmailDeliverable({ data: { email: trimmed } });
+        if (!v.deliverable) {
+          setError("That email address doesn't appear to exist. Please double-check and try again.");
+          return;
+        }
+        setStep("password");
+      } finally {
+        setLoading(false);
+      }
       return;
     }
     setLoading(true);
@@ -179,6 +190,11 @@ function AuthPage() {
       if (!exists) {
         if (!isTrustedEmailDomain(trimmed)) {
           setError("No account found, and that email domain isn't supported for new sign-ups. Please use Gmail, Outlook, Yahoo, iCloud, Proton, Zoho, or a similar trusted provider.");
+          return;
+        }
+        const v = await verifyEmailDeliverable({ data: { email: trimmed } });
+        if (!v.deliverable) {
+          setError("That email address doesn't appear to exist. Please double-check and try again.");
           return;
         }
         setSignup(true);
