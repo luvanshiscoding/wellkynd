@@ -8,6 +8,8 @@ import { createRazorpayOrder, verifyRazorpayPayment } from "@/lib/razorpay.funct
 import { RAZORPAY_KEY_ID } from "@/lib/razorpay-config";
 import { buildOrderLines, saveOrder } from "@/lib/orders";
 import { persistPaidOrder } from "@/lib/admin.functions";
+import { reverseGeocode } from "@/lib/geocode.functions";
+import { MapPin, LocateFixed } from "lucide-react";
 
 declare global {
   interface Window {
@@ -48,12 +50,18 @@ function CheckoutPage() {
   const createOrder = useServerFn(createRazorpayOrder);
   const verifyPayment = useServerFn(verifyRazorpayPayment);
   const persistOrder = useServerFn(persistPaidOrder);
+  const doReverseGeocode = useServerFn(reverseGeocode);
 
   const [address, setAddress] = useState<Address>(EMPTY);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const acRef = useRef<HTMLDivElement | null>(null);
+  const mapDivRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<any>(null);
+  const markerRef = useRef<any>(null);
   const [mapsReady, setMapsReady] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [mapNote, setMapNote] = useState<string>("");
 
   const shipping = subtotal >= 1500 || subtotal === 0 ? 0 : 99;
   const total = subtotal + shipping;
@@ -104,7 +112,7 @@ function CheckoutPage() {
         el.addEventListener("gmp-select", async (e: any) => {
           const placeRaw = e?.placePrediction?.toPlace?.() ?? e?.place;
           if (!placeRaw) return;
-          await placeRaw.fetchFields({ fields: ["addressComponents", "formattedAddress"] });
+          await placeRaw.fetchFields({ fields: ["addressComponents", "formattedAddress", "location"] });
           const parts: Record<string, string> = {};
           for (const c of placeRaw.addressComponents ?? []) {
             for (const t of c.types ?? []) parts[t] = c.longText ?? c.shortText ?? "";
@@ -118,6 +126,15 @@ function CheckoutPage() {
             postal_code: parts.postal_code || a.postal_code,
             country: parts.country || a.country,
           }));
+          const loc = placeRaw.location;
+          if (loc && mapRef.current && markerRef.current) {
+            const lat = typeof loc.lat === "function" ? loc.lat() : loc.lat;
+            const lng = typeof loc.lng === "function" ? loc.lng() : loc.lng;
+            const pos = { lat, lng };
+            mapRef.current.setCenter(pos);
+            mapRef.current.setZoom(17);
+            markerRef.current.setPosition(pos);
+          }
         });
       } catch (err) {
         console.warn("Google Maps autocomplete failed", err);
@@ -128,6 +145,115 @@ function CheckoutPage() {
       if (el && el.parentNode) el.parentNode.removeChild(el);
     };
   }, [mapsReady]);
+
+  // Initialise the map + draggable marker
+  useEffect(() => {
+    if (!mapsReady || !mapDivRef.current || mapRef.current) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const mapsLib: any = await window.google.maps.importLibrary("maps");
+        if (cancelled || !mapDivRef.current) return;
+        const start = { lat: 20.5937, lng: 78.9629 }; // India centroid
+        const map = new mapsLib.Map(mapDivRef.current, {
+          center: start,
+          zoom: 5,
+          disableDefaultUI: true,
+          zoomControl: true,
+          clickableIcons: false,
+        });
+        const marker = new window.google.maps.Marker({ position: start, map, draggable: true });
+        mapRef.current = map;
+        markerRef.current = marker;
+
+        const applyReverse = async (lat: number, lng: number) => {
+          try {
+            const r = await doReverseGeocode({ data: { lat, lng } });
+            const parts = r.parts ?? {};
+            setAddress((a) => ({
+              ...a,
+              line1:
+                [parts.street_number, parts.route].filter(Boolean).join(" ") ||
+                parts.premise ||
+                parts.sublocality_level_1 ||
+                a.line1,
+              line2: parts.sublocality_level_2 || parts.neighborhood || a.line2 || "",
+              city: parts.locality || parts.administrative_area_level_2 || a.city,
+              state: parts.administrative_area_level_1 || a.state,
+              postal_code: parts.postal_code || a.postal_code,
+              country: parts.country || a.country,
+            }));
+            setMapNote(r.formatted || "");
+          } catch (err) {
+            console.warn("reverse geocode failed", err);
+          }
+        };
+
+        marker.addListener("dragend", () => {
+          const p = marker.getPosition();
+          if (p) void applyReverse(p.lat(), p.lng());
+        });
+        map.addListener("click", (e: any) => {
+          if (!e.latLng) return;
+          marker.setPosition(e.latLng);
+          void applyReverse(e.latLng.lat(), e.latLng.lng());
+        });
+      } catch (err) {
+        console.warn("Map init failed", err);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [mapsReady, doReverseGeocode]);
+
+  function useMyLocation() {
+    if (!navigator.geolocation) {
+      setError("Location isn't available in this browser.");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        if (mapRef.current && markerRef.current) {
+          mapRef.current.setCenter(p);
+          mapRef.current.setZoom(17);
+          markerRef.current.setPosition(p);
+        }
+        try {
+          const r = await doReverseGeocode({ data: p });
+          const parts = r.parts ?? {};
+          setAddress((a) => ({
+            ...a,
+            line1:
+              [parts.street_number, parts.route].filter(Boolean).join(" ") ||
+              parts.premise ||
+              parts.sublocality_level_1 ||
+              a.line1,
+            line2: parts.sublocality_level_2 || parts.neighborhood || a.line2 || "",
+            city: parts.locality || parts.administrative_area_level_2 || a.city,
+            state: parts.administrative_area_level_1 || a.state,
+            postal_code: parts.postal_code || a.postal_code,
+            country: parts.country || a.country,
+          }));
+          setMapNote(r.formatted || "");
+        } catch (err) {
+          console.warn(err);
+        }
+        setLocating(false);
+      },
+      (err) => {
+        setLocating(false);
+        setError(
+          err.code === err.PERMISSION_DENIED
+            ? "Location permission denied. You can still search or drag the pin."
+            : "Couldn't fetch your location.",
+        );
+      },
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  }
 
   async function handleContinue(e: React.FormEvent) {
     e.preventDefault();
@@ -234,13 +360,56 @@ function CheckoutPage() {
         <div className="space-y-8">
           <section className="rounded-3xl bg-card p-6 ring-1 ring-border/60 md:p-8">
             <h2 className="text-lg font-medium">Shipping address</h2>
-            <div className="mt-4">
-              <label className="block text-sm">
-                <span className="mb-1 block text-xs font-medium uppercase tracking-widest text-muted-foreground">Search address (Google Maps)</span>
-                <div ref={acRef} className="rounded-full bg-background ring-1 ring-border [&_gmp-place-autocomplete]:w-full [&_input]:!rounded-full [&_input]:!bg-transparent [&_input]:!px-4 [&_input]:!py-2.5 [&_input]:!text-sm [&_input]:!outline-none" />
-                {!mapsReady ? <span className="mt-1 block text-[10px] text-muted-foreground">Loading address suggestions…</span> : null}
-              </label>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Pin your location on the map, then complete the exact home address below so delivery reaches your door.
+            </p>
+
+            <div className="mt-4 space-y-3">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <label className="flex-1">
+                  <span className="mb-1 block text-xs font-medium uppercase tracking-widest text-muted-foreground">
+                    Search location
+                  </span>
+                  <div
+                    ref={acRef}
+                    className="rounded-full bg-background text-foreground ring-1 ring-border [&_gmp-place-autocomplete]:w-full [&_input]:!w-full [&_input]:!rounded-full [&_input]:!border-0 [&_input]:!bg-background [&_input]:!px-4 [&_input]:!py-2.5 [&_input]:!text-sm [&_input]:!text-foreground [&_input]:!outline-none [&_input]:placeholder:!text-muted-foreground"
+                  />
+                  {!mapsReady ? (
+                    <span className="mt-1 block text-[10px] text-muted-foreground">Loading map…</span>
+                  ) : null}
+                </label>
+                <button
+                  type="button"
+                  onClick={useMyLocation}
+                  disabled={!mapsReady || locating}
+                  className="inline-flex h-11 items-center justify-center gap-2 self-end rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)] disabled:opacity-60"
+                >
+                  <LocateFixed className="size-4" />
+                  {locating ? "Locating…" : "Use my location"}
+                </button>
+              </div>
+
+              <div className="relative overflow-hidden rounded-2xl ring-1 ring-border">
+                <div ref={mapDivRef} className="h-72 w-full bg-muted" />
+                {!mapsReady ? (
+                  <div className="absolute inset-0 flex items-center justify-center text-xs text-muted-foreground">
+                    Loading map…
+                  </div>
+                ) : null}
+              </div>
+
+              {mapNote ? (
+                <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+                  <MapPin className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                  <span>Pinned: {mapNote}</span>
+                </p>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Tap the map or drag the pin to your exact spot, then fine-tune the address below.
+                </p>
+              )}
             </div>
+
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <Field label="Recipient name" value={address.full_name} onChange={(v) => setAddress({ ...address, full_name: v })} required />
               <Field label="Phone (for delivery)" type="tel" value={address.phone} onChange={(v) => setAddress({ ...address, phone: v })} required />
