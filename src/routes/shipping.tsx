@@ -5,8 +5,20 @@ export const Route = createFileRoute("/shipping")({
   head: () => ({
     meta: [
       { title: "Shipping — Punita Tandon" },
-      { name: "description", content: "Shipping timelines, costs, and coverage." },
+      {
+        name: "description",
+        content:
+          "Shipping timelines, costs, and coverage across India — plus how to track your Punita Tandon Apothecary order from dispatch to delivery.",
+      },
+      { property: "og:title", content: "Shipping — Punita Tandon" },
+      {
+        property: "og:description",
+        content:
+          "How and when we ship: rates, transit times, free shipping thresholds, and tracking details.",
+      },
+      { property: "og:url", content: "https://thrive-wares.lovable.app/shipping" },
     ],
+    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/shipping" }],
   }),
   component: () => (
     <LegalLayout title="Shipping" updated="Last updated: July 2026">
