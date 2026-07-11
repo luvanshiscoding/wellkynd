@@ -47,12 +47,19 @@ function ProfilePage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [address, setAddress] = useState<Address>(EMPTY_ADDRESS);
   const [newEmail, setNewEmail] = useState(user.email ?? "");
+  const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingAddress, setSavingAddress] = useState(false);
   const [savingEmail, setSavingEmail] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
   const [status, setStatus] = useState<{ ok?: string; err?: string }>({});
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
+  const [phoneVerified, setPhoneVerified] = useState(false);
 
   useEffect(() => {
     void (async () => {
@@ -77,15 +84,54 @@ function ProfilePage() {
     const { error } = await supabase.from("profiles").upsert({
       id: user.id,
       full_name: profile.full_name,
-      avatar_url: profile.avatar_url,
-      phone: profile.phone,
     });
     setSavingProfile(false);
     setStatus(error ? { err: error.message } : { ok: "Profile saved." });
   }
 
+  async function sendPhoneOtp() {
+    if (!address.phone) {
+      setStatus({ err: "Enter a phone number first." });
+      return;
+    }
+    setSendingOtp(true);
+    setStatus({});
+    const { error } = await supabase.auth.updateUser({ phone: address.phone });
+    setSendingOtp(false);
+    if (error) setStatus({ err: error.message });
+    else {
+      setOtpSent(true);
+      setStatus({ ok: "OTP sent to your phone." });
+    }
+  }
+
+  async function verifyPhoneOtp() {
+    if (!otpCode) return;
+    setVerifyingOtp(true);
+    setStatus({});
+    const { error } = await supabase.auth.verifyOtp({
+      phone: address.phone,
+      token: otpCode,
+      type: "phone_change",
+    });
+    setVerifyingOtp(false);
+    if (error) setStatus({ err: error.message });
+    else {
+      setPhoneVerified(true);
+      setOtpSent(false);
+      setOtpCode("");
+      // persist phone to profile
+      await supabase.from("profiles").update({ phone: address.phone }).eq("id", user.id);
+      setStatus({ ok: "Phone verified." });
+    }
+  }
+
   async function saveAddress(e: React.FormEvent) {
     e.preventDefault();
+    if (!phoneVerified && address.phone !== profile?.phone) {
+      setStatus({ err: "Please verify your phone with OTP before saving." });
+      return;
+    }
     setSavingAddress(true);
     setStatus({});
     const payload = { ...address, user_id: user.id, is_default: true };
@@ -110,17 +156,37 @@ function ProfilePage() {
 
   async function changePassword(e: React.FormEvent) {
     e.preventDefault();
+    if (!currentPassword) {
+      setStatus({ err: "Enter your current password." });
+      return;
+    }
     if (newPassword.length < 8) {
       setStatus({ err: "Password must be at least 8 characters." });
       return;
     }
+    if (newPassword !== confirmPassword) {
+      setStatus({ err: "New passwords do not match." });
+      return;
+    }
     setSavingPassword(true);
     setStatus({});
+    // Re-authenticate with current password
+    const { error: reauthErr } = await supabase.auth.signInWithPassword({
+      email: user.email ?? "",
+      password: currentPassword,
+    });
+    if (reauthErr) {
+      setSavingPassword(false);
+      setStatus({ err: "Current password is incorrect." });
+      return;
+    }
     const { error } = await supabase.auth.updateUser({ password: newPassword });
     setSavingPassword(false);
     if (error) setStatus({ err: error.message });
     else {
+      setCurrentPassword("");
       setNewPassword("");
+      setConfirmPassword("");
       setStatus({ ok: "Password updated." });
     }
   }
@@ -140,14 +206,10 @@ function ProfilePage() {
       {status.ok ? <p className="mb-6 rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary">{status.ok}</p> : null}
       {status.err ? <p className="mb-6 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{status.err}</p> : null}
 
-      <Card title="Personal details" description="Your name, avatar, and a phone we can reach you on for deliveries.">
+      <Card title="Personal details" description="Your name shown across your account.">
         {profile ? (
           <form onSubmit={saveProfile} className="grid gap-4 sm:grid-cols-2">
             <Field label="Full name" value={profile.full_name ?? ""} onChange={(v) => setProfile({ ...profile, full_name: v })} />
-            <Field label="Phone (for delivery)" type="tel" value={profile.phone ?? ""} onChange={(v) => setProfile({ ...profile, phone: v })} />
-            <div className="sm:col-span-2">
-              <Field label="Avatar URL" value={profile.avatar_url ?? ""} onChange={(v) => setProfile({ ...profile, avatar_url: v })} />
-            </div>
             <div className="sm:col-span-2">
               <button type="submit" disabled={savingProfile} className="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-[var(--bark)] disabled:opacity-60">
                 {savingProfile ? "Saving…" : "Save details"}
@@ -160,7 +222,54 @@ function ProfilePage() {
       <Card title="Default shipping address" description="Used at checkout. You can edit it before every order.">
         <form onSubmit={saveAddress} className="grid gap-4 sm:grid-cols-2">
           <Field label="Recipient name" value={address.full_name} onChange={(v) => setAddress({ ...address, full_name: v })} required />
-          <Field label="Phone" type="tel" value={address.phone} onChange={(v) => setAddress({ ...address, phone: v })} required />
+          <div>
+            <Field
+              label="Phone"
+              type="tel"
+              value={address.phone}
+              onChange={(v) => {
+                setAddress({ ...address, phone: v });
+                setPhoneVerified(false);
+                setOtpSent(false);
+              }}
+              required
+            />
+            {address.phone && !phoneVerified && address.phone !== profile?.phone ? (
+              <div className="mt-2 space-y-2">
+                {!otpSent ? (
+                  <button
+                    type="button"
+                    onClick={sendPhoneOtp}
+                    disabled={sendingOtp}
+                    className="rounded-full border border-primary px-4 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10 disabled:opacity-60"
+                  >
+                    {sendingOtp ? "Sending…" : "Send OTP to verify"}
+                  </button>
+                ) : (
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={otpCode}
+                      onChange={(e) => setOtpCode(e.target.value)}
+                      placeholder="Enter OTP"
+                      className="w-32 rounded-full bg-background px-3 py-1.5 text-sm ring-1 ring-border focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                    <button
+                      type="button"
+                      onClick={verifyPhoneOtp}
+                      disabled={verifyingOtp}
+                      className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-[var(--bark)] disabled:opacity-60"
+                    >
+                      {verifyingOtp ? "Verifying…" : "Verify"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : phoneVerified || address.phone === profile?.phone ? (
+              <p className="mt-2 text-xs font-medium text-primary">✓ Phone verified</p>
+            ) : null}
+          </div>
           <div className="sm:col-span-2"><Field label="Address line 1" value={address.line1} onChange={(v) => setAddress({ ...address, line1: v })} required /></div>
           <div className="sm:col-span-2"><Field label="Address line 2 (optional)" value={address.line2 ?? ""} onChange={(v) => setAddress({ ...address, line2: v })} /></div>
           <Field label="City" value={address.city} onChange={(v) => setAddress({ ...address, city: v })} required />
@@ -187,13 +296,17 @@ function ProfilePage() {
       </Card>
 
       <Card title="Change password" description="Use at least 8 characters. You'll stay signed in on this device.">
-        <form onSubmit={changePassword} className="flex flex-wrap items-end gap-3">
-          <div className="min-w-56 flex-1">
-            <Field label="New password" type="password" value={newPassword} onChange={setNewPassword} required />
+        <form onSubmit={changePassword} className="grid gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <Field label="Current password" type="password" value={currentPassword} onChange={setCurrentPassword} required />
           </div>
-          <button type="submit" disabled={savingPassword} className="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-[var(--bark)] disabled:opacity-60">
-            {savingPassword ? "Saving…" : "Update password"}
-          </button>
+          <Field label="New password" type="password" value={newPassword} onChange={setNewPassword} required />
+          <Field label="Confirm new password" type="password" value={confirmPassword} onChange={setConfirmPassword} required />
+          <div className="sm:col-span-2">
+            <button type="submit" disabled={savingPassword} className="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-[var(--bark)] disabled:opacity-60">
+              {savingPassword ? "Saving…" : "Update password"}
+            </button>
+          </div>
         </form>
       </Card>
     </div>
