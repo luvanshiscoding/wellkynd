@@ -105,7 +105,7 @@ function OrdersPage() {
                       )}
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                          <span className="font-mono text-foreground">{formatOrderNumber(o.order_number)}</span>
+                          <span className="font-medium text-foreground">{formatOrderNumber(o.order_number)}</span>
                           <span aria-hidden>•</span>
                           <span>{formatDate(o.created_at)}</span>
                         </div>

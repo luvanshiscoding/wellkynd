@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowLeft, Check, Circle, MapPin, XCircle } from "lucide-react";
+import { ArrowLeft, Check, Circle, ClipboardCheck, Copy, MapPin, XCircle } from "lucide-react";
 import { cancelMyOrder, getMyOrder, formatOrderNumber, type UserOrder } from "@/lib/user-orders.functions";
 import { products } from "@/lib/products";
 
@@ -46,6 +46,25 @@ const STATUS_BADGE: Record<string, { label: string; className: string }> = {
   refunded: { label: "Refunded", className: "bg-muted text-muted-foreground" },
   cancelled: { label: "Cancelled", className: "bg-destructive/10 text-destructive" },
 };
+
+function CopyButton({ value, label }: { value: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        navigator.clipboard.writeText(value);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      }}
+      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+      aria-label={`Copy ${label}`}
+    >
+      {copied ? <ClipboardCheck className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
+      {copied ? "Copied" : "Copy"}
+    </button>
+  );
+}
 
 function OrderNotFound() {
   return (
@@ -121,23 +140,34 @@ function OrderDetailPage() {
       </Link>
 
       <div className="mt-6 rounded-3xl bg-card p-6 ring-1 ring-border/60 md:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-medium tracking-tight md:text-3xl">Order details</h1>
-            <p className="mt-1 text-xs text-muted-foreground">Placed {formatDateTime(order.created_at)}</p>
-          </div>
-          <div className="text-right">
-            <span className={"inline-flex rounded-full px-3 py-1 text-xs font-semibold " + badge.className}>{badge.label}</span>
-            {!isCancelled && !isRefunded ? (
-              <p className="mt-2 text-xs text-muted-foreground">Estimated delivery: <span className="font-medium text-foreground">{formatDate(eta)}</span></p>
-            ) : null}
-          </div>
+        <div className="flex flex-col items-center text-center">
+          <span className="flex size-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <Check className="size-6" aria-hidden />
+          </span>
+          <h1 className="mt-4 text-2xl font-medium tracking-tight md:text-3xl">Order confirmed</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Placed {formatDateTime(order.created_at)}</p>
+          <span className={"mt-4 inline-flex rounded-full px-3 py-1 text-xs font-semibold " + badge.className}>{badge.label}</span>
+          {!isCancelled && !isRefunded ? (
+            <p className="mt-2 text-xs text-muted-foreground">Estimated delivery: <span className="font-medium text-foreground">{formatDate(eta)}</span></p>
+          ) : null}
         </div>
 
-        <dl className="mt-6 grid gap-4 border-t border-border/60 pt-6 text-sm sm:grid-cols-2">
-          <div><dt className="text-xs uppercase tracking-wide text-muted-foreground">Order number</dt><dd className="mt-1 font-mono text-sm">{formatOrderNumber(order.order_number)}</dd></div>
-          <div><dt className="text-xs uppercase tracking-wide text-muted-foreground">Payment ID</dt><dd className="mt-1 font-mono text-sm break-all">{order.razorpay_payment_id}</dd></div>
-        </dl>
+        <div className="mt-8 rounded-2xl bg-muted/40 p-5">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-sm text-muted-foreground">Order number</span>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium text-foreground">{formatOrderNumber(order.order_number)}</span>
+              <CopyButton value={formatOrderNumber(order.order_number)} label="order number" />
+            </div>
+          </div>
+          <div className="mt-3 flex items-center justify-between gap-4 border-t border-border/50 pt-3">
+            <span className="text-sm text-muted-foreground">Payment ID</span>
+            <div className="flex items-center gap-2">
+              <span className="max-w-[180px] truncate text-sm font-medium text-foreground" title={order.razorpay_payment_id}>{order.razorpay_payment_id}</span>
+              <CopyButton value={order.razorpay_payment_id} label="payment ID" />
+            </div>
+          </div>
+        </div>
       </div>
 
       <section className="mt-8 rounded-3xl bg-card p-6 ring-1 ring-border/60 md:p-8">
