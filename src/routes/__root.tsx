@@ -86,7 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Science-backed gut health supplements, teas and rituals curated by gut health coach GutGood.",
+          "Science-backed gut health supplements, teas and rituals for your daily wellness.",
       },
       { name: "author", content: "GutGood" },
       { property: "og:title", content: "GutGood — Gut Health Apothecary" },
@@ -110,7 +110,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@300;400;500;600;700&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
     scripts: [
       { src: "https://checkout.razorpay.com/v1/checkout.js", defer: true },
@@ -122,7 +122,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           name: "GutGood",
           url: "https://thrive-wares.lovable.app",
           description:
-            "Science-backed gut health supplements, teas and rituals curated by certified gut health coach GutGood.",
+            "Science-backed gut health supplements, teas and rituals for your daily wellness.",
         }),
       },
       {
