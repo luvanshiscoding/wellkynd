@@ -262,6 +262,16 @@ function AuthPage() {
       ) : step === "password" ? (
         <form onSubmit={handlePassword} className="space-y-4">
           <IdentityBar email={email} onChange={resetToEmail} />
+          {signup ? (
+            <Field
+              label="Display name"
+              type="text"
+              value={displayName}
+              onChange={setDisplayName}
+              required
+              autoComplete="name"
+            />
+          ) : null}
           <Field
             label="Password"
             type="password"
