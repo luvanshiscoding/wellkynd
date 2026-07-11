@@ -44,13 +44,13 @@ function SuccessPage() {
         <dl className="mx-auto mt-8 max-w-sm rounded-2xl bg-card p-6 text-left text-sm ring-1 ring-border/60">
           {order_id && (
             <div className="flex justify-between gap-4">
-              <dt className="text-muted-foreground">Order</dt>
+              <dt className="text-muted-foreground">Order number</dt>
               <dd className="truncate font-mono">{order_id}</dd>
             </div>
           )}
           {payment_id && (
             <div className="mt-2 flex justify-between gap-4">
-              <dt className="text-muted-foreground">Payment</dt>
+              <dt className="text-muted-foreground">Payment ID</dt>
               <dd className="truncate font-mono">{payment_id}</dd>
             </div>
           )}
