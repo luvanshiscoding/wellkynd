@@ -221,14 +221,25 @@
 }
 .animate-marquee {
   animation: marquee var(--duration, 40s) linear infinite;
+  will-change: transform;
+  transform: translateZ(0);
 }
 .animate-marquee-vertical {
   animation: marquee-vertical var(--duration, 40s) linear infinite;
+  will-change: transform;
+  transform: translateZ(0);
 }
 .animate-marquee-reverse {
   animation-direction: reverse;
 }
 .marquee-pause:hover [class*="animate-marquee"] {
   animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-marquee-vertical {
+    animation: none;
+  }
 }
 
