@@ -17,8 +17,21 @@ export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
       { title: "Your Cart — Punita Tandon" },
-      { name: "description", content: "Review your apothecary picks before checkout." },
+      {
+        name: "description",
+        content:
+          "Review your Punita Tandon Apothecary picks before checkout — adjust quantities, apply gut-health rituals, and complete your order securely.",
+      },
+      { property: "og:title", content: "Your Cart — Punita Tandon" },
+      {
+        property: "og:description",
+        content:
+          "Your apothecary cart: review selected supplements and rituals before completing checkout.",
+      },
+      { property: "og:url", content: "https://thrive-wares.lovable.app/cart" },
+      { name: "robots", content: "noindex" },
     ],
+    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/cart" }],
   }),
   component: CartPage,
 });
