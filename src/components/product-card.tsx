@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { Star } from "lucide-react";
 import { formatINR, type Product } from "@/lib/products";
 import { useReveal } from "@/hooks/use-reveal";
 import { cn } from "@/lib/utils";
@@ -13,7 +14,13 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
       className={cn("group block reveal", inView && "in-view")}
       style={{ animationDelay: `${(index % 4) * 90}ms` }}
     >
-      <div className="mb-4 overflow-hidden rounded-2xl bg-card ring-1 ring-border/60">
+      <div className="relative mb-4 overflow-hidden rounded-2xl bg-card ring-1 ring-border/60">
+        {product.bestSeller ? (
+          <span className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-accent-foreground shadow-md ring-1 ring-black/5">
+            <Star className="size-3 fill-current" aria-hidden />
+            Bestseller
+          </span>
+        ) : null}
         <img
           src={product.image}
           alt={product.name}
