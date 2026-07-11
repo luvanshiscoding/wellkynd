@@ -451,14 +451,18 @@ function CheckoutPage() {
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <Field label="Recipient name" value={address.full_name} onChange={(v) => setAddress({ ...address, full_name: v })} required />
               <Field label="Phone (for delivery)" type="tel" value={address.phone} onChange={(v) => setAddress({ ...address, phone: v })} required />
-              <div className="sm:col-span-2"><Field label="Address line 1" value={address.line1} onChange={(v) => setAddress({ ...address, line1: v })} required /></div>
-              <div className="sm:col-span-2"><Field label="Address line 2 (optional)" value={address.line2 ?? ""} onChange={(v) => setAddress({ ...address, line2: v })} /></div>
+              <Field label="Flat / House no / Building name" value={parts.house_no} onChange={(v) => setParts({ ...parts, house_no: v })} required />
+              <Field label="Floor (optional)" value={parts.floor} onChange={(v) => setParts({ ...parts, floor: v })} />
+              <div className="sm:col-span-2"><Field label="Area / Sector / Locality" value={parts.area} onChange={(v) => setParts({ ...parts, area: v })} required /></div>
+              <div className="sm:col-span-2"><Field label="Nearby landmark (optional)" value={parts.landmark} onChange={(v) => setParts({ ...parts, landmark: v })} /></div>
               <Field label="City" value={address.city} onChange={(v) => setAddress({ ...address, city: v })} required />
               <Field label="State" value={address.state} onChange={(v) => setAddress({ ...address, state: v })} required />
               <Field label="Postal code" value={address.postal_code} onChange={(v) => setAddress({ ...address, postal_code: v })} required />
               <Field label="Country" value={address.country} onChange={(v) => setAddress({ ...address, country: v })} required />
             </div>
-            <p className="mt-4 text-xs text-muted-foreground">This address will be saved as your default for next time.</p>
+            <p className="mt-4 text-xs text-muted-foreground">
+              Pin your location on the map to auto-fill area, city, state and PIN. Add your flat / house number for accurate delivery.
+            </p>
           </section>
 
           <section className="grid gap-4 sm:grid-cols-2">
