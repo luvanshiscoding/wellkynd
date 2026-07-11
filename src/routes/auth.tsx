@@ -97,6 +97,24 @@ function AuthPage() {
       setError("Enter a valid email address.");
       return;
     }
+    // Extra validation for gmail.com addresses — catches common typos like
+    // gmial.com / gmai.com / gnail.com and empty local parts.
+    const [local, domain] = trimmed.toLowerCase().split("@");
+    const gmailLookalikes = ["gmial.com", "gmai.com", "gnail.com", "gmail.co", "gmail.cm", "gmaill.com", "gmail.con"];
+    if (gmailLookalikes.includes(domain)) {
+      setError(`Did you mean ${local}@gmail.com? Please check your email address.`);
+      return;
+    }
+    if (domain === "gmail.com") {
+      // Gmail ignores dots and is case-insensitive; local part must be 6-30 chars
+      // of letters, digits, dots, and cannot start/end with a dot.
+      const bare = local.replace(/\./g, "");
+      const validGmailLocal = /^[a-z0-9](?:[a-z0-9.]{4,28}[a-z0-9])$/.test(local) && bare.length >= 6 && bare.length <= 30;
+      if (!validGmailLocal) {
+        setError("That doesn't look like a valid Gmail address. Please check and try again.");
+        return;
+      }
+    }
     setEmail(trimmed);
     setStep("password");
   }
@@ -132,7 +150,19 @@ function AuthPage() {
       } else {
         markCartForAuthMerge();
         const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+        if (error) {
+          const msg = error.message.toLowerCase();
+          if (msg.includes("invalid login") || msg.includes("invalid credentials") || msg.includes("user not found")) {
+            setError("No account found for this email, or the password is wrong. Redirecting you to create an account…");
+            setTimeout(() => {
+              setSignup(true);
+              setError(null);
+              setMessage("No account yet — fill in your details to create one.");
+            }, 1500);
+            return;
+          }
+          throw error;
+        }
         void navigate({ to: target, replace: true });
       }
     } catch (err) {
