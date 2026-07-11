@@ -33,18 +33,18 @@ export const products: Product[] = [
     bestSeller: true,
     stock: 42,
     benefits: [
-      "Restores healthy gut flora",
-      "Reduces bloating within 3 weeks",
-      "Supports regularity and comfort",
+      "Helps rebuild healthy gut bacteria",
+      "Eases bloating within about 3 weeks",
+      "Supports comfortable, regular digestion",
     ],
     ingredients: [
-      "12 clinically studied probiotic strains (25B CFU)",
-      "Organic acacia prebiotic fiber",
-      "Vegetable cellulose capsule",
+      "12 well-studied probiotic strains",
+      "Organic acacia fibre (a gentle prebiotic)",
+      "Plant-based capsule",
     ],
     usage: "Take 1 capsule daily with your first meal.",
     description:
-      "A foundational daily formula built on strains researched for the modern Indian gut. Encapsulated in acid-resistant vegetable capsules so they arrive where they work.",
+      "A daily formula built for the modern Indian gut. The plant-based capsule protects the strains through the stomach so they reach where they actually work.",
   },
   {
     slug: "digestive-bitters",
@@ -57,19 +57,19 @@ export const products: Product[] = [
     bestSeller: true,
     stock: 28,
     benefits: [
-      "Stimulates natural digestive enzymes",
-      "Eases post-meal heaviness",
-      "Supports gentle liver function",
+      "Gently wakes up your digestion before meals",
+      "Eases heaviness after eating",
+      "Supports the liver in a gentle way",
     ],
     ingredients: [
       "Organic artichoke leaf",
       "Dandelion root",
       "Gentian, fennel, ginger",
-      "Non-GMO cane alcohol base",
+      "Cane alcohol base (non-GMO)",
     ],
     usage: "10–15 drops in water, 15 minutes before meals.",
     description:
-      "A time-tested botanical tincture that primes your digestive system before every meal. Bitter by design, calming by result.",
+      "A traditional herbal drop that gets your stomach ready before you eat. Bitter to taste, calming for the belly.",
   },
   {
     slug: "vital-cleanse-clay",
@@ -81,18 +81,18 @@ export const products: Product[] = [
     image: clay,
     stock: 16,
     benefits: [
-      "Gently binds everyday toxins",
+      "Gently helps clear everyday build-up",
       "Supports clearer skin",
-      "Encourages regular elimination",
+      "Helps things move regularly",
     ],
     ingredients: [
-      "Food-grade calcium bentonite clay",
-      "Organic psyllium husk",
+      "Food-grade cleansing clay",
+      "Organic psyllium husk (natural fibre)",
       "Activated charcoal",
     ],
     usage: "1 tsp in water, once daily, away from meals.",
     description:
-      "A grounding cleanse formula for the days that need a reset. Made from carefully sourced, lab-tested clay with no fillers.",
+      "A gentle daily reset for days you feel weighed down. Made from carefully sourced, lab-tested clay with no fillers.",
   },
   {
     slug: "nightly-bloom-magnesium",
@@ -105,18 +105,18 @@ export const products: Product[] = [
     bestSeller: true,
     stock: 63,
     benefits: [
-      "Supports restorative sleep",
-      "Calms the nervous system",
-      "Eases muscle tension",
+      "Helps you fall into deeper sleep",
+      "Calms a busy mind",
+      "Eases tight, tired muscles",
     ],
     ingredients: [
-      "Magnesium bisglycinate 300mg",
-      "L-theanine",
-      "Vegetable capsule",
+      "Gentle magnesium (300mg, easy-to-absorb form)",
+      "L-theanine (a calming amino acid from tea)",
+      "Plant-based capsule",
     ],
     usage: "Take 2 capsules 30 minutes before bed.",
     description:
-      "The gentlest, most bioavailable form of magnesium — chosen so it soothes without upsetting digestion.",
+      "One of the gentlest, easiest-to-absorb forms of magnesium — chosen so it calms you without upsetting your stomach.",
   },
   {
     slug: "soothe-flow-tea",
@@ -128,8 +128,8 @@ export const products: Product[] = [
     image: tea,
     stock: 88,
     benefits: [
-      "Calms after-meal bloating",
-      "Soothes the digestive lining",
+      "Eases bloating after meals",
+      "Soothes an unsettled stomach",
       "Naturally caffeine-free",
     ],
     ingredients: [
@@ -139,7 +139,7 @@ export const products: Product[] = [
     ],
     usage: "Steep 1 tsp in hot water for 5 minutes. Enjoy after meals.",
     description:
-      "A hand-blended botanical infusion designed as the perfect end to a full meal.",
+      "A hand-blended herbal tea — the perfect calm end to a full meal.",
   },
   {
     slug: "immunity-elixir",
@@ -152,18 +152,18 @@ export const products: Product[] = [
     bestSeller: true,
     stock: 34,
     benefits: [
-      "Strengthens seasonal defenses",
-      "Supports upper-respiratory health",
-      "Rich in antioxidants",
+      "Helps you stay strong through changing seasons",
+      "Supports throat and chest health",
+      "Rich in natural antioxidants",
     ],
     ingredients: [
       "Elderberry extract",
-      "Amla, tulsi, giloy",
+      "Amla, tulsi and giloy (traditional immunity herbs)",
       "Raw wildflower honey",
     ],
     usage: "1 tsp daily, straight or in warm water.",
     description:
-      "Ancient Ayurvedic immunity herbs meet modern extraction. A daily ritual for resilience.",
+      "Traditional Ayurvedic immunity herbs, made in a modern way. A simple daily spoon for staying well.",
   },
 ];
 

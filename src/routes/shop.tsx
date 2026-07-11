@@ -68,8 +68,7 @@ function ShopPage() {
         </p>
         <h1 className="mt-3 text-4xl font-medium tracking-tight md:text-5xl">Shop all products</h1>
         <p className="mt-4 text-base text-muted-foreground">
-          Every formula is designed with care, third-party tested, and made without unnecessary
-          fillers.
+          Every formula is made with care, lab-tested, and free of unnecessary fillers.
         </p>
       </header>
 
