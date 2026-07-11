@@ -20,8 +20,6 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-type Mode = "password" | "otp";
-
 function safeNext(next: string | undefined): string {
   if (!next) return "/";
   if (!next.startsWith("/") || next.startsWith("//")) return "/";
@@ -31,7 +29,6 @@ function safeNext(next: string | undefined): string {
 function AuthPage() {
   const { next } = Route.useSearch();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<Mode>("password");
   const [signup, setSignup] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -75,10 +72,13 @@ function AuthPage() {
     }
   }
 
-  async function handleSendOtp(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleSendOtp() {
     setError(null);
     setMessage(null);
+    if (!email) {
+      setError("Enter your email above first, then request a code.");
+      return;
+    }
     setLoading(true);
     try {
       const { error } = await supabase.auth.signInWithOtp({
@@ -90,7 +90,7 @@ function AuthPage() {
       });
       if (error) throw error;
       setOtpSent(true);
-      setMessage("We sent a 6-digit code to your email.");
+      setMessage(`We sent a 6-digit code to ${email}.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not send code.");
     } finally {
@@ -148,25 +148,8 @@ function AuthPage() {
         <span className="h-px flex-1 bg-border" /> or email <span className="h-px flex-1 bg-border" />
       </div>
 
-      <div className="inline-flex self-start rounded-full bg-muted p-1 text-xs">
-        <button
-          type="button"
-          onClick={() => { setMode("password"); setOtpSent(false); setMessage(null); setError(null); }}
-          className={`rounded-full px-3 py-1 font-medium transition-colors ${mode === "password" ? "bg-background shadow-sm" : "text-muted-foreground"}`}
-        >
-          Password
-        </button>
-        <button
-          type="button"
-          onClick={() => { setMode("otp"); setOtpSent(false); setMessage(null); setError(null); }}
-          className={`rounded-full px-3 py-1 font-medium transition-colors ${mode === "otp" ? "bg-background shadow-sm" : "text-muted-foreground"}`}
-        >
-          Email code
-        </button>
-      </div>
-
-      {mode === "password" ? (
-        <form onSubmit={handlePassword} className="mt-6 space-y-4">
+      {!otpSent ? (
+        <form onSubmit={handlePassword} className="space-y-4">
           <Field label="Email" type="email" value={email} onChange={setEmail} required autoComplete="email" />
           <Field
             label="Password"
@@ -186,6 +169,14 @@ function AuthPage() {
           </button>
           <button
             type="button"
+            onClick={handleSendOtp}
+            disabled={loading}
+            className="w-full text-center text-xs text-muted-foreground hover:text-foreground disabled:opacity-60"
+          >
+            Email me a 6-digit code instead
+          </button>
+          <button
+            type="button"
             onClick={() => { setSignup((s) => !s); setError(null); setMessage(null); }}
             className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
           >
@@ -193,27 +184,31 @@ function AuthPage() {
           </button>
         </form>
       ) : (
-        <form onSubmit={otpSent ? handleVerifyOtp : handleSendOtp} className="mt-6 space-y-4">
-          <Field label="Email" type="email" value={email} onChange={setEmail} required autoComplete="email" disabled={otpSent} />
-          {otpSent ? (
-            <Field label="6-digit code" type="text" value={otp} onChange={setOtp} required inputMode="numeric" maxLength={6} />
-          ) : null}
+        <form onSubmit={handleVerifyOtp} className="space-y-4">
+          <Field label="Email" type="email" value={email} onChange={setEmail} required autoComplete="email" disabled />
+          <Field label="6-digit code" type="text" value={otp} onChange={setOtp} required inputMode="numeric" maxLength={6} />
           <button
             type="submit"
             disabled={loading}
             className="inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)] disabled:opacity-60"
           >
-            {loading ? "Please wait…" : otpSent ? "Verify & sign in" : "Send code"}
+            {loading ? "Please wait…" : "Verify & sign in"}
           </button>
-          {otpSent ? (
-            <button
-              type="button"
-              onClick={() => { setOtpSent(false); setOtp(""); setMessage(null); }}
-              className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
-            >
-              Use a different email
-            </button>
-          ) : null}
+          <button
+            type="button"
+            onClick={handleSendOtp}
+            disabled={loading}
+            className="w-full text-center text-xs text-muted-foreground hover:text-foreground disabled:opacity-60"
+          >
+            Resend code
+          </button>
+          <button
+            type="button"
+            onClick={() => { setOtpSent(false); setOtp(""); setMessage(null); setError(null); }}
+            className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
+          >
+            Use a different email or password
+          </button>
         </form>
       )}
 
