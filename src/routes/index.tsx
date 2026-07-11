@@ -41,13 +41,13 @@ function Index() {
               </Link>
             </div>
           </div>
-          <div className="overflow-hidden rounded-3xl ring-1 ring-border/60 md:max-h-[90vh]">
+          <div className="overflow-hidden rounded-3xl ring-1 ring-border/60">
             <img
               src={heroImage}
               alt="Amber glass apothecary bottles on warm linen"
               width={1600}
               height={1408}
-              className="aspect-[4/5] w-full object-cover md:aspect-[5/6]"
+              className="aspect-[4/5] w-full object-cover md:aspect-[5/6] md:max-h-[90vh]"
             />
           </div>
         </div>
