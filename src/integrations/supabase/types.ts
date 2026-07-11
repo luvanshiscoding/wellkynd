@@ -116,24 +116,51 @@ export type Database = {
       product_overrides: {
         Row: {
           active: boolean
+          benefits: string[] | null
+          category: string | null
+          deleted: boolean
+          description: string | null
+          image_url: string | null
+          ingredients: string[] | null
+          name: string | null
           price_inr: number | null
           slug: string
           stock: number | null
+          tagline: string | null
           updated_at: string
+          usage: string | null
         }
         Insert: {
           active?: boolean
+          benefits?: string[] | null
+          category?: string | null
+          deleted?: boolean
+          description?: string | null
+          image_url?: string | null
+          ingredients?: string[] | null
+          name?: string | null
           price_inr?: number | null
           slug: string
           stock?: number | null
+          tagline?: string | null
           updated_at?: string
+          usage?: string | null
         }
         Update: {
           active?: boolean
+          benefits?: string[] | null
+          category?: string | null
+          deleted?: boolean
+          description?: string | null
+          image_url?: string | null
+          ingredients?: string[] | null
+          name?: string | null
           price_inr?: number | null
           slug?: string
           stock?: number | null
+          tagline?: string | null
           updated_at?: string
+          usage?: string | null
         }
         Relationships: []
       }
