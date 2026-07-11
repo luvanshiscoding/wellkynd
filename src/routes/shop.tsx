@@ -108,23 +108,6 @@ function ShopPage() {
         </select>
       </div>
 
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <button
-          type="button"
-          onClick={() => setSort(sort === "popular" ? "featured" : "popular")}
-          className={`rounded-full px-4 py-1.5 text-xs font-medium ring-1 transition-colors ${
-            sort === "popular"
-              ? "bg-accent text-accent-foreground ring-accent"
-              : "bg-background ring-border hover:bg-muted"
-          }`}
-        >
-          ★ Bestsellers
-        </button>
-        <span className="text-xs text-muted-foreground">
-          {sort === "popular" ? "Showing bestsellers first" : "Showing featured products"}
-        </span>
-      </div>
-
       <div className="mb-10 flex flex-wrap gap-2">
         <button
           type="button"
