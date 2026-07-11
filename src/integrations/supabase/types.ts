@@ -75,6 +75,7 @@ export type Database = {
           razorpay_payment_id: string
           shipping_inr: number
           status: string
+          status_history: Json
           subtotal_inr: number
           total_inr: number
           updated_at: string
@@ -92,6 +93,7 @@ export type Database = {
           razorpay_payment_id: string
           shipping_inr: number
           status?: string
+          status_history?: Json
           subtotal_inr: number
           total_inr: number
           updated_at?: string
@@ -109,6 +111,7 @@ export type Database = {
           razorpay_payment_id?: string
           shipping_inr?: number
           status?: string
+          status_history?: Json
           subtotal_inr?: number
           total_inr?: number
           updated_at?: string
