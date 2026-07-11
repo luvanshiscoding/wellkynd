@@ -206,7 +206,7 @@ function ProfilePage() {
       {status.ok ? <p className="mb-6 rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary">{status.ok}</p> : null}
       {status.err ? <p className="mb-6 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{status.err}</p> : null}
 
-      <Card title="Personal details" description="Your name, avatar, and a phone we can reach you on for deliveries.">
+      <Card title="Personal details" description="Your name shown across your account.">
         {profile ? (
           <form onSubmit={saveProfile} className="grid gap-4 sm:grid-cols-2">
             <Field label="Full name" value={profile.full_name ?? ""} onChange={(v) => setProfile({ ...profile, full_name: v })} />
