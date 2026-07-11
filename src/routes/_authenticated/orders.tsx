@@ -5,6 +5,7 @@ import { listMyOrders, formatOrderNumber, type UserOrder } from "@/lib/user-orde
 import { products } from "@/lib/products";
 
 export const Route = createFileRoute("/_authenticated/orders")({
+  ssr: false,
   head: () => ({
     meta: [
       { title: "My orders — GutGood" },
@@ -60,13 +61,13 @@ function itemsPreview(o: UserOrder): string {
 
 function OrdersPage() {
   const location = useLocation();
+  if (location.pathname !== "/orders") return <Outlet />;
+
   const { data, isLoading, error } = useQuery({
     queryKey: ["my", "orders"],
     queryFn: () => listMyOrders(),
   });
   const orders = data?.orders ?? null;
-
-  if (location.pathname !== "/orders") return <Outlet />;
 
   return (
     <div className="mx-auto max-w-4xl px-6 py-16">

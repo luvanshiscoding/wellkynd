@@ -6,6 +6,7 @@ import { cancelMyOrder, getMyOrder, formatOrderNumber, formatPaymentReference, t
 import { products } from "@/lib/products";
 
 export const Route = createFileRoute("/_authenticated/orders/$id")({
+  ssr: false,
   head: ({ params }) => ({
     meta: [
       { title: "Order details — GutGood" },
