@@ -44,6 +44,38 @@ function validatePassword(p: string): string | null {
   return failed ? `Password must include: ${failed.label.toLowerCase()}.` : null;
 }
 
+// Trusted email domains allowed for creating a new account. Sign-in with an
+// existing account is not restricted — only account creation is gated so we
+// avoid disposable / typo domains during sign-up.
+const TRUSTED_EMAIL_DOMAINS = new Set<string>([
+  "gmail.com",
+  "googlemail.com",
+  "yahoo.com",
+  "yahoo.co.in",
+  "yahoo.co.uk",
+  "outlook.com",
+  "hotmail.com",
+  "live.com",
+  "msn.com",
+  "icloud.com",
+  "me.com",
+  "mac.com",
+  "proton.me",
+  "protonmail.com",
+  "zoho.com",
+  "zohomail.in",
+  "rediffmail.com",
+  "aol.com",
+  "gmx.com",
+  "fastmail.com",
+  "duck.com",
+]);
+
+function isTrustedEmailDomain(email: string): boolean {
+  const domain = email.trim().toLowerCase().split("@")[1] ?? "";
+  return TRUSTED_EMAIL_DOMAINS.has(domain);
+}
+
 function AuthPage() {
   const { next } = Route.useSearch();
   const navigate = useNavigate();
