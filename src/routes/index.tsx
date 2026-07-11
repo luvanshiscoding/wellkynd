@@ -14,13 +14,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Shop clean, lab-tested probiotics, digestive bitters, teas and immunity tonics from GutGood — small-batch gut health supplements from a certified coach in India.",
+          "Shop clean, lab-tested probiotics, digestive bitters, teas and immunity blends from GutGood — small-batch gut health supplements from a certified coach in India.",
       },
       { property: "og:title", content: "GutGood — Gut Health Supplements, Probiotics & Digestive Teas" },
       {
         property: "og:description",
         content:
-          "Clean, lab-tested probiotics, digestive bitters, teas and immunity tonics — small-batch gut health from a certified coach in India.",
+          "Clean, lab-tested probiotics, digestive bitters, teas and immunity blends — small-batch gut health from a certified coach in India.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://thrive-wares.lovable.app/" },
@@ -47,12 +47,12 @@ function Index() {
         <div className="grid items-center gap-8 md:grid-cols-[1fr_1fr] lg:gap-12 xl:gap-16">
           <div className="space-y-6 text-center w-full">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-              Gut Health · Vitality · Ritual
+              Gut Health · Daily Care · Simple Supplements
             </p>
             <TypewriterHeading
               line1="Cultivating"
               line2Prefix="gut"
-              words={["harmony", "balance", "vitality", "clarity", "renewal"]}
+              words={["ease", "balance", "energy", "clarity", "comfort"]}
               line3="through ancient wisdom."
             />
             <p className="mx-auto max-w-[48ch] text-pretty text-base text-foreground/80 md:text-lg">
@@ -71,7 +71,7 @@ function Index() {
           <div className="overflow-hidden rounded-3xl ring-1 ring-border/60 lg:h-[calc(100vh-8rem)] lg:min-h-[38rem] lg:max-h-[58rem]">
             <img
               src={heroImage}
-              alt="Amber glass apothecary bottles on warm linen"
+              alt="GutGood supplements arranged on warm linen"
               width={1600}
               height={1408}
               className="aspect-[4/5] w-full object-cover md:aspect-[5/6] lg:h-full lg:aspect-auto"
@@ -151,7 +151,7 @@ function Index() {
               Client stories
             </p>
             <h2 className="text-3xl font-medium tracking-tight md:text-4xl">
-              Real restoration journeys.
+              Real gut health journeys.
             </h2>
           </div>
           <div className="space-y-10">
@@ -192,7 +192,7 @@ function Index() {
       <section className="bg-[color-mix(in_oklab,var(--primary)_15%,transparent)]">
         <div className="mx-auto max-w-2xl px-6 py-20 text-center">
           <h2 className="text-3xl font-medium tracking-tight md:text-4xl">
-            Gut-friendly rituals to your inbox.
+            Gut-friendly tips to your inbox.
           </h2>
           <p className="mx-auto mt-4 max-w-md text-sm text-foreground/70">
             Weekly tips for a happy gut, seasonal routines, and first looks at new drops.
@@ -298,7 +298,7 @@ function HeroSideMark() {
         className="text-[10px] font-semibold uppercase tracking-[0.35em] text-[color-mix(in_oklab,var(--foreground)_60%,transparent)]"
         style={{ writingMode: "vertical-rl" }}
       >
-        Est · Apothecary · Ritual
+        Clean · Simple · Trusted
       </span>
       <span className="h-16 w-px bg-[color-mix(in_oklab,var(--sage)_55%,transparent)]" />
     </div>

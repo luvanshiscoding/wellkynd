@@ -33,7 +33,7 @@ export const Route = createFileRoute("/privacy")({
       </p>
       <h2>How we use your information</h2>
       <p>
-        Your data is used to process orders, provide customer support, and send occasional wellness
+        Your data is used to process orders, provide customer support, and send occasional health
         updates. We never sell your personal data.
       </p>
       <h2>Contact</h2>
