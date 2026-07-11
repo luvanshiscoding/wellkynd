@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react";
 const faqs = [
   {
     q: "How soon will I see results?",
-    a: "Many customers notice improvements in digestion and energy within 2–3 weeks. Deeper microbiome shifts typically take 8–12 weeks.",
+    a: "Most people notice better digestion and more energy within 2–3 weeks. Deeper changes in your gut usually take 8–12 weeks.",
   },
   {
     q: "Are these products safe during pregnancy or breastfeeding?",
@@ -17,11 +17,11 @@ const faqs = [
   },
   {
     q: "Are the products third-party tested?",
-    a: "Every batch is tested for heavy metals, microbial safety, and label accuracy by independent NABL-accredited labs.",
+    a: "Yes. Every batch is tested by independent, accredited labs for heavy metals, safety, and label accuracy.",
   },
   {
     q: "Can I book a 1:1 coaching session with a gut health coach?",
-    a: "Yes — please reach out via the Contact page for availability and pricing.",
+    a: "Yes — reach out through the Contact page for availability and pricing.",
   },
 ];
 

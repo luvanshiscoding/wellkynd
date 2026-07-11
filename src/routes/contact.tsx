@@ -38,8 +38,8 @@ function ContactPage() {
         We'd love to hear from you.
       </h1>
       <p className="mt-4 max-w-prose text-base text-muted-foreground">
-        Whether you have a question about a product, want to book a coaching session, or need
-        help with an order — send us a note.
+        Have a question about a product, want to book a coaching session, or need help with an
+        order? Send us a note.
       </p>
 
       <form
