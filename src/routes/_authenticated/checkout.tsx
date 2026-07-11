@@ -153,7 +153,6 @@ function CheckoutPage() {
     (async () => {
       try {
         const mapsLib: any = await window.google.maps.importLibrary("maps");
-        const markerLib: any = await window.google.maps.importLibrary("marker");
         if (cancelled || !mapDivRef.current) return;
         const start = { lat: 20.5937, lng: 78.9629 }; // India centroid
         const map = new mapsLib.Map(mapDivRef.current, {
@@ -163,7 +162,7 @@ function CheckoutPage() {
           zoomControl: true,
           clickableIcons: false,
         });
-        const marker = new markerLib.Marker({ position: start, map, draggable: true });
+        const marker = new window.google.maps.Marker({ position: start, map, draggable: true });
         mapRef.current = map;
         markerRef.current = marker;
 
