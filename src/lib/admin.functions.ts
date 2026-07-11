@@ -108,7 +108,25 @@ export const persistPaidOrder = createServerFn({ method: "POST" })
       address: data.address,
       customer_email: (claims as { email?: string } | null)?.email ?? null,
     });
-    if (error && !error.message.includes("duplicate")) throw new Error(error.message);
+    const isDuplicate = error && error.message.includes("duplicate");
+    if (error && !isDuplicate) throw new Error(error.message);
+
+    // Decrement stock for each purchased item. Only runs on the first
+    // successful insert (duplicate = already processed, don't double-decrement).
+    if (!isDuplicate) {
+      try {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        for (const line of data.items) {
+          const { error: decErr } = await (supabaseAdmin as any).rpc(
+            "decrement_product_stock",
+            { _slug: line.slug, _qty: line.qty },
+          );
+          if (decErr) console.error("decrement_product_stock failed", line.slug, decErr);
+        }
+      } catch (e) {
+        console.error("stock decrement error", e);
+      }
+    }
     return { ok: true };
   });
 
