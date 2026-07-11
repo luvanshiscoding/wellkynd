@@ -47,7 +47,7 @@ function AboutPage() {
             trusted herbs.
           </p>
           <p>
-            GutGood started from a simple frustration: most wellness shelves are full of
+            GutGood started from a simple frustration: most supplement shelves are full of
             products that either don't work or don't tell you what's really inside. We wanted a
             shelf we could trust ourselves — and share with the people we coach.
           </p>

@@ -343,7 +343,7 @@ function CheckoutPage() {
         currency: order.currency,
         order_id: order.orderId,
         name: "GutGood",
-        description: "Gut Health Apothecary",
+        description: "Gut Health Supplements",
         prefill: {
           name: address.full_name,
           email: user.email ?? "",
