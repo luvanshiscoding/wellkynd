@@ -15,9 +15,9 @@ function Index() {
   return (
     <>
       {/* Hero */}
-      <section className="relative mx-auto max-w-[90rem] px-6 py-12 md:py-24">
+      <section className="relative w-full px-6 py-12 md:py-24">
         <HeroSideMark />
-        <div className="grid items-center gap-12 md:grid-cols-2">
+        <div className="grid items-center gap-8 md:grid-cols-[1fr_1.5fr] lg:gap-12">
           <div className="space-y-6 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
               Gut Health · Vitality · Ritual
@@ -47,7 +47,7 @@ function Index() {
               alt="Amber glass apothecary bottles on warm linen"
               width={1600}
               height={1408}
-              className="aspect-[4/5] w-full object-cover md:aspect-[5/6]"
+              className="aspect-[4/5] w-full object-cover md:aspect-[5/6] md:max-h-[90vh]"
             />
           </div>
         </div>
