@@ -18,6 +18,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
           src={product.image}
           alt={product.name}
           loading="lazy"
+          decoding="async"
           width={900}
           height={1100}
           className="aspect-[3/4] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
