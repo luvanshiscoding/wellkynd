@@ -1,25 +1,41 @@
-import { createFileRoute, Link, Outlet, redirect, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { isCurrentUserAdmin } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   ssr: false,
-  beforeLoad: async ({ location }) => {
-    if (location.pathname === "/admin/bootstrap") return;
-    try {
-      const { admin } = await isCurrentUserAdmin();
-      if (!admin) throw redirect({ to: "/admin/bootstrap" });
-    } catch (err) {
-      if ((err as { isRedirect?: boolean })?.isRedirect) throw err;
-      throw redirect({ to: "/admin/bootstrap" });
-    }
-  },
   component: AdminLayout,
 });
 
 function AdminLayout() {
   const location = useLocation();
-
   if (location.pathname === "/admin/bootstrap") return <Outlet />;
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["is-admin"],
+    queryFn: () => isCurrentUserAdmin(),
+    retry: false,
+    staleTime: 60_000,
+  });
+
+  if (isLoading) {
+    return <div className="mx-auto max-w-6xl px-6 py-16 text-sm text-muted-foreground">Checking access…</div>;
+  }
+
+  if (!data?.admin) {
+    return (
+      <div className="mx-auto max-w-lg px-6 py-24 text-center">
+        <p className="text-[10px] uppercase tracking-widest text-accent">Restricted</p>
+        <h1 className="mt-2 text-2xl font-medium">You don't have admin access</h1>
+        <p className="mt-3 text-sm text-muted-foreground">
+          This area is for store administrators. If you think this is a mistake, ask an existing admin to grant you access.
+        </p>
+        <Link to="/" className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">
+          Back to home
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-10">
