@@ -6,6 +6,7 @@ import { useCart } from "@/lib/cart";
 import { formatINR } from "@/lib/products";
 import { createRazorpayOrder, verifyRazorpayPayment } from "@/lib/razorpay.functions";
 import { RAZORPAY_KEY_ID } from "@/lib/razorpay-config";
+import { buildOrderLines, saveOrder } from "@/lib/orders";
 
 declare global {
   interface Window {
@@ -74,6 +75,19 @@ function CartPage() {
         }) => {
           try {
             await verifyPayment({ data: response });
+            try {
+              saveOrder({
+                orderId: response.razorpay_order_id,
+                paymentId: response.razorpay_payment_id,
+                createdAt: Date.now(),
+                subtotal: order.subtotal,
+                shipping: order.shipping,
+                total: order.total,
+                items: buildOrderLines(items),
+              });
+            } catch (e) {
+              console.warn("Failed to persist order locally", e);
+            }
             clear();
             void navigate({
               to: "/checkout/success",
