@@ -15,10 +15,10 @@ function Index() {
   return (
     <>
       {/* Hero */}
-      <section className="relative w-full px-6 py-12 md:py-24">
+      <section className="relative w-full px-4 py-10 sm:px-6 md:py-20 lg:px-8 xl:px-10">
         <HeroSideMark />
-        <div className="grid items-center gap-8 md:grid-cols-[1fr_1.5fr] lg:gap-12">
-          <div className="space-y-6 text-center">
+        <div className="grid items-center gap-8 md:grid-cols-[0.95fr_1.25fr] lg:grid-cols-[minmax(36rem,0.82fr)_minmax(0,1.45fr)] xl:grid-cols-[minmax(38rem,0.76fr)_minmax(0,1.9fr)] xl:gap-10">
+          <div className="space-y-6 text-center lg:max-w-[44rem] lg:justify-self-start xl:ml-8">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
               Gut Health · Vitality · Ritual
             </p>
@@ -41,13 +41,13 @@ function Index() {
               </Link>
             </div>
           </div>
-          <div className="overflow-hidden rounded-3xl ring-1 ring-border/60">
+          <div className="overflow-hidden rounded-3xl ring-1 ring-border/60 lg:h-[calc(100vh-8rem)] lg:min-h-[38rem] lg:max-h-[58rem]">
             <img
               src={heroImage}
               alt="Amber glass apothecary bottles on warm linen"
               width={1600}
               height={1408}
-              className="aspect-[4/5] w-full object-cover md:aspect-[5/6] md:max-h-[90vh]"
+              className="aspect-[4/5] w-full object-cover md:aspect-[5/6] lg:h-full lg:aspect-auto"
             />
           </div>
         </div>
