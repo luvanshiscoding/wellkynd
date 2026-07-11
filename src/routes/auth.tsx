@@ -254,7 +254,7 @@ function AuthPage() {
         </form>
       ) : step === "password" ? (
         <form onSubmit={handlePassword} className="space-y-4">
-          <IdentityBar email={maskEmail(email)} onChange={resetToEmail} />
+          <IdentityBar email={email} onChange={resetToEmail} />
           <Field
             label="Password"
             type="password"
@@ -282,9 +282,9 @@ function AuthPage() {
         </form>
       ) : (
         <form onSubmit={handleVerifyOtp} className="space-y-4">
-          <IdentityBar email={maskEmail(email)} onChange={resetToEmail} />
+          <IdentityBar email={email} onChange={resetToEmail} />
           <p className="text-center text-xs text-muted-foreground">
-            We sent a 6-digit code to <span className="font-semibold text-foreground">{maskEmail(email)}</span>
+            We sent a 6-digit code to <span className="font-semibold text-foreground">{email}</span>
           </p>
           <Field label="Code" type="text" value={otp} onChange={setOtp} required inputMode="numeric" maxLength={6} disabled={expired} />
           <p className="text-center text-xs text-muted-foreground">
