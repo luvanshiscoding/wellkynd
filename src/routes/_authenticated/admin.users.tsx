@@ -1,8 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Search, ShieldCheck } from "lucide-react";
-import { adminListAdmins, adminSearchUserByEmail, adminSetUserRole } from "@/lib/admin.functions";
+import { Search, ShieldCheck, Users } from "lucide-react";
+import {
+  adminListAdmins,
+  adminListAllUsers,
+  adminSearchUserByEmail,
+  adminSetUserRole,
+} from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/users")({
   head: () => ({ meta: [{ title: "Admin — Users" }, { name: "robots", content: "noindex" }] }),
@@ -26,6 +31,11 @@ function AdminUsers() {
     queryFn: () => adminListAdmins(),
   });
 
+  const allUsers = useQuery({
+    queryKey: ["admin", "all-users"],
+    queryFn: () => adminListAllUsers(),
+  });
+
   const search = useQuery({
     queryKey: ["admin", "user-search", debounced],
     queryFn: () => adminSearchUserByEmail({ data: { q: debounced } }),
@@ -40,6 +50,7 @@ function AdminUsers() {
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["admin", "admins"] });
       await qc.invalidateQueries({ queryKey: ["admin", "user-search"] });
+      await qc.invalidateQueries({ queryKey: ["admin", "all-users"] });
     },
   });
 
@@ -94,6 +105,45 @@ function AdminUsers() {
             )}
           </div>
         ) : null}
+      </section>
+
+      <section>
+        <h2 className="flex items-center gap-2 text-sm font-semibold">
+          <Users className="size-4" /> All registered users
+          {allUsers.data ? (
+            <span className="text-xs font-normal text-muted-foreground">({allUsers.data.users.length})</span>
+          ) : null}
+        </h2>
+        <div className="mt-3 overflow-hidden rounded-2xl ring-1 ring-border/60">
+          {allUsers.isLoading ? (
+            <p className="p-4 text-xs text-muted-foreground">Loading…</p>
+          ) : allUsers.error ? (
+            <p className="p-4 text-xs text-destructive">{(allUsers.error as Error).message}</p>
+          ) : (allUsers.data?.users ?? []).length === 0 ? (
+            <p className="p-4 text-xs text-muted-foreground">No users yet.</p>
+          ) : (
+            <ul className="divide-y divide-border/50">
+              {(allUsers.data?.users ?? []).map((u) => (
+                <li key={u.id} className="flex items-center justify-between gap-3 p-3 text-sm">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{u.full_name ?? "No name"}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {u.email ?? "—"} · Joined {new Date(u.created_at).toLocaleDateString()} · {u.is_admin ? "Admin" : "Customer"}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={setRole.isPending}
+                    onClick={() => setRole.mutate({ user_id: u.id, role: "admin", grant: !u.is_admin })}
+                    className="shrink-0 rounded-full px-3 py-1 text-xs ring-1 ring-border hover:bg-muted disabled:opacity-60"
+                  >
+                    {u.is_admin ? "Revoke admin" : "Make admin"}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </section>
 
       <section>
