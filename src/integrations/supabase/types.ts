@@ -249,6 +249,16 @@ export type Database = {
           id: string
         }[]
       }
+      admin_list_all_users: {
+        Args: { lim?: number }
+        Returns: {
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          is_admin: boolean
+        }[]
+      }
       admin_search_users_by_email: {
         Args: { q: string }
         Returns: {
