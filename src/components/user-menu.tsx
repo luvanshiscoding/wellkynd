@@ -1,9 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { UserRound, LogOut, User, PackageOpen } from "lucide-react";
+import { UserRound, LogOut, User, PackageOpen, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/lib/use-session";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { isCurrentUserAdmin } from "@/lib/admin.functions";
 
 function initialsOf(name: string | null | undefined, email: string | null | undefined) {
   const src = (name && name.trim()) || (email && email.split("@")[0]) || "?";
@@ -19,6 +20,13 @@ export function UserMenu() {
   const [open, setOpen] = useState(false);
   const [avatarBroken, setAvatarBroken] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const { data: adminData } = useQuery({
+    queryKey: ["is-admin", user?.id ?? "anon"],
+    queryFn: () => isCurrentUserAdmin(),
+    enabled: Boolean(user),
+    staleTime: 60_000,
+  });
+  const isAdmin = Boolean(adminData?.admin);
 
   useEffect(() => {
     if (!open) return;
@@ -93,6 +101,15 @@ export function UserMenu() {
           >
             <PackageOpen className="size-4" /> My orders
           </Link>
+          {isAdmin ? (
+            <Link
+              to="/admin"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-foreground/85 transition-colors hover:bg-muted"
+            >
+              <ShieldCheck className="size-4" /> Admin dashboard
+            </Link>
+          ) : null}
           <button
             type="button"
             onClick={handleSignOut}
