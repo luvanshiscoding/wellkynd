@@ -241,6 +241,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_list_admins: {
+        Args: never
+        Returns: {
+          email: string
+          full_name: string
+          id: string
+        }[]
+      }
+      admin_search_users_by_email: {
+        Args: { q: string }
+        Returns: {
+          email: string
+          full_name: string
+          id: string
+          is_admin: boolean
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
