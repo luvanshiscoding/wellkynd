@@ -192,11 +192,35 @@ export const adminUpsertProductOverride = createServerFn({ method: "POST" })
       price_inr: z.number().int().min(0).max(1_000_000).nullable(),
       stock: z.number().int().min(0).max(1_000_000).nullable(),
       active: z.boolean(),
+      name: z.string().max(200).nullable().optional(),
+      tagline: z.string().max(300).nullable().optional(),
+      description: z.string().max(4000).nullable().optional(),
+      category: z.string().max(80).nullable().optional(),
+      image_url: z.string().url().max(1000).nullable().optional(),
+      benefits: z.array(z.string().max(300)).max(20).nullable().optional(),
+      ingredients: z.array(z.string().max(300)).max(30).nullable().optional(),
+      usage: z.string().max(1000).nullable().optional(),
+      deleted: z.boolean().optional(),
     }).parse(data),
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const { error } = await context.supabase.from("product_overrides").upsert(data, { onConflict: "slug" });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminDeleteProduct = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z.object({ slug: z.string().min(1).max(120) }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    // Soft-delete: mark deleted=true and active=false so overlay hides it.
+    const { error } = await context.supabase
+      .from("product_overrides")
+      .upsert({ slug: data.slug, deleted: true, active: false }, { onConflict: "slug" });
     if (error) throw new Error(error.message);
     return { ok: true };
   });
