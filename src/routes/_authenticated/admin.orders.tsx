@@ -33,6 +33,7 @@ function AdminOrders() {
       <table className="w-full text-sm">
         <thead className="bg-muted/50 text-left text-xs uppercase tracking-widest">
           <tr>
+            <th className="p-3">Order #</th>
             <th className="p-3">When</th>
             <th className="p-3">Customer</th>
             <th className="p-3">Items</th>
@@ -44,6 +45,7 @@ function AdminOrders() {
         <tbody className="divide-y divide-border/50">
           {orders.map((o: any) => (
             <tr key={o.id}>
+              <td className="p-3 font-mono text-xs">{o.order_number != null ? "#" + String(o.order_number).padStart(5, "0") : "—"}</td>
               <td className="p-3 text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString()}</td>
               <td className="p-3">
                 <div className="font-medium">{o.address?.full_name ?? "—"}</div>
