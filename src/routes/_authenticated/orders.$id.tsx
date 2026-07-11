@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { ArrowLeft, Check, Circle, ClipboardCheck, Copy, MapPin, XCircle } from "lucide-react";
-import { cancelMyOrder, getMyOrder, formatOrderNumber, formatPaymentReference, type UserOrder } from "@/lib/user-orders.functions";
+import { cancelMyOrder, getMyOrder, formatOrderNumber, type UserOrder } from "@/lib/user-orders.functions";
 import { products } from "@/lib/products";
 
 export const Route = createFileRoute("/_authenticated/orders/$id")({
@@ -164,7 +164,7 @@ function OrderDetailPage() {
           <div className="mt-3 flex items-center justify-between gap-4 border-t border-border/50 pt-3">
             <span className="text-sm text-muted-foreground">Payment ID</span>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-foreground" title={order.razorpay_payment_id}>{formatPaymentReference(order.razorpay_payment_id)}</span>
+              <span className="break-all text-sm font-medium text-foreground">{order.razorpay_payment_id}</span>
               <CopyButton value={order.razorpay_payment_id} label="payment ID" />
             </div>
           </div>

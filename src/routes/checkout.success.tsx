@@ -2,7 +2,7 @@ import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2 } from "lucide-react";
 import { z } from "zod";
-import { formatGatewayOrderReference, formatOrderNumber, formatPaymentReference, getMyOrder } from "@/lib/user-orders.functions";
+import { formatGatewayOrderReference, formatOrderNumber, getMyOrder } from "@/lib/user-orders.functions";
 
 const searchSchema = z.object({
   payment_id: z.string().optional(),
@@ -64,8 +64,8 @@ function SuccessPage() {
           )}
           {payment_id && (
             <div className="mt-2 flex justify-between gap-4">
-              <dt className="text-muted-foreground">Payment</dt>
-              <dd className="truncate font-medium" title={payment_id}>{formatPaymentReference(payment_id)}</dd>
+              <dt className="text-muted-foreground">Payment ID</dt>
+              <dd className="break-all font-medium">{payment_id}</dd>
             </div>
           )}
         </dl>
