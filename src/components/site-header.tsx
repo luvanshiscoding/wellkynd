@@ -20,9 +20,14 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/40 bg-gradient-to-b from-background/85 via-background/70 to-background/40 backdrop-blur-xl supports-[backdrop-filter]:bg-gradient-to-b">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-        <Link to="/" className="flex items-center gap-2 text-lg font-semibold tracking-tight text-foreground">
-          <img src={logo} alt="GutGood" width={36} height={36} className="size-9 object-contain" />
-          <span>GutGood</span>
+        <Link to="/" className="flex items-center gap-2 text-foreground">
+          <img src={logo} alt="GutGood" width={40} height={40} className="size-10 object-contain" />
+          <span
+            className="text-2xl tracking-tight"
+            style={{ fontFamily: '"Cormorant Garamond", serif', fontWeight: 600, letterSpacing: "0.01em" }}
+          >
+            GutGood
+          </span>
         </Link>
         <nav className="hidden gap-8 text-sm font-medium text-foreground/75 md:flex">
           {navLinks.map((l) => (
