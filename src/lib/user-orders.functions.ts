@@ -66,6 +66,36 @@ export const getMyOrder = createServerFn({ method: "GET" })
     return { order: order ?? null };
   });
 
+export const cancelMyOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z.object({ id: z.string().uuid() }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    // Ensure order belongs to caller and is still cancellable
+    const { data: rows, error: readErr } = await context.supabase
+      .from("orders")
+      .select("id, status, user_id")
+      .eq("id", data.id)
+      .eq("user_id", context.userId)
+      .limit(1);
+    if (readErr) throw new Error(readErr.message);
+    const order = (rows ?? [])[0];
+    if (!order) throw new Error("Order not found.");
+    if (!["paid", "packed"].includes(order.status)) {
+      throw new Error("This order can no longer be cancelled — it has already shipped.");
+    }
+    // Users can't UPDATE via RLS; use admin client for the status change only.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("orders")
+      .update({ status: "cancelled" })
+      .eq("id", data.id)
+      .eq("user_id", context.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 export function formatOrderNumber(n: number | null | undefined): string {
   if (!n && n !== 0) return "#—";
   return "#" + String(n).padStart(5, "0");
