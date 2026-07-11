@@ -3,13 +3,13 @@ import { isCurrentUserAdmin } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   ssr: false,
-  beforeLoad: async ({ location }) => {
+  beforeLoad: async () => {
     try {
       const { admin } = await isCurrentUserAdmin();
-      if (!admin) throw redirect({ to: "/admin-bootstrap", search: { next: location.href } });
+      if (!admin) throw redirect({ to: "/admin/bootstrap" });
     } catch (err) {
       if ((err as { isRedirect?: boolean })?.isRedirect) throw err;
-      throw redirect({ to: "/admin-bootstrap", search: { next: location.href } });
+      throw redirect({ to: "/admin/bootstrap" });
     }
   },
   component: AdminLayout,
