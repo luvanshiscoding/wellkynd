@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { adminListOrders, adminListUsers } from "@/lib/admin.functions";
 import { formatINR } from "@/lib/products";
 
-export const Route = createFileRoute("/_authenticated/_admin/")({
+export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({ meta: [{ title: "Admin — Overview" }, { name: "robots", content: "noindex" }] }),
   component: AdminOverview,
 });
