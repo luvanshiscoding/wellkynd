@@ -470,3 +470,19 @@ function GoogleIcon() {
     </svg>
   );
 }
+
+function PasswordChecklist({ password }: { password: string }) {
+  return (
+    <ul className="space-y-1 rounded-xl bg-muted/60 px-4 py-3 text-xs">
+      {PASSWORD_RULES.map((r) => {
+        const ok = r.test(password);
+        return (
+          <li key={r.key} className={ok ? "text-primary" : "text-muted-foreground"}>
+            <span aria-hidden className="mr-2">{ok ? "✓" : "○"}</span>
+            {r.label}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
