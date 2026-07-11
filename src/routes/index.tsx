@@ -79,6 +79,8 @@ function Index() {
               alt="GutGood supplements arranged on warm linen"
               width={1600}
               height={1408}
+              fetchPriority="high"
+              decoding="async"
               className="aspect-[4/5] w-full object-cover md:aspect-[5/6] lg:h-full lg:aspect-auto"
             />
           </div>
