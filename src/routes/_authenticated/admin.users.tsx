@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminListUsers, adminSetUserRole } from "@/lib/admin.functions";
 
-export const Route = createFileRoute("/_authenticated/_admin/users")({
+export const Route = createFileRoute("/_authenticated/admin/users")({
   head: () => ({ meta: [{ title: "Admin — Users" }, { name: "robots", content: "noindex" }] }),
   component: AdminUsers,
 });

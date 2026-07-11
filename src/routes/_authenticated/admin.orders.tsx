@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminListOrders, adminUpdateOrderStatus } from "@/lib/admin.functions";
 import { formatINR } from "@/lib/products";
 
-export const Route = createFileRoute("/_authenticated/_admin/orders")({
+export const Route = createFileRoute("/_authenticated/admin/orders")({
   head: () => ({ meta: [{ title: "Admin — Orders" }, { name: "robots", content: "noindex" }] }),
   component: AdminOrders,
 });

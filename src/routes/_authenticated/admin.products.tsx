@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminListProductOverrides, adminUpsertProductOverride } from "@/lib/admin.functions";
 import { products, formatINR } from "@/lib/products";
 
-export const Route = createFileRoute("/_authenticated/_admin/products")({
+export const Route = createFileRoute("/_authenticated/admin/products")({
   head: () => ({ meta: [{ title: "Admin — Products" }, { name: "robots", content: "noindex" }] }),
   component: AdminProducts,
 });
