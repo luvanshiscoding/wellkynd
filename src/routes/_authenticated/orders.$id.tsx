@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowLeft, Check, Circle, MapPin, XCircle } from "lucide-react";
+import { ArrowLeft, Check, Circle, ClipboardCheck, Copy, MapPin, XCircle } from "lucide-react";
 import { cancelMyOrder, getMyOrder, formatOrderNumber, type UserOrder } from "@/lib/user-orders.functions";
 import { products } from "@/lib/products";
 
