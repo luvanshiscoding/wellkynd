@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { products } from "./products";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 type CartLine = { slug: string; qty: number };
 
@@ -18,9 +19,14 @@ function computeAmountPaise(items: CartLine[]): { subtotal: number; shipping: nu
 }
 
 export const createRazorpayOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: { items: CartLine[] }) => {
     if (!data || !Array.isArray(data.items)) throw new Error("Invalid cart");
-    return { items: data.items.slice(0, 50) };
+    const items = data.items.slice(0, 50).map((i) => ({
+      slug: String(i.slug).slice(0, 120),
+      qty: Math.max(1, Math.min(50, Math.floor(Number(i.qty) || 0))),
+    }));
+    return { items };
   })
   .handler(async ({ data }) => {
     const keyId = process.env.RAZORPAY_KEY_ID;
@@ -66,12 +72,20 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
   });
 
 export const verifyRazorpayPayment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator(
     (data: {
       razorpay_order_id: string;
       razorpay_payment_id: string;
       razorpay_signature: string;
-    }) => data,
+    }) => {
+      const s = (v: unknown) => String(v ?? "").slice(0, 200);
+      return {
+        razorpay_order_id: s(data.razorpay_order_id),
+        razorpay_payment_id: s(data.razorpay_payment_id),
+        razorpay_signature: s(data.razorpay_signature),
+      };
+    },
   )
   .handler(async ({ data }) => {
     const keySecret = process.env.RAZORPAY_KEY_SECRET;

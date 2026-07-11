@@ -1,0 +1,202 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { products } from "./products";
+
+async function assertAdmin(supabase: any, userId: string) {
+  const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error("Forbidden");
+}
+
+// Any signed-in user can check if they are admin (used to show admin nav link)
+export const isCurrentUserAdmin = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    return { admin: Boolean(data) };
+  });
+
+// First-user-becomes-admin bootstrap: only works when zero admins exist yet.
+export const bootstrapFirstAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { count, error } = await supabaseAdmin
+      .from("user_roles")
+      .select("id", { count: "exact", head: true })
+      .eq("role", "admin");
+    if (error) throw new Error(error.message);
+    if ((count ?? 0) > 0) throw new Error("An admin already exists. Ask an existing admin to grant you access.");
+    const { error: insErr } = await supabaseAdmin
+      .from("user_roles")
+      .insert({ user_id: context.userId, role: "admin" });
+    if (insErr) throw new Error(insErr.message);
+    return { ok: true };
+  });
+
+// Persist a paid order (called after client-side Razorpay verify)
+export const persistPaidOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z.object({
+      razorpay_order_id: z.string().min(1).max(200),
+      razorpay_payment_id: z.string().min(1).max(200),
+      items: z.array(z.object({ slug: z.string().max(120), qty: z.number().int().min(1).max(50) })).max(50),
+      address: z.object({
+        full_name: z.string().max(200),
+        phone: z.string().max(30),
+        line1: z.string().max(300),
+        line2: z.string().max(300).nullable().optional(),
+        city: z.string().max(120),
+        state: z.string().max(120),
+        postal_code: z.string().max(20),
+        country: z.string().max(120),
+      }),
+    }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    // Recompute totals server-side from trusted product catalog
+    let subtotal = 0;
+    for (const line of data.items) {
+      const p = products.find((x) => x.slug === line.slug);
+      if (!p) continue;
+      subtotal += p.price * line.qty;
+    }
+    const shipping = subtotal >= 1500 || subtotal === 0 ? 0 : 99;
+    const total = subtotal + shipping;
+
+    const { supabase, userId, claims } = context;
+    const { error } = await supabase.from("orders").insert({
+      user_id: userId,
+      razorpay_order_id: data.razorpay_order_id,
+      razorpay_payment_id: data.razorpay_payment_id,
+      subtotal_inr: subtotal,
+      shipping_inr: shipping,
+      total_inr: total,
+      currency: "INR",
+      status: "paid",
+      items: data.items,
+      address: data.address,
+      customer_email: (claims as { email?: string } | null)?.email ?? null,
+    });
+    if (error && !error.message.includes("duplicate")) throw new Error(error.message);
+    return { ok: true };
+  });
+
+// --- Admin only ---
+
+export const adminListOrders = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { data, error } = await context.supabase
+      .from("orders")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error) throw new Error(error.message);
+    return { orders: data ?? [] };
+  });
+
+export const adminUpdateOrderStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z.object({
+      id: z.string().uuid(),
+      status: z.enum(["paid", "packed", "shipped", "delivered", "refunded", "cancelled"]),
+    }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { error } = await context.supabase.from("orders").update({ status: data.status }).eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminListUsers = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const [{ data: profiles, error: pErr }, { data: roles, error: rErr }] = await Promise.all([
+      context.supabase.from("profiles").select("id, full_name, phone, avatar_url, created_at").order("created_at", { ascending: false }).limit(500),
+      context.supabase.from("user_roles").select("user_id, role"),
+    ]);
+    if (pErr) throw new Error(pErr.message);
+    if (rErr) throw new Error(rErr.message);
+    const roleMap = new Map<string, string[]>();
+    for (const r of roles ?? []) {
+      const arr = roleMap.get(r.user_id) ?? [];
+      arr.push(r.role);
+      roleMap.set(r.user_id, arr);
+    }
+    return {
+      users: (profiles ?? []).map((p) => ({ ...p, roles: roleMap.get(p.id) ?? [] })),
+    };
+  });
+
+export const adminSetUserRole = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z.object({
+      user_id: z.string().uuid(),
+      role: z.enum(["admin", "customer"]),
+      grant: z.boolean(),
+    }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    // Prevent removing your own last admin role (lockout guard)
+    if (data.user_id === context.userId && data.role === "admin" && !data.grant) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { count } = await supabaseAdmin
+        .from("user_roles")
+        .select("id", { count: "exact", head: true })
+        .eq("role", "admin");
+      if ((count ?? 0) <= 1) throw new Error("Cannot revoke the last admin.");
+    }
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (data.grant) {
+      const { error } = await supabaseAdmin
+        .from("user_roles")
+        .insert({ user_id: data.user_id, role: data.role });
+      if (error && !error.message.toLowerCase().includes("duplicate")) throw new Error(error.message);
+    } else {
+      const { error } = await supabaseAdmin
+        .from("user_roles")
+        .delete()
+        .eq("user_id", data.user_id)
+        .eq("role", data.role);
+      if (error) throw new Error(error.message);
+    }
+    return { ok: true };
+  });
+
+export const adminListProductOverrides = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { data, error } = await context.supabase.from("product_overrides").select("*");
+    if (error) throw new Error(error.message);
+    return { overrides: data ?? [] };
+  });
+
+export const adminUpsertProductOverride = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z.object({
+      slug: z.string().min(1).max(120),
+      price_inr: z.number().int().min(0).max(1_000_000).nullable(),
+      stock: z.number().int().min(0).max(1_000_000).nullable(),
+      active: z.boolean(),
+    }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { error } = await context.supabase.from("product_overrides").upsert(data, { onConflict: "slug" });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

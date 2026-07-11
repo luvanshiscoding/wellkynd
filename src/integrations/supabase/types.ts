@@ -62,6 +62,81 @@ export type Database = {
         }
         Relationships: []
       }
+      orders: {
+        Row: {
+          address: Json | null
+          created_at: string
+          currency: string
+          customer_email: string | null
+          id: string
+          items: Json
+          razorpay_order_id: string
+          razorpay_payment_id: string
+          shipping_inr: number
+          status: string
+          subtotal_inr: number
+          total_inr: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address?: Json | null
+          created_at?: string
+          currency?: string
+          customer_email?: string | null
+          id?: string
+          items?: Json
+          razorpay_order_id: string
+          razorpay_payment_id: string
+          shipping_inr: number
+          status?: string
+          subtotal_inr: number
+          total_inr: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: Json | null
+          created_at?: string
+          currency?: string
+          customer_email?: string | null
+          id?: string
+          items?: Json
+          razorpay_order_id?: string
+          razorpay_payment_id?: string
+          shipping_inr?: number
+          status?: string
+          subtotal_inr?: number
+          total_inr?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      product_overrides: {
+        Row: {
+          active: boolean
+          price_inr: number | null
+          slug: string
+          stock: number | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          price_inr?: number | null
+          slug: string
+          stock?: number | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          price_inr?: number | null
+          slug?: string
+          stock?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -107,15 +182,42 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "customer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -242,6 +344,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "customer"],
+    },
   },
 } as const
