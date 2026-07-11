@@ -8,6 +8,7 @@ import { healthGoals, products } from "@/lib/products";
 import { useEffectiveProducts } from "@/lib/effective-products";
 import { Marquee } from "@/components/magicui/marquee";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
   head: () => ({
