@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Leaf, ShieldCheck, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
-import heroImage from "@/assets/hero.jpg";
+import heroImage from "@/assets/hero.jpg?format=webp&quality=82&w=1600";
 
 import { ProductCard } from "@/components/product-card";
 import { healthGoals, products } from "@/lib/products";
