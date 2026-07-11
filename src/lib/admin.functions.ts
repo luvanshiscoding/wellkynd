@@ -138,6 +138,22 @@ export const adminListAdmins = createServerFn({ method: "GET" })
     };
   });
 
+export const adminListAllUsers = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await (context.supabase as any).rpc("admin_list_all_users", { lim: 200 });
+    if (error) throw new Error(error.message);
+    return {
+      users: ((data ?? []) as Array<{
+        id: string;
+        email: string | null;
+        full_name: string | null;
+        is_admin: boolean;
+        created_at: string;
+      }>),
+    };
+  });
+
 export const adminSearchUserByEmail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => z.object({ q: z.string().min(1).max(200) }).parse(data))
