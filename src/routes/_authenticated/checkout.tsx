@@ -22,7 +22,7 @@ declare global {
 export const Route = createFileRoute("/_authenticated/checkout")({
   head: () => ({
     meta: [
-      { title: "Checkout — Punita Tandon" },
+      { title: "Checkout — GutGood" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -342,7 +342,7 @@ function CheckoutPage() {
         amount: order.amount,
         currency: order.currency,
         order_id: order.orderId,
-        name: "Punita Tandon",
+        name: "GutGood",
         description: "Gut Health Apothecary",
         prefill: {
           name: address.full_name,

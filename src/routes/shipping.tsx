@@ -4,13 +4,13 @@ import { LegalLayout } from "@/components/legal-layout";
 export const Route = createFileRoute("/shipping")({
   head: () => ({
     meta: [
-      { title: "Shipping — Punita Tandon" },
+      { title: "Shipping — GutGood" },
       {
         name: "description",
         content:
-          "Shipping timelines, costs, and coverage across India — plus how to track your Punita Tandon Apothecary order from dispatch to delivery.",
+          "Shipping timelines, costs, and coverage across India — plus how to track your GutGood order from dispatch to delivery.",
       },
-      { property: "og:title", content: "Shipping — Punita Tandon" },
+      { property: "og:title", content: "Shipping — GutGood" },
       {
         property: "og:description",
         content:

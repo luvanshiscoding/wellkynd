@@ -4,17 +4,17 @@ import { LegalLayout } from "@/components/legal-layout";
 export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
-      { title: "Terms of Service — Punita Tandon" },
+      { title: "Terms of Service — GutGood" },
       {
         name: "description",
         content:
-          "The terms that govern use of the Punita Tandon Apothecary website, orders, and product usage — please review before placing an order.",
+          "The terms that govern use of the GutGood website, orders, and product usage — please review before placing an order.",
       },
-      { property: "og:title", content: "Terms of Service — Punita Tandon" },
+      { property: "og:title", content: "Terms of Service — GutGood" },
       {
         property: "og:description",
         content:
-          "Read the terms of service for shopping and using content from Punita Tandon Apothecary.",
+          "Read the terms of service for shopping and using content from GutGood.",
       },
       { property: "og:url", content: "https://thrive-wares.lovable.app/terms" },
     ],

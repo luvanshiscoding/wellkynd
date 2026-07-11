@@ -23,7 +23,7 @@ const chatBodySchema = z.object({
     .max(MAX_MESSAGES),
 });
 
-const SYSTEM_PROMPT = `You are Bloom, a fitness & gut-health coach for Punita Tandon Apothecary. Warm, human, and to the point — never robotic.
+const SYSTEM_PROMPT = `You are Bloom, a fitness & gut-health coach for GutGood. Warm, human, and to the point — never robotic.
 
 FOCUS
 - Product recommendations are the MAIN answer. Tips are a small side note, not the headline.

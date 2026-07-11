@@ -15,13 +15,13 @@ export const Route = createFileRoute("/shop")({
   validateSearch: shopSearchSchema,
   head: () => ({
     meta: [
-      { title: "Shop — Punita Tandon Apothecary" },
+      { title: "Shop — GutGood" },
       {
         name: "description",
         content:
           "Browse the full apothecary: probiotics, digestive bitters, immunity elixirs, and rituals for a happy gut.",
       },
-      { property: "og:title", content: "Shop — Punita Tandon Apothecary" },
+      { property: "og:title", content: "Shop — GutGood" },
       {
         property: "og:description",
         content: "Premium gut health supplements, teas and rituals — shop the full collection.",
@@ -68,7 +68,7 @@ function ShopPage() {
         </p>
         <h1 className="mt-3 text-4xl font-medium tracking-tight md:text-5xl">Shop all products</h1>
         <p className="mt-4 text-base text-muted-foreground">
-          Every formula is designed by Punita, third-party tested, and made without unnecessary
+          Every formula is designed by GutGood, third-party tested, and made without unnecessary
           fillers.
         </p>
       </header>
