@@ -4,6 +4,7 @@ import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
 import { formatINR, getProduct, products, type Product } from "@/lib/products";
 import { ProductCard } from "@/components/product-card";
 import { useCart } from "@/lib/cart";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/products/$slug")({
   loader: ({ params }) => {
@@ -142,9 +143,11 @@ function ProductPage() {
             </button>
             <button
               type="button"
-              onClick={() => {
+              onClick={async () => {
                 add(product.slug, qty);
-                void navigate({ to: "/cart" });
+                const { data } = await supabase.auth.getSession();
+                if (data.session) void navigate({ to: "/checkout" });
+                else void navigate({ to: "/auth", search: { next: "/checkout" } });
               }}
               className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-foreground ring-1 ring-border transition-colors hover:bg-muted"
             >
