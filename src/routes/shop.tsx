@@ -38,7 +38,7 @@ function ShopPage() {
   const [query, setQuery] = useState(search.q ?? "");
   const [goal, setGoal] = useState<string | undefined>(search.goal);
   const [category, setCategory] = useState<string | undefined>(search.category);
-  const [sort, setSort] = useState<"featured" | "price-asc" | "price-desc">("featured");
+  const [sort, setSort] = useState<"featured" | "popular" | "price-asc" | "price-desc">("featured");
   const effective = useEffectiveProducts();
   const source = effective.length ? effective : products;
 
@@ -55,6 +55,7 @@ function ShopPage() {
     }
     if (goal) list = list.filter((p) => p.goals.includes(goal));
     if (category) list = list.filter((p) => p.category === category);
+    if (sort === "popular") list.sort((a, b) => Number(!!b.bestSeller) - Number(!!a.bestSeller));
     if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
     if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
     return list;
@@ -101,6 +102,7 @@ function ShopPage() {
           className="rounded-full bg-background px-4 py-3 text-sm ring-1 ring-border focus:ring-primary"
         >
           <option value="featured">Sort: Featured</option>
+          <option value="popular">Most Popular</option>
           <option value="price-asc">Price: Low to High</option>
           <option value="price-desc">Price: High to Low</option>
         </select>
@@ -117,6 +119,17 @@ function ShopPage() {
           }`}
         >
           All goals
+        </button>
+        <button
+          type="button"
+          onClick={() => setSort(sort === "popular" ? "featured" : "popular")}
+          className={`rounded-full px-4 py-1.5 text-xs font-medium ring-1 transition-colors ${
+            sort === "popular"
+              ? "bg-accent text-accent-foreground ring-accent"
+              : "bg-background ring-border hover:bg-muted"
+          }`}
+        >
+          ★ Bestsellers
         </button>
         {healthGoals.map((g) => (
           <button
