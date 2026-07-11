@@ -4,6 +4,7 @@ import { z } from "zod";
 const feedbackSchema = z.object({
   name: z.string().trim().min(1).max(100),
   email: z.string().trim().email().max(255),
+  phone: z.string().trim().max(20).optional().nullable(),
   message: z.string().trim().min(1).max(2000),
 });
 
@@ -12,9 +13,11 @@ export const submitFeedback = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => feedbackSchema.parse(data))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const phone = data.phone && data.phone.trim() ? data.phone.trim() : null;
     const { error } = await supabaseAdmin.from("feedback").insert({
       name: data.name,
       email: data.email,
+      phone,
       message: data.message,
     });
     if (error) throw new Error(error.message);
