@@ -307,6 +307,10 @@ export type Database = {
           is_admin: boolean
         }[]
       }
+      decrement_product_stock: {
+        Args: { _qty: number; _slug: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
