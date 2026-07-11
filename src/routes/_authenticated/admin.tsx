@@ -49,6 +49,7 @@ function AdminLayout() {
           <TabLink to="/admin/orders">Orders</TabLink>
           <TabLink to="/admin/products">Products</TabLink>
           <TabLink to="/admin/users">Users</TabLink>
+          <TabLink to="/admin/feedback">Feedback</TabLink>
         </nav>
       </div>
       <Outlet />
