@@ -1,0 +1,271 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable/index";
+
+const searchSchema = z.object({
+  next: z.string().optional(),
+});
+
+export const Route = createFileRoute("/auth")({
+  validateSearch: searchSchema,
+  head: () => ({
+    meta: [
+      { title: "Sign in — Punita Tandon" },
+      { name: "description", content: "Sign in or create an account to save your cart, addresses and orders at Punita Tandon Apothecary." },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: AuthPage,
+});
+
+type Mode = "password" | "otp";
+
+function safeNext(next: string | undefined): string {
+  if (!next) return "/";
+  if (!next.startsWith("/") || next.startsWith("//")) return "/";
+  return next;
+}
+
+function AuthPage() {
+  const { next } = Route.useSearch();
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<Mode>("password");
+  const [signup, setSignup] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const target = safeNext(next);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) void navigate({ to: target, replace: true });
+    });
+  }, [navigate, target]);
+
+  async function handlePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setMessage(null);
+    setLoading(true);
+    try {
+      if (signup) {
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(target)}` },
+        });
+        if (error) throw error;
+        setMessage("Check your inbox to confirm your email, then sign in.");
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        void navigate({ to: target, replace: true });
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleSendOtp(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setMessage(null);
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: {
+          shouldCreateUser: true,
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(target)}`,
+        },
+      });
+      if (error) throw error;
+      setOtpSent(true);
+      setMessage("We sent a 6-digit code to your email.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send code.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleVerifyOtp(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.verifyOtp({ email, token: otp, type: "email" });
+      if (error) throw error;
+      void navigate({ to: target, replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Invalid or expired code.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleGoogle() {
+    setError(null);
+    try {
+      sessionStorage.setItem("pt.auth.next", target);
+    } catch {}
+    const result = await lovable.auth.signInWithOAuth("google", {
+      redirect_uri: `${window.location.origin}/auth/callback`,
+    });
+    if (result.error) {
+      setError(result.error instanceof Error ? result.error.message : "Could not start Google sign in.");
+      return;
+    }
+    if (result.redirected) return;
+    void navigate({ to: target, replace: true });
+  }
+
+  return (
+    <div className="mx-auto flex max-w-md flex-col px-6 py-16">
+      <h1 className="text-3xl font-medium tracking-tight">Welcome</h1>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Sign in to save your cart, delivery address and orders.
+      </p>
+
+      <button
+        type="button"
+        onClick={handleGoogle}
+        className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background transition-opacity hover:opacity-90"
+      >
+        <GoogleIcon /> Continue with Google
+      </button>
+
+      <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-widest text-muted-foreground">
+        <span className="h-px flex-1 bg-border" /> or email <span className="h-px flex-1 bg-border" />
+      </div>
+
+      <div className="inline-flex self-start rounded-full bg-muted p-1 text-xs">
+        <button
+          type="button"
+          onClick={() => { setMode("password"); setOtpSent(false); setMessage(null); setError(null); }}
+          className={`rounded-full px-3 py-1 font-medium transition-colors ${mode === "password" ? "bg-background shadow-sm" : "text-muted-foreground"}`}
+        >
+          Password
+        </button>
+        <button
+          type="button"
+          onClick={() => { setMode("otp"); setOtpSent(false); setMessage(null); setError(null); }}
+          className={`rounded-full px-3 py-1 font-medium transition-colors ${mode === "otp" ? "bg-background shadow-sm" : "text-muted-foreground"}`}
+        >
+          Email code
+        </button>
+      </div>
+
+      {mode === "password" ? (
+        <form onSubmit={handlePassword} className="mt-6 space-y-4">
+          <Field label="Email" type="email" value={email} onChange={setEmail} required autoComplete="email" />
+          <Field
+            label="Password"
+            type="password"
+            value={password}
+            onChange={setPassword}
+            required
+            autoComplete={signup ? "new-password" : "current-password"}
+            minLength={8}
+          />
+          <button
+            type="submit"
+            disabled={loading}
+            className="inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)] disabled:opacity-60"
+          >
+            {loading ? "Please wait…" : signup ? "Create account" : "Sign in"}
+          </button>
+          <button
+            type="button"
+            onClick={() => { setSignup((s) => !s); setError(null); setMessage(null); }}
+            className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
+          >
+            {signup ? "Already have an account? Sign in" : "New here? Create an account"}
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={otpSent ? handleVerifyOtp : handleSendOtp} className="mt-6 space-y-4">
+          <Field label="Email" type="email" value={email} onChange={setEmail} required autoComplete="email" disabled={otpSent} />
+          {otpSent ? (
+            <Field label="6-digit code" type="text" value={otp} onChange={setOtp} required inputMode="numeric" maxLength={6} />
+          ) : null}
+          <button
+            type="submit"
+            disabled={loading}
+            className="inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)] disabled:opacity-60"
+          >
+            {loading ? "Please wait…" : otpSent ? "Verify & sign in" : "Send code"}
+          </button>
+          {otpSent ? (
+            <button
+              type="button"
+              onClick={() => { setOtpSent(false); setOtp(""); setMessage(null); }}
+              className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
+            >
+              Use a different email
+            </button>
+          ) : null}
+        </form>
+      )}
+
+      {message ? <p className="mt-4 rounded-lg bg-primary/10 px-3 py-2 text-xs text-primary">{message}</p> : null}
+      {error ? <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</p> : null}
+
+      <p className="mt-8 text-center text-xs text-muted-foreground">
+        By continuing you agree to our <Link to="/terms" className="underline hover:text-foreground">Terms</Link> &
+        {" "}<Link to="/privacy" className="underline hover:text-foreground">Privacy Policy</Link>.
+      </p>
+    </div>
+  );
+}
+
+function Field(props: {
+  label: string;
+  type: string;
+  value: string;
+  onChange: (v: string) => void;
+  required?: boolean;
+  autoComplete?: string;
+  minLength?: number;
+  maxLength?: number;
+  inputMode?: "numeric" | "text" | "email";
+  disabled?: boolean;
+}) {
+  return (
+    <label className="block text-sm">
+      <span className="mb-1 block text-xs font-medium uppercase tracking-widest text-muted-foreground">{props.label}</span>
+      <input
+        type={props.type}
+        value={props.value}
+        onChange={(e) => props.onChange(e.target.value)}
+        required={props.required}
+        autoComplete={props.autoComplete}
+        minLength={props.minLength}
+        maxLength={props.maxLength}
+        inputMode={props.inputMode}
+        disabled={props.disabled}
+        className="w-full rounded-full bg-background px-4 py-2.5 text-sm ring-1 ring-border transition-colors focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-60"
+      />
+    </label>
+  );
+}
+
+function GoogleIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden>
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C33.9 5.3 29.2 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.2-.1-2.3-.4-3.5z"/>
+      <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.1 18.9 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C33.9 5.3 29.2 3 24 3 16.2 3 9.5 7.4 6.3 14.7z"/>
+      <path fill="#4CAF50" d="M24 45c5.1 0 9.7-1.9 13.2-5.1l-6.1-5C29.1 36.5 26.7 37.5 24 37.5c-5.2 0-9.6-3.1-11.3-7.5l-6.5 5C9.4 41.5 16.1 45 24 45z"/>
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.2 5.9l6.1 5c-.4.4 6.6-4.9 6.6-14.9 0-1.2-.1-2.3-.4-3.5z"/>
+    </svg>
+  );
+}
