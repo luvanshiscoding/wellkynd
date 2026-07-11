@@ -1,9 +1,9 @@
-import biome from "@/assets/product-biome.jpg";
-import bitters from "@/assets/product-bitters.jpg";
-import clay from "@/assets/product-clay.jpg";
-import magnesium from "@/assets/product-magnesium.jpg";
-import tea from "@/assets/product-tea.jpg";
-import immunity from "@/assets/product-immunity.jpg";
+import biome from "@/assets/product-biome.jpg?format=webp&quality=78&w=900";
+import bitters from "@/assets/product-bitters.jpg?format=webp&quality=78&w=900";
+import clay from "@/assets/product-clay.jpg?format=webp&quality=78&w=900";
+import magnesium from "@/assets/product-magnesium.jpg?format=webp&quality=78&w=900";
+import tea from "@/assets/product-tea.jpg?format=webp&quality=78&w=900";
+import immunity from "@/assets/product-immunity.jpg?format=webp&quality=78&w=900";
 
 export type Product = {
   slug: string;
