@@ -7,6 +7,7 @@ import { formatINR } from "@/lib/products";
 import { createRazorpayOrder, verifyRazorpayPayment } from "@/lib/razorpay.functions";
 import { RAZORPAY_KEY_ID } from "@/lib/razorpay-config";
 import { buildOrderLines, saveOrder } from "@/lib/orders";
+import { persistPaidOrder } from "@/lib/admin.functions";
 
 declare global {
   interface Window {
@@ -44,6 +45,7 @@ function CheckoutPage() {
   const navigate = useNavigate();
   const createOrder = useServerFn(createRazorpayOrder);
   const verifyPayment = useServerFn(verifyRazorpayPayment);
+  const persistOrder = useServerFn(persistPaidOrder);
 
   const [address, setAddress] = useState<Address>(EMPTY);
   const [loading, setLoading] = useState(false);
@@ -101,6 +103,27 @@ function CheckoutPage() {
         handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
           try {
             await verifyPayment({ data: response });
+            try {
+              await persistOrder({
+                data: {
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  items,
+                  address: {
+                    full_name: address.full_name,
+                    phone: address.phone,
+                    line1: address.line1,
+                    line2: address.line2,
+                    city: address.city,
+                    state: address.state,
+                    postal_code: address.postal_code,
+                    country: address.country,
+                  },
+                },
+              });
+            } catch (e) {
+              console.warn("persistPaidOrder failed", e);
+            }
             try {
               saveOrder({
                 orderId: response.razorpay_order_id,
