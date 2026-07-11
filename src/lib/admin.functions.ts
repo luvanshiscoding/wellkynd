@@ -20,6 +20,17 @@ export const isCurrentUserAdmin = createServerFn({ method: "GET" })
     return { admin: Boolean(data) };
   });
 
+// Public: does any admin already exist? Used to gate the bootstrap flow.
+export const adminExists = createServerFn({ method: "GET" }).handler(async () => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { count, error } = await supabaseAdmin
+    .from("user_roles")
+    .select("id", { count: "exact", head: true })
+    .eq("role", "admin");
+  if (error) throw new Error(error.message);
+  return { exists: (count ?? 0) > 0 };
+});
+
 // First-user-becomes-admin bootstrap: only works when zero admins exist yet.
 export const bootstrapFirstAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
