@@ -4,6 +4,7 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { markCartForAuthMerge } from "@/lib/cart";
+import { checkEmailExists } from "@/lib/auth-check.functions";
 
 const searchSchema = z.object({
   next: z.string().optional(),
@@ -88,7 +89,7 @@ function AuthPage() {
     return `${head}${"*".repeat(Math.max(1, local.length - 1))}@${domain}`;
   }
 
-  function handleContinueEmail(e: React.FormEvent) {
+  async function handleContinueEmail(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setMessage(null);
@@ -116,7 +117,29 @@ function AuthPage() {
       }
     }
     setEmail(trimmed);
-    setStep("password");
+    // In sign-up mode we go straight to the password/details step. In sign-in
+    // mode, check whether an account exists first — if not, flip to sign-up
+    // so the user isn't stuck typing a password for a non-existent account.
+    if (signup) {
+      setStep("password");
+      return;
+    }
+    setLoading(true);
+    try {
+      const { exists } = await checkEmailExists({ data: { email: trimmed } });
+      if (!exists) {
+        setSignup(true);
+        setStep("password");
+        setMessage("No account found for this email — create one below.");
+        return;
+      }
+      setStep("password");
+    } catch {
+      // On check failure, fall back to letting the user try the password step.
+      setStep("password");
+    } finally {
+      setLoading(false);
+    }
   }
 
   function resetToEmail() {
