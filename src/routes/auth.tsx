@@ -31,6 +31,19 @@ function safeNext(next: string | undefined): string {
   return next;
 }
 
+const PASSWORD_RULES = [
+  { key: "length", label: "At least 8 characters", test: (p: string) => p.length >= 8 },
+  { key: "upper", label: "One uppercase letter (A–Z)", test: (p: string) => /[A-Z]/.test(p) },
+  { key: "lower", label: "One lowercase letter (a–z)", test: (p: string) => /[a-z]/.test(p) },
+  { key: "number", label: "One number (0–9)", test: (p: string) => /[0-9]/.test(p) },
+  { key: "symbol", label: "One symbol (!@#$…)", test: (p: string) => /[^A-Za-z0-9]/.test(p) },
+] as const;
+
+function validatePassword(p: string): string | null {
+  const failed = PASSWORD_RULES.find((r) => !r.test(p));
+  return failed ? `Password must include: ${failed.label.toLowerCase()}.` : null;
+}
+
 function AuthPage() {
   const { next } = Route.useSearch();
   const navigate = useNavigate();
