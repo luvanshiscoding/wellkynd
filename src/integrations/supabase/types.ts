@@ -328,6 +328,17 @@ export type Database = {
           is_admin: boolean
         }[]
       }
+      admin_list_users_paginated: {
+        Args: { _limit?: number; _offset?: number; _q?: string }
+        Returns: {
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          is_admin: boolean
+          total_count: number
+        }[]
+      }
       admin_search_users_by_email: {
         Args: { q: string }
         Returns: {
