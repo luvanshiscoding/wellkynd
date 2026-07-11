@@ -144,11 +144,11 @@ export const adminListAdmins = createServerFn({ method: "GET" })
       supabaseAdmin.from("profiles").select("id, full_name").in("id", ids),
       (supabaseAdmin as any).schema("auth").from("users").select("id, email").in("id", ids),
     ]);
-    const nameMap = new Map((profiles ?? []).map((p: any) => [p.id, p.full_name]));
-    const emailMap = new Map((authUsers ?? []).map((u: any) => [u.id, u.email]));
+    const nameMap = new Map<string, string | null>((profiles ?? []).map((p: any) => [p.id, p.full_name ?? null]));
+    const emailMap = new Map<string, string | null>((authUsers ?? []).map((u: any) => [u.id, u.email ?? null]));
     return {
       admins: ids.map((id) => ({
-        id,
+        id: id as string,
         email: emailMap.get(id) ?? null,
         full_name: nameMap.get(id) ?? null,
       })),
