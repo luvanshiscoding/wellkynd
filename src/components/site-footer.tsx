@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import logo from "@/assets/logo.png";
+import wordmark from "@/assets/wordmark.png";
 
 export function SiteFooter() {
   return (
@@ -7,21 +8,23 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl px-6 py-16">
         <div className="flex flex-col justify-between gap-12 md:flex-row">
           <div className="max-w-xs space-y-4">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               <img
                 src={logo}
-                alt="GutGood"
+                alt=""
                 width={56}
                 height={56}
                 loading="lazy"
                 className="size-14 rounded-full object-contain"
               />
-              <p
-                className="text-3xl leading-none text-primary"
-                style={{ fontFamily: '"Berkshire Swash", cursive', letterSpacing: "0.01em" }}
-              >
-                GutGood
-              </p>
+              <img
+                src={wordmark}
+                alt="GutGood"
+                width={480}
+                height={160}
+                loading="lazy"
+                className="h-12 w-auto object-contain"
+              />
             </div>
             <p className="text-sm text-muted-foreground">
               Nurturing your inner garden for vitality and longevity — through science-backed
