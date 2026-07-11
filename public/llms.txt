@@ -1,6 +1,6 @@
-# Punita Tandon — Gut Health Apothecary
+# GutGood — Gut Health Apothecary
 
-> Science-backed gut health supplements, teas, and rituals curated by certified gut health coach Punita Tandon.
+> Science-backed gut health supplements, teas, and rituals curated by certified gut health coach GutGood.
 
 Premium probiotics, digestive bitters, immunity elixirs, and daily rituals designed to restore your inner ecosystem. Every formula is third-party tested and made without unnecessary fillers.
 
@@ -8,7 +8,7 @@ Premium probiotics, digestive bitters, immunity elixirs, and daily rituals desig
 
 - [Home](/): Brand overview, best sellers, and shop by health goal.
 - [Shop](/shop): Full product catalog with filters by category and health goal.
-- [About](/about): Meet Punita Tandon and the philosophy behind the apothecary.
+- [About](/about): Meet GutGood and the philosophy behind the apothecary.
 - [FAQ](/faq): Common questions on products, results, shipping, and coaching.
 - [Contact](/contact): Get in touch with the team.
 

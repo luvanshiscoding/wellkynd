@@ -17,7 +17,7 @@ export const Route = createFileRoute("/products/$slug")({
     if (!loaderData) {
       return {
         meta: [
-          { title: "Product not found — Punita Tandon" },
+          { title: "Product not found — GutGood" },
           { name: "robots", content: "noindex" },
         ],
       };
@@ -26,9 +26,9 @@ export const Route = createFileRoute("/products/$slug")({
     const url = `https://thrive-wares.lovable.app/products/${params.slug}`;
     return {
       meta: [
-        { title: `${product.name} — Punita Tandon` },
+        { title: `${product.name} — GutGood` },
         { name: "description", content: product.description },
-        { property: "og:title", content: `${product.name} — Punita Tandon` },
+        { property: "og:title", content: `${product.name} — GutGood` },
         { property: "og:description", content: product.description },
         { property: "og:image", content: product.image },
         { property: "og:type", content: "product" },

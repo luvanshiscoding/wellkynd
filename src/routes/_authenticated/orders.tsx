@@ -7,8 +7,8 @@ import { products } from "@/lib/products";
 export const Route = createFileRoute("/_authenticated/orders")({
   head: () => ({
     meta: [
-      { title: "My orders — Punita Tandon" },
-      { name: "description", content: "Track the status of your Punita Tandon Apothecary orders and view past purchases." },
+      { title: "My orders — GutGood" },
+      { name: "description", content: "Track the status of your GutGood orders and view past purchases." },
       { name: "robots", content: "noindex" },
     ],
   }),
