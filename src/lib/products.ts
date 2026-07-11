@@ -14,6 +14,7 @@ export type Product = {
   price: number; // INR
   image: string;
   bestSeller?: boolean;
+  featured?: boolean;
   stock: number;
   benefits: string[];
   ingredients: string[];
