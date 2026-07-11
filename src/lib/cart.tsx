@@ -43,8 +43,9 @@ function sanitizeCart(value: unknown): CartItem[] {
   for (const item of value) {
     if (!item || typeof item !== "object") continue;
     const slug = typeof (item as CartItem).slug === "string" ? (item as CartItem).slug : null;
+    if (!slug) continue;
     const qty = cleanQty(slug, (item as CartItem).qty);
-    if (!slug || qty <= 0) continue;
+    if (qty <= 0) continue;
     map.set(slug, Math.min(maxQtyForSlug(slug), (map.get(slug) ?? 0) + qty));
   }
   return Array.from(map, ([slug, qty]) => ({ slug, qty }));
