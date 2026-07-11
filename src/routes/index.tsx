@@ -17,8 +17,8 @@ function Index() {
       {/* Hero */}
       <section className="relative w-full px-4 py-10 sm:px-6 md:py-20 lg:px-8 xl:px-10">
         <HeroSideMark />
-        <div className="grid items-center gap-8 md:grid-cols-[0.95fr_1.25fr] lg:grid-cols-[minmax(36rem,0.82fr)_minmax(0,1.45fr)] xl:grid-cols-[minmax(38rem,0.76fr)_minmax(0,1.9fr)] xl:gap-10">
-          <div className="space-y-6 text-center lg:max-w-[44rem] lg:justify-self-start xl:ml-8">
+        <div className="grid items-center gap-8 md:grid-cols-[1fr_1fr] lg:gap-12 xl:gap-16">
+          <div className="space-y-6 text-center w-full">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
               Gut Health · Vitality · Ritual
             </p>
