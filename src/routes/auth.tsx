@@ -353,6 +353,7 @@ function AuthPage() {
             autoComplete={signup ? "new-password" : "current-password"}
             minLength={8}
           />
+          {signup ? <PasswordChecklist password={password} /> : null}
           <button
             type="submit"
             disabled={loading}
