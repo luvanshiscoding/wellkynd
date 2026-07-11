@@ -129,6 +129,7 @@ function Field({
   defaultValue,
   readOnly,
   placeholder,
+  required,
 }: {
   label: string;
   name: string;
@@ -136,6 +137,7 @@ function Field({
   defaultValue?: string;
   readOnly?: boolean;
   placeholder?: string;
+  required?: boolean;
 }) {
   return (
     <div>
@@ -145,7 +147,7 @@ function Field({
       <input
         name={name}
         type={type}
-        required={!readOnly}
+        required={required ?? !readOnly}
         readOnly={readOnly}
         defaultValue={defaultValue}
         placeholder={placeholder}
