@@ -25,7 +25,9 @@ export const Route = createFileRoute("/shop")({
         property: "og:description",
         content: "Premium gut health supplements, teas and rituals — shop the full collection.",
       },
+      { property: "og:url", content: "https://thrive-wares.lovable.app/shop" },
     ],
+    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/shop" }],
   }),
   component: ShopPage,
 });
