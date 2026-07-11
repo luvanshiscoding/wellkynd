@@ -29,10 +29,10 @@ export type OrderStage = {
 export const ORDER_STAGES: OrderStage[] = [
   { key: "placed", label: "Order placed", description: "We've received your order.", offsetHours: 0 },
   { key: "confirmed", label: "Payment confirmed", description: "Your payment has been verified.", offsetHours: 1 },
-  { key: "packed", label: "Packed", description: "Your apothecary items are hand-packed.", offsetHours: 24 },
+  { key: "packed", label: "Packed", description: "Your items are carefully packed.", offsetHours: 24 },
   { key: "shipped", label: "Shipped", description: "Handed to the courier partner.", offsetHours: 48 },
   { key: "out_for_delivery", label: "Out for delivery", description: "Arriving today.", offsetHours: 120 },
-  { key: "delivered", label: "Delivered", description: "Enjoy your ritual.", offsetHours: 144 },
+  { key: "delivered", label: "Delivered", description: "Start feeling better.", offsetHours: 144 },
 ];
 
 const STORAGE_KEY = "pt.orders.v1";

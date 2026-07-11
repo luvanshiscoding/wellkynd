@@ -11,13 +11,13 @@ export const Route = createFileRoute("/cart")({
       {
         name: "description",
         content:
-          "Review your GutGood picks before checkout — adjust quantities, apply gut-health rituals, and complete your order securely.",
+          "Review your GutGood picks before checkout — adjust quantities and complete your order securely.",
       },
       { property: "og:title", content: "Your Cart — GutGood" },
       {
         property: "og:description",
         content:
-          "Your apothecary cart: review selected supplements and rituals before completing checkout.",
+          "Your cart: review selected supplements before completing checkout.",
       },
       { property: "og:url", content: "https://thrive-wares.lovable.app/cart" },
       { name: "robots", content: "noindex" },

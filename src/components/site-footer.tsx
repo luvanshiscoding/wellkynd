@@ -21,8 +21,8 @@ export function SiteFooter() {
               </p>
             </div>
             <p className="text-sm text-muted-foreground">
-              Nurturing your inner garden for vitality and longevity — through science-backed
-              apothecary staples and coaching.
+              Clean, lab-tested gut health supplements and simple coaching — so you feel good in
+              your body again.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
