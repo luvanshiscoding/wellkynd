@@ -6,6 +6,8 @@ import heroImage from "@/assets/hero.jpg";
 import { ProductCard } from "@/components/product-card";
 import { healthGoals, products } from "@/lib/products";
 import { useEffectiveProducts } from "@/lib/effective-products";
+import { Marquee } from "@/components/magicui/marquee";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -145,8 +147,8 @@ function Index() {
 
       {/* Testimonials */}
       <section className="bg-[color-mix(in_oklab,var(--secondary)_18%,transparent)]">
-        <div className="mx-auto max-w-3xl px-6 py-20">
-          <div className="mb-10">
+        <div className="mx-auto max-w-6xl px-6 py-20">
+          <div className="mb-10 text-center">
             <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-accent">
               Client stories
             </p>
@@ -154,16 +156,7 @@ function Index() {
               Real gut health journeys.
             </h2>
           </div>
-          <div className="space-y-10">
-            <Testimonial
-              quote="After years of daily bloating, the Biome routine changed how I feel within weeks. I feel light again."
-              author="Meera R., Mumbai"
-            />
-            <Testimonial
-              quote="I love that I can actually understand what's in each bottle. I've never felt more taken care of."
-              author="Rohan S., Bangalore"
-            />
-          </div>
+          <ReviewsMarquee />
         </div>
       </section>
 
@@ -332,15 +325,111 @@ function Pillar({
   );
 }
 
-function Testimonial({ quote, author }: { quote: string; author: string }) {
+const reviews = [
+  {
+    name: "Meera R.",
+    username: "Mumbai",
+    body: "After years of daily bloating, the Biome routine changed how I feel within weeks. I feel light again.",
+    img: "https://avatar.vercel.sh/meera",
+  },
+  {
+    name: "Rohan S.",
+    username: "Bangalore",
+    body: "I love that I can actually understand what's in each bottle. I've never felt more taken care of.",
+    img: "https://avatar.vercel.sh/rohan",
+  },
+  {
+    name: "Ananya K.",
+    username: "Delhi",
+    body: "The digestive bitters before meals are a game changer. No more heaviness after dinner.",
+    img: "https://avatar.vercel.sh/ananya",
+  },
+  {
+    name: "Kabir M.",
+    username: "Pune",
+    body: "Punita's coaching plus the daily probiotic sorted out months of irregular digestion.",
+    img: "https://avatar.vercel.sh/kabir",
+  },
+  {
+    name: "Ishita P.",
+    username: "Hyderabad",
+    body: "Simple to follow, gentle on the stomach, and I actually stuck with it. My gut feels calmer.",
+    img: "https://avatar.vercel.sh/ishita",
+  },
+  {
+    name: "Arjun V.",
+    username: "Chennai",
+    body: "Bloating dropped within two weeks. Love that it's clean, tested, and made in small batches.",
+    img: "https://avatar.vercel.sh/arjun",
+  },
+  {
+    name: "Sneha T.",
+    username: "Kolkata",
+    body: "The gut-calm tea has become my nightly routine. Better sleep, better mornings.",
+    img: "https://avatar.vercel.sh/sneha",
+  },
+  {
+    name: "Vikram J.",
+    username: "Jaipur",
+    body: "Finally supplements that don't feel like marketing. Straightforward, and they work.",
+    img: "https://avatar.vercel.sh/vikram",
+  },
+];
+
+const firstRow = reviews.slice(0, reviews.length / 2);
+const secondRow = reviews.slice(reviews.length / 2);
+
+function ReviewCard({
+  img,
+  name,
+  username,
+  body,
+}: {
+  img: string;
+  name: string;
+  username: string;
+  body: string;
+}) {
   return (
-    <blockquote className="border-l-2 border-primary pl-8">
-      <p className="text-pretty text-lg italic leading-relaxed text-foreground/90 md:text-xl">
-        “{quote}”
-      </p>
-      <cite className="mt-3 block text-sm font-medium not-italic text-muted-foreground">
-        — {author}
-      </cite>
-    </blockquote>
+    <figure
+      className={cn(
+        "relative w-72 cursor-pointer overflow-hidden rounded-2xl border border-border/60 bg-card p-5",
+        "transition-colors hover:bg-muted",
+      )}
+    >
+      <div className="flex flex-row items-center gap-3">
+        <img
+          className="rounded-full"
+          width="36"
+          height="36"
+          alt={name}
+          src={img}
+        />
+        <div className="flex flex-col">
+          <figcaption className="text-sm font-medium text-foreground">{name}</figcaption>
+          <p className="text-xs font-medium text-muted-foreground">{username}</p>
+        </div>
+      </div>
+      <blockquote className="mt-3 text-sm leading-relaxed text-foreground/85">{body}</blockquote>
+    </figure>
+  );
+}
+
+function ReviewsMarquee() {
+  return (
+    <div className="relative flex w-full flex-col items-center justify-center gap-4 overflow-hidden">
+      <Marquee pauseOnHover className="[--duration:45s]">
+        {firstRow.map((r) => (
+          <ReviewCard key={r.username} {...r} />
+        ))}
+      </Marquee>
+      <Marquee reverse pauseOnHover className="[--duration:45s]">
+        {secondRow.map((r) => (
+          <ReviewCard key={r.username} {...r} />
+        ))}
+      </Marquee>
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-1/6 bg-gradient-to-r from-[color-mix(in_oklab,var(--secondary)_18%,var(--background))] to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-1/6 bg-gradient-to-l from-[color-mix(in_oklab,var(--secondary)_18%,var(--background))] to-transparent" />
+    </div>
   );
 }
