@@ -131,27 +131,10 @@ export const adminUpdateOrderStatus = createServerFn({ method: "POST" })
 export const adminListAdmins = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdmin(context.supabase, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: roles, error: rErr } = await supabaseAdmin
-      .from("user_roles")
-      .select("user_id")
-      .eq("role", "admin");
-    if (rErr) throw new Error(rErr.message);
-    const ids = (roles ?? []).map((r) => r.user_id);
-    if (ids.length === 0) return { admins: [] as { id: string; email: string | null; full_name: string | null }[] };
-    const [{ data: profiles }, { data: authUsers }] = await Promise.all([
-      supabaseAdmin.from("profiles").select("id, full_name").in("id", ids),
-      (supabaseAdmin as any).schema("auth").from("users").select("id, email").in("id", ids),
-    ]);
-    const nameMap = new Map<string, string | null>((profiles ?? []).map((p: any) => [p.id, p.full_name ?? null]));
-    const emailMap = new Map<string, string | null>((authUsers ?? []).map((u: any) => [u.id, u.email ?? null]));
+    const { data, error } = await (context.supabase as any).rpc("admin_list_admins");
+    if (error) throw new Error(error.message);
     return {
-      admins: ids.map((id) => ({
-        id: id as string,
-        email: emailMap.get(id) ?? null,
-        full_name: nameMap.get(id) ?? null,
-      })),
+      admins: ((data ?? []) as Array<{ id: string; email: string | null; full_name: string | null }>),
     };
   });
 
@@ -159,33 +142,18 @@ export const adminSearchUserByEmail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => z.object({ q: z.string().min(1).max(200) }).parse(data))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context.supabase, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: users, error } = await (supabaseAdmin as any)
-      .schema("auth")
-      .from("users")
-      .select("id, email")
-      .ilike("email", `%${data.q.trim()}%`)
-      .limit(10);
+    const { data: rows, error } = await (context.supabase as any).rpc(
+      "admin_search_users_by_email",
+      { q: data.q.trim() },
+    );
     if (error) throw new Error(error.message);
-    const ids = (users ?? []).map((u: any) => u.id);
-    const [{ data: profiles }, { data: roles }] = await Promise.all([
-      ids.length
-        ? supabaseAdmin.from("profiles").select("id, full_name").in("id", ids)
-        : Promise.resolve({ data: [] as any[] }),
-      ids.length
-        ? supabaseAdmin.from("user_roles").select("user_id, role").in("user_id", ids)
-        : Promise.resolve({ data: [] as any[] }),
-    ]);
-    const nameMap = new Map((profiles ?? []).map((p: any) => [p.id, p.full_name]));
-    const adminSet = new Set((roles ?? []).filter((r: any) => r.role === "admin").map((r: any) => r.user_id));
     return {
-      results: (users ?? []).map((u: any) => ({
-        id: u.id,
-        email: u.email,
-        full_name: nameMap.get(u.id) ?? null,
-        is_admin: adminSet.has(u.id),
-      })),
+      results: ((rows ?? []) as Array<{
+        id: string;
+        email: string | null;
+        full_name: string | null;
+        is_admin: boolean;
+      }>),
     };
   });
 
