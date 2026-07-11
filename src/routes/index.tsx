@@ -209,19 +209,9 @@ function TypewriterHeading({
   const [wordIndex, setWordIndex] = useState(0);
   const [wordShown, setWordShown] = useState("");
   const [deleting, setDeleting] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const onChange = () => setReducedMotion(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
 
   // cycle rotating words
   useEffect(() => {
-    if (reducedMotion) return;
     const current = words[wordIndex];
     if (!deleting && wordShown === current) {
       const hold = setTimeout(() => setDeleting(true), 1800);
@@ -243,11 +233,7 @@ function TypewriterHeading({
       deleting ? 45 : 90,
     );
     return () => clearTimeout(t);
-  }, [deleting, wordShown, wordIndex, words, reducedMotion]);
-
-  useEffect(() => {
-    if (reducedMotion) setWordShown(words[0]);
-  }, [reducedMotion, words]);
+  }, [deleting, wordShown, wordIndex, words]);
 
   return (
     <h1
@@ -261,9 +247,7 @@ function TypewriterHeading({
         {line2Prefix}{" "}
         <span className="typewriter-word">
           <span className="typewriter-word__value">{wordShown}</span>
-          {!reducedMotion && (
-            <span className="typewriter-cursor" aria-hidden="true" />
-          )}
+          <span className="typewriter-cursor" aria-hidden="true" />
         </span>
       </span>
       <span aria-hidden="true" className="block">

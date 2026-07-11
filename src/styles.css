@@ -210,8 +210,3 @@
   50% { opacity: 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; }
-  .reveal.in-view { animation: none; }
-  .typewriter-cursor { display: none; }
-}
