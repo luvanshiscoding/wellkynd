@@ -86,19 +86,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Clean, lab-tested gut health supplements from India — probiotics, digestive bitters, teas and immunity tonics designed by a certified gut health coach.",
+          "Clean, lab-tested gut health supplements from India — probiotics, digestive bitters, teas and immunity blends designed by a certified gut health coach.",
       },
       {
         name: "keywords",
         content:
-          "gut health supplements, probiotics India, digestive bitters, prebiotic, bloating relief, gut health coach, natural digestion, immunity tonic, magnesium bisglycinate",
+          "gut health supplements, probiotics India, digestive bitters, prebiotic, bloating relief, gut health coach, natural digestion, immunity blend, magnesium bisglycinate",
       },
       { name: "author", content: "GutGood" },
       { property: "og:title", content: "GutGood — Gut Health Supplements, Probiotics & Digestive Teas" },
       {
         property: "og:description",
         content:
-          "Clean, lab-tested probiotics, digestive bitters, teas and immunity tonics designed by a certified gut health coach.",
+          "Clean, lab-tested probiotics, digestive bitters, teas and immunity blends designed by a certified gut health coach.",
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "GutGood" },
@@ -129,7 +129,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           url: "https://thrive-wares.lovable.app",
           logo: "https://thrive-wares.lovable.app/favicon.png",
           description:
-            "Clean, lab-tested gut health supplements, probiotics, digestive teas and immunity tonics — from a certified gut health coach in India.",
+            "Clean, lab-tested gut health supplements, probiotics, digestive teas and immunity blends — from a certified gut health coach in India.",
           sameAs: [],
         }),
       },
