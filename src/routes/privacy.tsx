@@ -4,13 +4,13 @@ import { LegalLayout } from "@/components/legal-layout";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — Punita Tandon" },
+      { title: "Privacy Policy — GutGood" },
       {
         name: "description",
         content:
-          "How Punita Tandon Apothecary collects, stores, and uses your personal data — plus the choices and rights you have as a customer.",
+          "How GutGood collects, stores, and uses your personal data — plus the choices and rights you have as a customer.",
       },
-      { property: "og:title", content: "Privacy Policy — Punita Tandon" },
+      { property: "og:title", content: "Privacy Policy — GutGood" },
       {
         property: "og:description",
         content:

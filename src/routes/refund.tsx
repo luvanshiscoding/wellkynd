@@ -4,17 +4,17 @@ import { LegalLayout } from "@/components/legal-layout";
 export const Route = createFileRoute("/refund")({
   head: () => ({
     meta: [
-      { title: "Refund Policy — Punita Tandon" },
+      { title: "Refund Policy — GutGood" },
       {
         name: "description",
         content:
           "Our returns and refund policy — eligibility windows, how to request a refund, and how we handle damaged or incorrect orders.",
       },
-      { property: "og:title", content: "Refund Policy — Punita Tandon" },
+      { property: "og:title", content: "Refund Policy — GutGood" },
       {
         property: "og:description",
         content:
-          "Full details on returns, refunds, and replacements for Punita Tandon Apothecary orders.",
+          "Full details on returns, refunds, and replacements for GutGood orders.",
       },
       { property: "og:url", content: "https://thrive-wares.lovable.app/refund" },
     ],

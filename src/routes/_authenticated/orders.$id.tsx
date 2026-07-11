@@ -8,8 +8,8 @@ import { products } from "@/lib/products";
 export const Route = createFileRoute("/_authenticated/orders/$id")({
   head: ({ params }) => ({
     meta: [
-      { title: `Order ${params.id} — Punita Tandon` },
-      { name: "description", content: "Track this Punita Tandon Apothecary order — items, payment details, and shipping status." },
+      { title: `Order ${params.id} — GutGood` },
+      { name: "description", content: "Track this GutGood order — items, payment details, and shipping status." },
       { name: "robots", content: "noindex" },
     ],
   }),
