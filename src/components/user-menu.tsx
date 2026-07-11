@@ -1,17 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { UserRound, LogOut, User, PackageOpen, ShieldCheck } from "lucide-react";
+import { LogOut, User, PackageOpen, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/lib/use-session";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { isCurrentUserAdmin } from "@/lib/admin.functions";
-
-function initialsOf(name: string | null | undefined, email: string | null | undefined) {
-  const src = (name && name.trim()) || (email && email.split("@")[0]) || "?";
-  const parts = src.split(/\s+/).filter(Boolean);
-  const letters = parts.length >= 2 ? parts[0][0] + parts[1][0] : src.slice(0, 2);
-  return letters.toUpperCase();
-}
 
 export function UserMenu() {
   const { user, ready } = useSession();
@@ -71,9 +64,9 @@ export function UserMenu() {
         onClick={() => setOpen((v) => !v)}
         aria-label="Account menu"
         aria-expanded={open}
-        className="inline-flex size-9 items-center justify-center overflow-hidden rounded-full bg-primary text-sm font-semibold text-primary-foreground ring-1 ring-border transition-colors hover:ring-primary/60"
+        className="inline-flex size-9 items-center justify-center overflow-hidden rounded-full bg-primary text-primary-foreground ring-1 ring-border transition-colors hover:ring-primary/60"
       >
-        <span>{initialsOf(name, user.email)}</span>
+        <User className="size-5" strokeWidth={2} />
       </button>
       {open ? (
         <div className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl bg-background p-1 shadow-lg ring-1 ring-border">
@@ -116,6 +109,3 @@ export function UserMenu() {
     </div>
   );
 }
-
-// UserRound reserved for future icon variants.
-void UserRound;
