@@ -403,6 +403,8 @@ function ReviewCard({
           width="36"
           height="36"
           alt={name}
+          loading="lazy"
+          decoding="async"
           src={img}
         />
         <div className="flex flex-col">
