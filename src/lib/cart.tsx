@@ -35,16 +35,7 @@ function sanitizeCart(value: unknown): CartItem[] {
   return Array.from(map, ([slug, qty]) => ({ slug, qty }));
 }
 
-function _unused_sanitize(value: unknown) {
-  return Array.isArray(value) ? value
-    .map((item) => {
-      if (!item || typeof item !== "object") return null;
-      const slug = typeof (item as CartItem).slug === "string" ? (item as CartItem).slug : null;
-      const qty = Math.max(0, Math.floor(Number((item as CartItem).qty)));
-      return slug && qty > 0 ? { slug, qty } : null;
-    })
-    .filter((item): item is CartItem => item !== null) : [];
-}
+
 
 function readStoredCart(): { items: CartItem[]; ownerId: string | null } {
   try {
