@@ -62,8 +62,21 @@ function AdminProducts() {
   const [editing, setEditing] = useState<FormState | null>(null);
 
   const upsert = useMutation({
-    mutationFn: (v: Parameters<typeof adminUpsertProductOverride>[0]["data"]) =>
-      adminUpsertProductOverride({ data: v }),
+    mutationFn: (v: {
+      slug: string;
+      price_inr: number | null;
+      stock: number | null;
+      active: boolean;
+      name?: string | null;
+      tagline?: string | null;
+      description?: string | null;
+      category?: string | null;
+      image_url?: string | null;
+      benefits?: string[] | null;
+      ingredients?: string[] | null;
+      usage?: string | null;
+      deleted?: boolean;
+    }) => adminUpsertProductOverride({ data: v }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin", "product-overrides"] });
       qc.invalidateQueries({ queryKey: ["product-overrides"] });
