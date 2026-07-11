@@ -18,20 +18,24 @@ type CartContextValue = {
 const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = "pt.cart.v1";
 const AUTH_MERGE_KEY = "pt.cart.merge-after-auth.v1";
+const MAX_QTY_PER_ITEM = 99;
 
 type StoredCart = CartItem[] | { items?: CartItem[]; ownerId?: string | null };
 
 function sanitizeCart(value: unknown): CartItem[] {
   if (!Array.isArray(value)) return [];
-  return value
-    .map((item) => {
-      if (!item || typeof item !== "object") return null;
-      const slug = typeof (item as CartItem).slug === "string" ? (item as CartItem).slug : null;
-      const qty = Math.max(0, Math.floor(Number((item as CartItem).qty)));
-      return slug && qty > 0 ? { slug, qty } : null;
-    })
-    .filter((item): item is CartItem => item !== null);
+  const map = new Map<string, number>();
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const slug = typeof (item as CartItem).slug === "string" ? (item as CartItem).slug : null;
+    const qty = Math.max(0, Math.floor(Number((item as CartItem).qty)));
+    if (!slug || qty <= 0) continue;
+    map.set(slug, Math.min(MAX_QTY_PER_ITEM, (map.get(slug) ?? 0) + qty));
+  }
+  return Array.from(map, ([slug, qty]) => ({ slug, qty }));
 }
+
+
 
 function readStoredCart(): { items: CartItem[]; ownerId: string | null } {
   try {
@@ -64,7 +68,7 @@ export function markCartForAuthMerge() {
 function mergeCarts(a: CartItem[], b: CartItem[]): CartItem[] {
   const map = new Map<string, number>();
   for (const it of [...a, ...b]) {
-    map.set(it.slug, (map.get(it.slug) ?? 0) + Math.max(0, Math.floor(it.qty)));
+    map.set(it.slug, Math.min(MAX_QTY_PER_ITEM, (map.get(it.slug) ?? 0) + Math.max(0, Math.floor(it.qty))));
   }
   return Array.from(map, ([slug, qty]) => ({ slug, qty })).filter((i) => i.qty > 0);
 }
@@ -105,10 +109,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
       userIdRef.current = userId;
       const { data } = await supabase.from("user_carts").select("items").eq("user_id", userId).maybeSingle();
       if (cancelled) return;
-      const remote = (Array.isArray(data?.items) ? data!.items : []) as CartItem[];
+      const remote = sanitizeCart(data?.items);
       const next = mergeLocal ? mergeCarts(latestItemsRef.current, remote) : remote;
       localOwnerRef.current = userId;
-      skipNextWriteRef.current = true;
+      // Only skip the next write if the remote was already clean. If we
+      // sanitized/capped anything, allow the write-back to heal the row.
+      const sameAsRemote =
+        !mergeLocal &&
+        remote.length === (Array.isArray(data?.items) ? (data!.items as CartItem[]).length : 0) &&
+        next.every((it, idx) => {
+          const raw = (data!.items as CartItem[])[idx];
+          return raw && raw.slug === it.slug && raw.qty === it.qty;
+        });
+      skipNextWriteRef.current = sameAsRemote;
       latestItemsRef.current = next;
       setItems(next);
       if (mergeLocal) {
@@ -187,16 +200,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setItems((prev) => {
           const existing = prev.find((i) => i.slug === slug);
           if (existing) {
-            return prev.map((i) => (i.slug === slug ? { ...i, qty: i.qty + qty } : i));
+            return prev.map((i) => (i.slug === slug ? { ...i, qty: Math.min(MAX_QTY_PER_ITEM, i.qty + qty) } : i));
           }
-          return [...prev, { slug, qty }];
+          return [...prev, { slug, qty: Math.min(MAX_QTY_PER_ITEM, Math.max(1, qty)) }];
         }),
       remove: (slug) => setItems((prev) => prev.filter((i) => i.slug !== slug)),
       setQty: (slug, qty) =>
         setItems((prev) =>
           qty <= 0
             ? prev.filter((i) => i.slug !== slug)
-            : prev.map((i) => (i.slug === slug ? { ...i, qty } : i)),
+            : prev.map((i) => (i.slug === slug ? { ...i, qty: Math.min(MAX_QTY_PER_ITEM, qty) } : i)),
         ),
       clear: () => setItems([]),
       count: detailedItems.reduce((s, i) => s + i.qty, 0),
