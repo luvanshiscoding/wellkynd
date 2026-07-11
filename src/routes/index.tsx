@@ -29,8 +29,8 @@ function Index() {
               line3="through ancient wisdom."
             />
             <p className="mx-auto max-w-[48ch] text-pretty text-base text-foreground/80 md:text-lg">
-              Ethically sourced, bioavailable supplements designed by a certified gut health coach to
-              restore your inner ecosystem from the ground up.
+            Simple, clean supplements made by a certified gut health coach to help your
+            digestion feel easy again.
             </p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               <Link
@@ -98,20 +98,20 @@ function Index() {
           <Pillar
             icon={<ShieldCheck className="size-5" />}
             index="01"
-            title="Science-backed purity"
-            body="Every ingredient is third-party tested for heavy metals and contaminants to ensure pharmaceutical-grade safety."
+            title="Tested and clean"
+            body="Every ingredient is lab-tested for heavy metals and contaminants — so you know exactly what's inside."
           />
           <Pillar
             icon={<Leaf className="size-5" />}
             index="02"
-            title="Bioavailable focus"
-            body="We use specific molecular forms your body can actually absorb — so no ingredient goes to waste."
+            title="Easy to absorb"
+            body="We choose forms your body can actually use, so nothing you take goes to waste."
           />
           <Pillar
             icon={<Sparkles className="size-5" />}
             index="03"
-            title="Whole-body synergy"
-            body="Our formulas consider the gut-brain axis, treating root causes rather than temporary symptoms."
+            title="Made to work together"
+            body="Our formulas support the gut, mind and mood together — helping the cause, not just the symptom."
           />
         </div>
       </section>
@@ -129,11 +129,11 @@ function Index() {
           </div>
           <div className="space-y-10">
             <Testimonial
-              quote="After years of chronic bloating, the Biome protocol changed my daily quality of life within weeks. I feel light again."
+              quote="After years of daily bloating, the Biome routine changed how I feel within weeks. I feel light again."
               author="Meera R., Mumbai"
             />
             <Testimonial
-              quote="The transparency of ingredients won me over. I've never felt more supported in a wellness journey."
+              quote="I love that I can actually understand what's in each bottle. I've never felt more taken care of."
               author="Rohan S., Bangalore"
             />
           </div>
@@ -168,7 +168,7 @@ function Index() {
             Gut-friendly rituals to your inbox.
           </h2>
           <p className="mx-auto mt-4 max-w-md text-sm text-foreground/70">
-            Weekly tips on microbiome health, seasonal protocols, and exclusive shop drops.
+            Weekly tips for a happy gut, seasonal routines, and first looks at new drops.
           </p>
           <form
             className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row"

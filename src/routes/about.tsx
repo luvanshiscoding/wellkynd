@@ -28,7 +28,7 @@ function AboutPage() {
     <div className="mx-auto max-w-5xl px-6 py-20">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Our Story</p>
       <h1 className="mt-3 max-w-3xl text-4xl font-medium tracking-tight md:text-5xl">
-        Bridging ancient wisdom and modern gut science.
+        Old wisdom, made simple for today.
       </h1>
 
       <div className="mt-12 grid gap-12 md:grid-cols-2 md:items-start">
@@ -42,19 +42,18 @@ function AboutPage() {
         />
         <div className="space-y-6 text-base leading-relaxed text-foreground/85">
           <p>
-            Punita Tandon is a certified functional gut health coach with over a decade of
-            experience helping people restore digestive resilience through evidence-based
-            nutrition and traditional botanical wisdom.
+            Punita Tandon is a certified gut health coach who has spent over a decade helping
+            people feel good in their body again — through simple food, gentle habits and
+            trusted herbs.
           </p>
           <p>
-            Punita Tandon Apothecary was born out of a simple frustration: the wellness aisle is
-            full of products that either compromise on potency or on transparency. We wanted a
-            shelf we could trust for ourselves and for the people we coach.
+            GutGood started from a simple frustration: most wellness shelves are full of
+            products that either don't work or don't tell you what's really inside. We wanted a
+            shelf we could trust ourselves — and share with the people we coach.
           </p>
           <p>
-            Every formula is designed with clinical researchers, produced in small batches, and
-            third-party tested for purity. Nothing on our shelf carries ingredients we wouldn't
-            use ourselves.
+            Every formula is made in small batches, lab-tested, and free of anything we
+            wouldn't take ourselves. No fluff, no filler, no fine print.
           </p>
           <div className="pt-4">
             <Link
