@@ -31,6 +31,8 @@ export const Route = createFileRoute("/")({
     ],
     links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/" }],
   }),
+});
+  }),
   component: Index,
 });
 
