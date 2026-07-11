@@ -325,19 +325,6 @@ function Pillar({
   );
 }
 
-function Testimonial({ quote, author }: { quote: string; author: string }) {
-  return (
-    <blockquote className="border-l-2 border-primary pl-8">
-      <p className="text-pretty text-lg italic leading-relaxed text-foreground/90 md:text-xl">
-        “{quote}”
-      </p>
-      <cite className="mt-3 block text-sm font-medium not-italic text-muted-foreground">
-        — {author}
-      </cite>
-    </blockquote>
-  );
-}
-
 const reviews = [
   {
     name: "Meera R.",
