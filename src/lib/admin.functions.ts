@@ -227,7 +227,15 @@ export const adminUpsertProductOverride = createServerFn({ method: "POST" })
       tagline: z.string().max(300).nullable().optional(),
       description: z.string().max(4000).nullable().optional(),
       category: z.string().max(80).nullable().optional(),
-      image_url: z.string().url().max(1000).nullable().optional(),
+      image_url: z
+        .string()
+        .max(1000)
+        .refine(
+          (v) => v === "" || v.startsWith("/") || /^https?:\/\//.test(v),
+          { message: "Image URL must start with /, http://, or https://" },
+        )
+        .nullable()
+        .optional(),
       benefits: z.array(z.string().max(300)).max(20).nullable().optional(),
       ingredients: z.array(z.string().max(300)).max(30).nullable().optional(),
       usage: z.string().max(1000).nullable().optional(),
