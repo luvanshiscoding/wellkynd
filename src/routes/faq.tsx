@@ -2,21 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
-export const Route = createFileRoute("/faq")({
-  head: () => ({
-    meta: [
-      { title: "FAQ — Punita Tandon" },
-      {
-        name: "description",
-        content: "Answers to common questions about our products, shipping, and coaching.",
-      },
-      { property: "og:title", content: "FAQ — Punita Tandon" },
-      { property: "og:description", content: "Common questions, thoughtfully answered." },
-    ],
-  }),
-  component: FaqPage,
-});
-
 const faqs = [
   {
     q: "How soon will I see results?",
@@ -39,6 +24,37 @@ const faqs = [
     a: "Yes — please reach out via the Contact page for availability and pricing.",
   },
 ];
+
+export const Route = createFileRoute("/faq")({
+  head: () => ({
+    meta: [
+      { title: "FAQ — Punita Tandon" },
+      {
+        name: "description",
+        content: "Answers to common questions about our products, shipping, and coaching.",
+      },
+      { property: "og:title", content: "FAQ — Punita Tandon" },
+      { property: "og:description", content: "Common questions, thoughtfully answered." },
+      { property: "og:url", content: "https://thrive-wares.lovable.app/faq" },
+    ],
+    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/faq" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqs.map((f) => ({
+            "@type": "Question",
+            name: f.q,
+            acceptedAnswer: { "@type": "Answer", text: f.a },
+          })),
+        }),
+      },
+    ],
+  }),
+  component: FaqPage,
+});
 
 function FaqPage() {
   const [open, setOpen] = useState<number | null>(0);
