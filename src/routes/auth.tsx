@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
+import { markCartForAuthMerge } from "@/lib/cart";
 
 const searchSchema = z.object({
   next: z.string().optional(),
@@ -90,6 +91,7 @@ function AuthPage() {
         if (error) throw error;
         setMessage("Check your inbox to confirm your email, then sign in.");
       } else {
+        markCartForAuthMerge();
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         void navigate({ to: target, replace: true });
@@ -142,6 +144,7 @@ function AuthPage() {
     }
     setLoading(true);
     try {
+      markCartForAuthMerge();
       const { error } = await supabase.auth.verifyOtp({ email, token: otp, type: "email" });
       if (error) throw error;
       void navigate({ to: target, replace: true });
@@ -157,6 +160,7 @@ function AuthPage() {
     try {
       sessionStorage.setItem("pt.auth.next", target);
     } catch {}
+    markCartForAuthMerge();
     const result = await lovable.auth.signInWithOAuth("google", {
       redirect_uri: `${window.location.origin}/auth/callback`,
     });
