@@ -2,9 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const Route = createFileRoute("/api/public/razorpay-webhook")({
+  // @ts-expect-error server routes are supported at runtime but not in current type defs
   server: {
     handlers: {
-      POST: async ({ request }) => {
+      POST: async ({ request }: { request: Request }) => {
         const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
         if (!secret) {
           console.error("RAZORPAY_WEBHOOK_SECRET is not set");
