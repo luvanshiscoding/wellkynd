@@ -82,22 +82,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "GutGood — Gut Health Apothecary" },
+      { title: "GutGood — Gut Health Supplements, Probiotics & Digestive Teas" },
       {
         name: "description",
         content:
-          "Science-backed gut health supplements, teas and rituals for your daily wellness.",
+          "Clean, lab-tested gut health supplements from India — probiotics, digestive bitters, teas and immunity tonics designed by a certified gut health coach.",
+      },
+      {
+        name: "keywords",
+        content:
+          "gut health supplements, probiotics India, digestive bitters, prebiotic, bloating relief, gut health coach, natural digestion, immunity tonic, magnesium bisglycinate",
       },
       { name: "author", content: "GutGood" },
-      { property: "og:title", content: "GutGood — Gut Health Apothecary" },
+      { property: "og:title", content: "GutGood — Gut Health Supplements, Probiotics & Digestive Teas" },
       {
         property: "og:description",
         content:
-          "Premium gut health supplements and rituals — restore your inner ecosystem with formulas designed by a certified gut health coach.",
+          "Clean, lab-tested probiotics, digestive bitters, teas and immunity tonics designed by a certified gut health coach.",
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "GutGood" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "theme-color", content: "#1a2a1e" },
     ],
     links: [
       {
@@ -121,8 +127,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@type": "Organization",
           name: "GutGood",
           url: "https://thrive-wares.lovable.app",
+          logo: "https://thrive-wares.lovable.app/favicon.png",
           description:
-            "Science-backed gut health supplements, teas and rituals for your daily wellness.",
+            "Clean, lab-tested gut health supplements, probiotics, digestive teas and immunity tonics — from a certified gut health coach in India.",
+          sameAs: [],
         }),
       },
       {
@@ -132,6 +140,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@type": "WebSite",
           name: "GutGood",
           url: "https://thrive-wares.lovable.app",
+          potentialAction: {
+            "@type": "SearchAction",
+            target: "https://thrive-wares.lovable.app/shop?q={search_term_string}",
+            "query-input": "required name=search_term_string",
+          },
         }),
       },
     ],

@@ -28,13 +28,13 @@ const faqs = [
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "FAQ — GutGood" },
+      { title: "Gut Health FAQ — Supplements, Shipping & Coaching | GutGood" },
       {
         name: "description",
-        content: "Answers to common questions about our products, shipping, and coaching.",
+        content: "Answers to common questions about our probiotics and gut health supplements, shipping across India, and 1:1 coaching sessions.",
       },
-      { property: "og:title", content: "FAQ — GutGood" },
-      { property: "og:description", content: "Common questions, thoughtfully answered." },
+      { property: "og:title", content: "Gut Health FAQ — Supplements, Shipping & Coaching | GutGood" },
+      { property: "og:description", content: "Common gut health questions, thoughtfully answered." },
       { property: "og:url", content: "https://thrive-wares.lovable.app/faq" },
     ],
     links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/faq" }],

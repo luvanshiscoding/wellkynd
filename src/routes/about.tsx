@@ -4,16 +4,16 @@ import founder from "@/assets/founder.jpg";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About Punita Tandon — Gut Health Coach" },
+      { title: "About the Founder — Certified Gut Health Coach | GutGood" },
       {
         name: "description",
         content:
-          "Meet Punita Tandon, a certified gut health coach on a mission to make premium, evidence-based wellness accessible.",
+          "Meet Punita Tandon, a certified gut health coach with a decade of experience — combining nutrition, herbs and simple habits for real digestive relief.",
       },
-      { property: "og:title", content: "About Punita Tandon — Gut Health Coach" },
+      { property: "og:title", content: "About the Founder — Certified Gut Health Coach | GutGood" },
       {
         property: "og:description",
-        content: "A decade of clinical practice, distilled into an apothecary you can trust.",
+        content: "A decade of gut health coaching, distilled into a small-batch shelf you can trust.",
       },
       { property: "og:image", content: founder },
       { property: "og:url", content: "https://thrive-wares.lovable.app/about" },
