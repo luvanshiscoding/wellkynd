@@ -99,5 +99,19 @@ export const cancelMyOrder = createServerFn({ method: "POST" })
 
 export function formatOrderNumber(n: number | null | undefined): string {
   if (!n && n !== 0) return "#—";
-  return "#" + String(n).padStart(2, "0");
+  return "Order #" + String(n).padStart(4, "0");
+}
+
+export function formatPaymentReference(id: string | null | undefined): string {
+  if (!id) return "Payment confirmed";
+  const clean = id.replace(/^pay_/i, "").trim();
+  const tail = clean.slice(-6).toUpperCase();
+  return tail ? `Payment ref ${tail}` : "Payment confirmed";
+}
+
+export function formatGatewayOrderReference(id: string | null | undefined): string {
+  if (!id) return "Order confirmed";
+  const clean = id.replace(/^order_/i, "").trim();
+  const tail = clean.slice(-6).toUpperCase();
+  return tail ? `Order ref ${tail}` : "Order confirmed";
 }
