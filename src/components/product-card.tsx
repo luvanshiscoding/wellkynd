@@ -21,7 +21,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
           decoding="async"
           width={900}
           height={1100}
-          className="aspect-[3/4] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+          className="aspect-[3/4] w-full object-cover transition-transform duration-700 group-hover:scale-[1.07]"
         />
       </div>
       <div className="space-y-1">
