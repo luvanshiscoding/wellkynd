@@ -5,8 +5,20 @@ export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
       { title: "Terms of Service — Punita Tandon" },
-      { name: "description", content: "The terms that govern use of our website and products." },
+      {
+        name: "description",
+        content:
+          "The terms that govern use of the Punita Tandon Apothecary website, orders, and product usage — please review before placing an order.",
+      },
+      { property: "og:title", content: "Terms of Service — Punita Tandon" },
+      {
+        property: "og:description",
+        content:
+          "Read the terms of service for shopping and using content from Punita Tandon Apothecary.",
+      },
+      { property: "og:url", content: "https://thrive-wares.lovable.app/terms" },
     ],
+    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/terms" }],
   }),
   component: () => (
     <LegalLayout title="Terms of Service" updated="Last updated: July 2026">

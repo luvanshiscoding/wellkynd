@@ -1,0 +1,20 @@
+# Punita Tandon — Gut Health Apothecary
+
+> Science-backed gut health supplements, teas, and rituals curated by certified gut health coach Punita Tandon.
+
+Premium probiotics, digestive bitters, immunity elixirs, and daily rituals designed to restore your inner ecosystem. Every formula is third-party tested and made without unnecessary fillers.
+
+## Pages
+
+- [Home](/): Brand overview, best sellers, and shop by health goal.
+- [Shop](/shop): Full product catalog with filters by category and health goal.
+- [About](/about): Meet Punita Tandon and the philosophy behind the apothecary.
+- [FAQ](/faq): Common questions on products, results, shipping, and coaching.
+- [Contact](/contact): Get in touch with the team.
+
+## Policies
+
+- [Shipping](/shipping): Shipping timelines, costs, and coverage across India.
+- [Refund Policy](/refund): Returns and refund terms.
+- [Privacy Policy](/privacy): How we collect, store, and use your data.
+- [Terms of Service](/terms): Terms governing use of our website and products.
