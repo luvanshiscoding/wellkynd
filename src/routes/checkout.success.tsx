@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2 } from "lucide-react";
 import { z } from "zod";
+import { formatGatewayOrderReference, formatOrderNumber, formatPaymentReference, getMyOrder } from "@/lib/user-orders.functions";
 
 const searchSchema = z.object({
   payment_id: z.string().optional(),
@@ -33,6 +35,18 @@ export const Route = createFileRoute("/checkout/success")({
 
 function SuccessPage() {
   const { payment_id, order_id } = useSearch({ from: "/checkout/success" });
+  const orderQuery = useQuery({
+    queryKey: ["my", "order", order_id],
+    queryFn: () => getMyOrder({ data: { ref: order_id! } }),
+    enabled: Boolean(order_id),
+    retry: false,
+  });
+  const savedOrder = orderQuery.data?.order ?? null;
+  const displayOrderNumber = savedOrder?.order_number
+    ? formatOrderNumber(savedOrder.order_number)
+    : formatGatewayOrderReference(order_id);
+  const trackingId = savedOrder?.id ?? order_id;
+
   return (
     <div className="mx-auto max-w-xl px-6 py-24 text-center">
       <CheckCircle2 className="mx-auto size-14 text-primary" />
@@ -45,22 +59,22 @@ function SuccessPage() {
           {order_id && (
             <div className="flex justify-between gap-4">
               <dt className="text-muted-foreground">Order number</dt>
-              <dd className="truncate font-mono">{order_id}</dd>
+              <dd className="truncate font-medium">{displayOrderNumber}</dd>
             </div>
           )}
           {payment_id && (
             <div className="mt-2 flex justify-between gap-4">
-              <dt className="text-muted-foreground">Payment ID</dt>
-              <dd className="truncate font-mono">{payment_id}</dd>
+              <dt className="text-muted-foreground">Payment</dt>
+              <dd className="truncate font-medium" title={payment_id}>{formatPaymentReference(payment_id)}</dd>
             </div>
           )}
         </dl>
       )}
       <div className="mt-10 flex flex-wrap justify-center gap-3">
-        {order_id ? (
+        {trackingId ? (
           <Link
             to="/orders/$id"
-            params={{ id: order_id }}
+            params={{ id: trackingId }}
             className="inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground"
           >
             Track your order
