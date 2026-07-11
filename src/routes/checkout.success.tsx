@@ -12,9 +12,21 @@ export const Route = createFileRoute("/checkout/success")({
   head: () => ({
     meta: [
       { title: "Order confirmed — Punita Tandon" },
-      { name: "description", content: "Thank you for your order." },
+      {
+        name: "description",
+        content:
+          "Thank you for your Punita Tandon Apothecary order — your confirmation and payment details, plus what to expect next as we prepare your shipment.",
+      },
+      { property: "og:title", content: "Order confirmed — Punita Tandon" },
+      {
+        property: "og:description",
+        content:
+          "Your order has been received. Confirmation details and next steps for your apothecary shipment.",
+      },
+      { property: "og:url", content: "https://thrive-wares.lovable.app/checkout/success" },
       { name: "robots", content: "noindex" },
     ],
+    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/checkout/success" }],
   }),
   component: SuccessPage,
 });
