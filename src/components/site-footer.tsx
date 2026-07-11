@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import logo from "@/assets/logo.png";
 
 export function SiteFooter() {
   return (
@@ -6,7 +7,10 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl px-6 py-16">
         <div className="flex flex-col justify-between gap-12 md:flex-row">
           <div className="max-w-xs space-y-4">
-            <p className="text-lg font-semibold tracking-tight">GutGood</p>
+            <div className="flex items-center gap-2">
+              <img src={logo} alt="GutGood" width={36} height={36} loading="lazy" className="size-9 object-contain" />
+              <p className="text-lg font-semibold tracking-tight">GutGood</p>
+            </div>
             <p className="text-sm text-muted-foreground">
               Nurturing your inner garden for vitality and longevity — through science-backed
               apothecary staples and coaching.
