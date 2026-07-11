@@ -31,6 +31,19 @@ function safeNext(next: string | undefined): string {
   return next;
 }
 
+const PASSWORD_RULES = [
+  { key: "length", label: "At least 8 characters", test: (p: string) => p.length >= 8 },
+  { key: "upper", label: "One uppercase letter (A–Z)", test: (p: string) => /[A-Z]/.test(p) },
+  { key: "lower", label: "One lowercase letter (a–z)", test: (p: string) => /[a-z]/.test(p) },
+  { key: "number", label: "One number (0–9)", test: (p: string) => /[0-9]/.test(p) },
+  { key: "symbol", label: "One symbol (!@#$…)", test: (p: string) => /[^A-Za-z0-9]/.test(p) },
+] as const;
+
+function validatePassword(p: string): string | null {
+  const failed = PASSWORD_RULES.find((r) => !r.test(p));
+  return failed ? `Password must include: ${failed.label.toLowerCase()}.` : null;
+}
+
 function AuthPage() {
   const { next } = Route.useSearch();
   const navigate = useNavigate();
@@ -160,6 +173,12 @@ function AuthPage() {
     setLoading(true);
     try {
       if (signup) {
+        const pwErr = validatePassword(password);
+        if (pwErr) {
+          setError(pwErr);
+          setLoading(false);
+          return;
+        }
         const { error } = await supabase.auth.signUp({
           email,
           password,
@@ -334,6 +353,7 @@ function AuthPage() {
             autoComplete={signup ? "new-password" : "current-password"}
             minLength={8}
           />
+          {signup ? <PasswordChecklist password={password} /> : null}
           <button
             type="submit"
             disabled={loading}
@@ -448,5 +468,21 @@ function GoogleIcon() {
       <path fill="#4CAF50" d="M24 45c5.1 0 9.7-1.9 13.2-5.1l-6.1-5C29.1 36.5 26.7 37.5 24 37.5c-5.2 0-9.6-3.1-11.3-7.5l-6.5 5C9.4 41.5 16.1 45 24 45z"/>
       <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.2 5.9l6.1 5c-.4.4 6.6-4.9 6.6-14.9 0-1.2-.1-2.3-.4-3.5z"/>
     </svg>
+  );
+}
+
+function PasswordChecklist({ password }: { password: string }) {
+  return (
+    <ul className="space-y-1 rounded-xl bg-muted/60 px-4 py-3 text-xs">
+      {PASSWORD_RULES.map((r) => {
+        const ok = r.test(password);
+        return (
+          <li key={r.key} className={ok ? "text-primary" : "text-muted-foreground"}>
+            <span aria-hidden className="mr-2">{ok ? "✓" : "○"}</span>
+            {r.label}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
