@@ -24,6 +24,9 @@ export const Route = createFileRoute("/auth")({
 function safeNext(next: string | undefined): string {
   if (!next) return "/";
   if (!next.startsWith("/") || next.startsWith("//")) return "/";
+  // Never bounce a successful sign-in into the admin bootstrap page — regular
+  // customers should land on the site, and existing admins reach it from the menu.
+  if (next === "/admin/bootstrap" || next.startsWith("/admin/bootstrap")) return "/";
   return next;
 }
 
