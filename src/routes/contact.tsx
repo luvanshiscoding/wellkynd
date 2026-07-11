@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
+import { submitFeedback } from "@/lib/feedback.functions";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -28,6 +29,7 @@ const contactSchema = z.object({
 function ContactPage() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   return (
     <div className="mx-auto max-w-4xl px-6 py-20">
@@ -42,8 +44,9 @@ function ContactPage() {
 
       <form
         className="mt-12 grid gap-6"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
+          const formEl = e.currentTarget;
           const form = new FormData(e.currentTarget);
           const result = contactSchema.safeParse({
             name: form.get("name"),
@@ -55,7 +58,16 @@ function ContactPage() {
             return;
           }
           setError(null);
-          setSent(true);
+          setSubmitting(true);
+          try {
+            await submitFeedback({ data: result.data });
+            setSent(true);
+            formEl.reset();
+          } catch (err) {
+            setError(err instanceof Error ? err.message : "Could not send. Please try again.");
+          } finally {
+            setSubmitting(false);
+          }
         }}
       >
         <div className="grid gap-6 md:grid-cols-2">
@@ -81,9 +93,10 @@ function ContactPage() {
         <div>
           <button
             type="submit"
+            disabled={submitting}
             className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)]"
           >
-            Send message
+            {submitting ? "Sending…" : "Send message"}
           </button>
         </div>
       </form>
