@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { products, type Product } from "./products";
+import { supabase } from "@/integrations/supabase/client";
 
 type CartItem = { slug: string; qty: number };
 
@@ -17,9 +18,19 @@ type CartContextValue = {
 const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = "pt.cart.v1";
 
+function mergeCarts(a: CartItem[], b: CartItem[]): CartItem[] {
+  const map = new Map<string, number>();
+  for (const it of [...a, ...b]) {
+    map.set(it.slug, (map.get(it.slug) ?? 0) + Math.max(0, Math.floor(it.qty)));
+  }
+  return Array.from(map, ([slug, qty]) => ({ slug, qty })).filter((i) => i.qty > 0);
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
+  const userIdRef = useRef<string | null>(null);
+  const skipNextWriteRef = useRef(false);
 
   useEffect(() => {
     try {
@@ -34,6 +45,56 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     } catch {}
+  }, [items, hydrated]);
+
+  // Sync with server cart while signed in.
+  useEffect(() => {
+    if (!hydrated) return;
+
+    let cancelled = false;
+
+    async function syncOnSignIn(userId: string) {
+      userIdRef.current = userId;
+      const { data } = await supabase.from("user_carts").select("items").eq("user_id", userId).maybeSingle();
+      if (cancelled) return;
+      const remote = (Array.isArray(data?.items) ? data!.items : []) as CartItem[];
+      const local = items;
+      const merged = mergeCarts(local, remote);
+      skipNextWriteRef.current = true;
+      setItems(merged);
+      await supabase.from("user_carts").upsert({ user_id: userId, items: merged });
+    }
+
+    void (async () => {
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.user) void syncOnSignIn(data.session.user.id);
+    })();
+
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session?.user) void syncOnSignIn(session.user.id);
+      if (event === "SIGNED_OUT") userIdRef.current = null;
+    });
+    return () => {
+      cancelled = true;
+      sub.subscription.unsubscribe();
+    };
+    // Only wire once after hydration; syncOnSignIn reads latest `items` via closure.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated]);
+
+  // Debounce-write to server while signed in.
+  useEffect(() => {
+    if (!hydrated) return;
+    if (skipNextWriteRef.current) {
+      skipNextWriteRef.current = false;
+      return;
+    }
+    const userId = userIdRef.current;
+    if (!userId) return;
+    const t = setTimeout(() => {
+      void supabase.from("user_carts").upsert({ user_id: userId, items });
+    }, 500);
+    return () => clearTimeout(t);
   }, [items, hydrated]);
 
   const value = useMemo<CartContextValue>(() => {
