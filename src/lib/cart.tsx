@@ -31,6 +31,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const userIdRef = useRef<string | null>(null);
   const skipNextWriteRef = useRef(false);
+  const syncedUserRef = useRef<string | null>(null);
 
   useEffect(() => {
     try {
@@ -53,26 +54,42 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
     let cancelled = false;
 
-    async function syncOnSignIn(userId: string) {
+    async function loadRemote(userId: string, mergeLocal: boolean) {
       userIdRef.current = userId;
       const { data } = await supabase.from("user_carts").select("items").eq("user_id", userId).maybeSingle();
       if (cancelled) return;
       const remote = (Array.isArray(data?.items) ? data!.items : []) as CartItem[];
-      const local = items;
-      const merged = mergeCarts(local, remote);
+      const next = mergeLocal ? mergeCarts(items, remote) : remote;
       skipNextWriteRef.current = true;
-      setItems(merged);
-      await supabase.from("user_carts").upsert({ user_id: userId, items: merged });
+      setItems(next);
+      if (mergeLocal) {
+        // Only write back when we actually merged — a plain adoption doesn't need a round-trip.
+        await supabase.from("user_carts").upsert({ user_id: userId, items: next });
+      }
+      syncedUserRef.current = userId;
     }
 
     void (async () => {
       const { data } = await supabase.auth.getSession();
-      if (data.session?.user) void syncOnSignIn(data.session.user.id);
+      const uid = data.session?.user?.id;
+      if (!uid) return;
+      // Existing session on load: adopt server cart as source of truth. Never merge,
+      // because `items` may already reflect a previous adoption from the same user.
+      if (syncedUserRef.current !== uid) void loadRemote(uid, false);
     })();
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_IN" && session?.user) void syncOnSignIn(session.user.id);
-      if (event === "SIGNED_OUT") userIdRef.current = null;
+      const uid = session?.user?.id ?? null;
+      if (event === "SIGNED_IN" && uid) {
+        // True sign-in transition — merge guest cart into remote once per user.
+        if (syncedUserRef.current !== uid) void loadRemote(uid, true);
+      }
+      if (event === "SIGNED_OUT") {
+        userIdRef.current = null;
+        syncedUserRef.current = null;
+      }
+      // Ignore INITIAL_SESSION / TOKEN_REFRESHED / USER_UPDATED — those fire on
+      // every mount/tab-focus and would re-merge the same items into themselves.
     });
     return () => {
       cancelled = true;
