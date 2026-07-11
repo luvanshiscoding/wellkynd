@@ -25,16 +25,18 @@ function formatDateTime(ts: string | number) {
 }
 function formatDate(d: Date) { return d.toLocaleDateString("en-IN", { dateStyle: "medium" }); }
 
-type StageKey = "paid" | "packed" | "shipped" | "delivered";
-const TIMELINE: { key: StageKey; label: string; description: string }[] = [
-  { key: "paid", label: "Order placed", description: "We've received your order." },
-  { key: "packed", label: "Packed", description: "Your apothecary items are hand-packed." },
-  { key: "shipped", label: "Shipped", description: "Handed to the courier partner." },
-  { key: "delivered", label: "Delivered", description: "Enjoy your ritual." },
-];
-function activeStageIndex(status: string): number {
-  const idx = TIMELINE.findIndex((s) => s.key === status);
-  return idx === -1 ? 0 : idx;
+type StageKey = "paid" | "packed" | "shipped" | "delivered" | "refunded" | "cancelled";
+const STAGE_META: Record<StageKey, { label: string; description: string }> = {
+  paid: { label: "Order placed", description: "We've received your order and payment is confirmed." },
+  packed: { label: "Packed", description: "Your apothecary items are hand-packed." },
+  shipped: { label: "Shipped", description: "Handed to the courier partner." },
+  delivered: { label: "Delivered", description: "Enjoy your ritual." },
+  refunded: { label: "Refunded", description: "Your payment has been refunded." },
+  cancelled: { label: "Cancelled", description: "This order was cancelled." },
+};
+const HAPPY_PATH: StageKey[] = ["paid", "packed", "shipped", "delivered"];
+function stageMeta(k: string) {
+  return STAGE_META[k as StageKey] ?? { label: k, description: "" };
 }
 const STATUS_BADGE: Record<string, { label: string; className: string }> = {
   paid: { label: "Order placed", className: "bg-primary/10 text-primary" },
@@ -82,10 +84,18 @@ function OrderDetailPage() {
   const isCancelled = order.status === "cancelled";
   const isRefunded = order.status === "refunded";
   const canCancel = order.status === "paid" || order.status === "packed";
-  const activeIdx = activeStageIndex(order.status);
   const badge = STATUS_BADGE[order.status] ?? { label: order.status, className: "bg-primary/10 text-primary" };
   const eta = new Date(new Date(order.created_at).getTime() + 6 * 24 * 60 * 60 * 1000);
   const addr = order.address ?? null;
+
+  // Build timeline: reached statuses (from history, timestamped) + expected upcoming happy-path steps.
+  const history = (order.status_history ?? []).slice().sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
+  const reachedAt = new Map<string, string>();
+  for (const h of history) if (!reachedAt.has(h.status)) reachedAt.set(h.status, h.at);
+  const terminated = isCancelled || isRefunded;
+  const upcoming = terminated
+    ? []
+    : HAPPY_PATH.filter((k) => !reachedAt.has(k) && HAPPY_PATH.indexOf(k) > HAPPY_PATH.indexOf(order.status as StageKey));
 
   const enrichedItems = (order.items ?? []).map((it) => {
     const p = products.find((x) => x.slug === it.slug);
@@ -150,38 +160,48 @@ function OrderDetailPage() {
 
       <section className="mt-8 rounded-3xl bg-card p-6 ring-1 ring-border/60 md:p-8">
         <h2 className="text-lg font-medium tracking-tight">Tracking</h2>
-        {isCancelled ? (
-          <div className="mt-6 flex items-start gap-3 rounded-2xl bg-destructive/5 p-4 ring-1 ring-destructive/20">
-            <XCircle className="mt-0.5 size-5 text-destructive" aria-hidden />
-            <div>
-              <p className="text-sm font-medium text-destructive">This order was cancelled</p>
-              <p className="mt-1 text-xs text-muted-foreground">If you were charged, a refund will follow. Contact support if you need help.</p>
-            </div>
-          </div>
-        ) : isRefunded ? (
-          <div className="mt-6 rounded-2xl bg-muted p-4 text-sm text-muted-foreground">This order has been refunded.</div>
-        ) : (
-          <ol className="mt-6 space-y-6">
-            {TIMELINE.map((stage, idx) => {
-              const done = idx <= activeIdx;
-              const current = idx === activeIdx;
-              return (
-                <li key={stage.key} className="flex gap-4">
-                  <div className="flex flex-col items-center">
-                    <span className={"flex size-8 shrink-0 items-center justify-center rounded-full ring-1 " + (done ? "bg-primary text-primary-foreground ring-primary" : "bg-background text-muted-foreground ring-border")}>
-                      {done ? <Check className="size-4" aria-hidden /> : <Circle className="size-3" aria-hidden />}
-                    </span>
-                    {idx < TIMELINE.length - 1 ? <span className={"mt-1 w-px flex-1 " + (idx < activeIdx ? "bg-primary/60" : "bg-border")} aria-hidden /> : null}
-                  </div>
-                  <div className="pb-2">
-                    <p className={"text-sm font-medium " + (current ? "text-primary" : done ? "text-foreground" : "text-muted-foreground")}>{stage.label}</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{stage.description}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        )}
+        <ol className="mt-6 space-y-6">
+          {history.map((h, idx) => {
+            const meta = stageMeta(h.status);
+            const isTerminal = h.status === "cancelled" || h.status === "refunded";
+            const isLast = idx === history.length - 1 && upcoming.length === 0;
+            return (
+              <li key={idx + h.status} className="flex gap-4">
+                <div className="flex flex-col items-center">
+                  <span className={"flex size-8 shrink-0 items-center justify-center rounded-full ring-1 " + (isTerminal ? "bg-destructive text-destructive-foreground ring-destructive" : "bg-primary text-primary-foreground ring-primary")}>
+                    {isTerminal ? <XCircle className="size-4" aria-hidden /> : <Check className="size-4" aria-hidden />}
+                  </span>
+                  {!isLast ? <span className={"mt-1 w-px flex-1 " + (isTerminal ? "bg-border" : "bg-primary/60")} aria-hidden /> : null}
+                </div>
+                <div className="pb-2">
+                  <p className={"text-sm font-medium " + (isTerminal ? "text-destructive" : "text-foreground")}>{meta.label}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{meta.description}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{formatDateTime(h.at)}</p>
+                </div>
+              </li>
+            );
+          })}
+          {upcoming.map((k, idx) => {
+            const meta = stageMeta(k);
+            const isLast = idx === upcoming.length - 1;
+            const expectedAt = new Date(new Date(order.created_at).getTime() + (HAPPY_PATH.indexOf(k) * 2 + 1) * 24 * 60 * 60 * 1000);
+            return (
+              <li key={"up-" + k} className="flex gap-4">
+                <div className="flex flex-col items-center">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-background text-muted-foreground ring-1 ring-border">
+                    <Circle className="size-3" aria-hidden />
+                  </span>
+                  {!isLast ? <span className="mt-1 w-px flex-1 bg-border" aria-hidden /> : null}
+                </div>
+                <div className="pb-2">
+                  <p className="text-sm font-medium text-muted-foreground">{meta.label}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{meta.description}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">Expected {formatDate(expectedAt)}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       </section>
 
       <section className="mt-8 rounded-3xl bg-card p-6 ring-1 ring-border/60 md:p-8">
