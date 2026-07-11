@@ -166,6 +166,10 @@ function AuthPage() {
     // mode, check whether an account exists first — if not, flip to sign-up
     // so the user isn't stuck typing a password for a non-existent account.
     if (signup) {
+      if (!isTrustedEmailDomain(trimmed)) {
+        setError("Please use an email from a trusted provider (Gmail, Outlook, Yahoo, iCloud, Proton, Zoho, etc.).");
+        return;
+      }
       setStep("password");
       return;
     }
@@ -173,6 +177,10 @@ function AuthPage() {
     try {
       const { exists } = await checkEmailExists({ data: { email: trimmed } });
       if (!exists) {
+        if (!isTrustedEmailDomain(trimmed)) {
+          setError("No account found, and that email domain isn't supported for new sign-ups. Please use Gmail, Outlook, Yahoo, iCloud, Proton, Zoho, or a similar trusted provider.");
+          return;
+        }
         setSignup(true);
         setStep("password");
         setMessage("No account found for this email — create one below.");
@@ -205,6 +213,11 @@ function AuthPage() {
     setLoading(true);
     try {
       if (signup) {
+        if (!isTrustedEmailDomain(email)) {
+          setError("Please use an email from a trusted provider (Gmail, Outlook, Yahoo, iCloud, Proton, Zoho, etc.).");
+          setLoading(false);
+          return;
+        }
         const pwErr = validatePassword(password);
         if (pwErr) {
           setError(pwErr);
