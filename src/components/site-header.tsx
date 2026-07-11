@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { UserMenu } from "@/components/user-menu";
 import logo from "@/assets/logo.png";
-import wordmark from "@/assets/wordmark.png";
 
 const navLinks = [
   { to: "/", label: "Home" },
@@ -21,7 +20,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/40 bg-gradient-to-b from-background/85 via-background/70 to-background/40 backdrop-blur-xl supports-[backdrop-filter]:bg-gradient-to-b">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
-        <Link to="/" className="flex items-center gap-2" aria-label="GutGood — home">
+        <Link to="/" className="flex items-center gap-3" aria-label="GutGood — home">
           <img
             src={logo}
             alt=""
@@ -29,13 +28,18 @@ export function SiteHeader() {
             height={56}
             className="size-12 rounded-full object-contain md:size-14"
           />
-          <img
-            src={wordmark}
-            alt="GutGood"
-            width={480}
-            height={160}
-            className="h-10 w-auto object-contain md:h-12"
-          />
+          <span
+            className="text-3xl leading-none md:text-4xl"
+            style={{
+              fontFamily: '"Fraunces", "Cormorant Garamond", serif',
+              fontWeight: 600,
+              fontStyle: "italic",
+              color: "#2E332B",
+              letterSpacing: "-0.01em",
+            }}
+          >
+            GutGood
+          </span>
         </Link>
         <nav className="hidden gap-8 text-sm font-medium text-foreground/75 md:flex">
           {navLinks.map((l) => (
