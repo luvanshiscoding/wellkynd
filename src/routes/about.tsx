@@ -13,7 +13,7 @@ export const Route = createFileRoute("/about")({
       { property: "og:title", content: "About the Founder — Certified Gut Health Coach | GutGood" },
       {
         property: "og:description",
-        content: "A decade of gut health coaching, distilled into a small-batch shelf you can trust.",
+        content: "A decade of gut health coaching, turned into a small line of supplements you can trust.",
       },
       { property: "og:image", content: founder },
       { property: "og:url", content: "https://thrive-wares.lovable.app/about" },
@@ -28,7 +28,7 @@ function AboutPage() {
     <div className="mx-auto max-w-5xl px-6 py-20">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Our Story</p>
       <h1 className="mt-3 max-w-3xl text-4xl font-medium tracking-tight md:text-5xl">
-        Old wisdom, made simple for today.
+        Simple supplements for real gut health.
       </h1>
 
       <div className="mt-12 grid gap-12 md:grid-cols-2 md:items-start">
@@ -43,13 +43,13 @@ function AboutPage() {
         <div className="space-y-6 text-base leading-relaxed text-foreground/85">
           <p>
             Punita Tandon is a certified gut health coach who has spent over a decade helping
-            people feel good in their body again — through simple food, gentle habits and
-            trusted herbs.
+            people fix bloating, sluggish digestion and low energy — with simple food, better
+            habits and trusted herbs.
           </p>
           <p>
-            GutGood started from a simple frustration: most supplement shelves are full of
-            products that either don't work or don't tell you what's really inside. We wanted a
-            shelf we could trust ourselves — and share with the people we coach.
+            GutGood started from a simple frustration: most gut health products either don't
+            work or don't tell you what's really inside. We wanted a short line of supplements
+            we'd give our own clients — and use ourselves.
           </p>
           <p>
             Every formula is made in small batches, lab-tested, and free of anything we
