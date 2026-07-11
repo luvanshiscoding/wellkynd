@@ -31,6 +31,7 @@ function AuthPage() {
   const { next } = Route.useSearch();
   const navigate = useNavigate();
   const [signup, setSignup] = useState(false);
+  const [step, setStep] = useState<"email" | "password" | "otp">("email");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [otpSent, setOtpSent] = useState(false);
@@ -75,6 +76,37 @@ function AuthPage() {
       if (data.session) void navigate({ to: target, replace: true });
     });
   }, [navigate, target]);
+
+  function maskEmail(e: string) {
+    const [local, domain] = e.split("@");
+    if (!domain) return e;
+    const head = local.slice(0, 1);
+    return `${head}${"*".repeat(Math.max(1, local.length - 1))}@${domain}`;
+  }
+
+  function handleContinueEmail(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setMessage(null);
+    const trimmed = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setError("Enter a valid email address.");
+      return;
+    }
+    setEmail(trimmed);
+    setStep("password");
+  }
+
+  function resetToEmail() {
+    setStep("email");
+    setPassword("");
+    setOtp("");
+    setOtpSent(false);
+    setResendAt(null);
+    setExpiresAt(null);
+    setMessage(null);
+    setError(null);
+  }
 
   async function handlePassword(e: React.FormEvent) {
     e.preventDefault();
@@ -122,12 +154,13 @@ function AuthPage() {
       });
       if (error) throw error;
       setOtpSent(true);
+      setStep("otp");
       setOtp("");
       const nowMs = Date.now();
       setResendAt(nowMs + 60_000); // 60s cooldown
       setExpiresAt(nowMs + 5 * 60_000); // 5 min expiry
       setNow(nowMs);
-      setMessage(`We sent a code to ${email}. It expires in 5 minutes.`);
+      setMessage(`We sent a code to ${maskEmail(email)}. It expires in 5 minutes.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not send code.");
     } finally {
@@ -174,9 +207,26 @@ function AuthPage() {
 
   return (
     <div className="mx-auto flex max-w-md flex-col px-6 py-16">
-      <h1 className="text-3xl font-medium tracking-tight">Welcome</h1>
+      <p className="text-[10px] uppercase tracking-widest text-accent">
+        {signup ? "Create account" : "Sign in"}
+      </p>
+      <h1 className="mt-2 text-3xl font-medium tracking-tight">
+        {signup ? "Create your account" : "Welcome back"}
+      </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Sign in to save your cart, delivery address and orders.
+        {signup
+          ? "Save your cart, addresses and orders across devices."
+          : "Sign in to pick up your cart, addresses and orders."}
+      </p>
+      <p className="mt-3 text-xs text-muted-foreground">
+        {signup ? "Already have an account?" : "New to Punita Tandon?"}{" "}
+        <button
+          type="button"
+          onClick={() => { setSignup((s) => !s); resetToEmail(); }}
+          className="font-semibold text-foreground underline underline-offset-2 hover:text-primary"
+        >
+          {signup ? "Sign in instead" : "Create an account"}
+        </button>
       </p>
 
       <button
@@ -191,9 +241,20 @@ function AuthPage() {
         <span className="h-px flex-1 bg-border" /> or email <span className="h-px flex-1 bg-border" />
       </div>
 
-      {!otpSent ? (
-        <form onSubmit={handlePassword} className="space-y-4">
+      {step === "email" ? (
+        <form onSubmit={handleContinueEmail} className="space-y-4">
           <Field label="Email" type="email" value={email} onChange={setEmail} required autoComplete="email" />
+          <button
+            type="submit"
+            disabled={loading}
+            className="inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)] disabled:opacity-60"
+          >
+            Continue
+          </button>
+        </form>
+      ) : step === "password" ? (
+        <form onSubmit={handlePassword} className="space-y-4">
+          <IdentityBar email={maskEmail(email)} onChange={resetToEmail} />
           <Field
             label="Password"
             type="password"
@@ -218,17 +279,13 @@ function AuthPage() {
           >
             Email me a code instead
           </button>
-          <button
-            type="button"
-            onClick={() => { setSignup((s) => !s); setError(null); setMessage(null); }}
-            className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
-          >
-            {signup ? "Already have an account? Sign in" : "New here? Create an account"}
-          </button>
         </form>
       ) : (
         <form onSubmit={handleVerifyOtp} className="space-y-4">
-          <Field label="Email" type="email" value={email} onChange={setEmail} required autoComplete="email" disabled />
+          <IdentityBar email={maskEmail(email)} onChange={resetToEmail} />
+          <p className="text-center text-xs text-muted-foreground">
+            We sent a 6-digit code to <span className="font-semibold text-foreground">{maskEmail(email)}</span>
+          </p>
           <Field label="Code" type="text" value={otp} onChange={setOtp} required inputMode="numeric" maxLength={6} disabled={expired} />
           <p className="text-center text-xs text-muted-foreground">
             {expired
@@ -252,10 +309,10 @@ function AuthPage() {
           </button>
           <button
             type="button"
-            onClick={() => { setOtpSent(false); setOtp(""); setMessage(null); setError(null); setResendAt(null); setExpiresAt(null); }}
+            onClick={() => { setStep("password"); setOtp(""); setMessage(null); setError(null); setResendAt(null); setExpiresAt(null); setOtpSent(false); }}
             className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
           >
-            Use a different email or password
+            Use password instead
           </button>
         </form>
       )}
@@ -267,6 +324,17 @@ function AuthPage() {
         By continuing you agree to our <Link to="/terms" className="underline hover:text-foreground">Terms</Link> &
         {" "}<Link to="/privacy" className="underline hover:text-foreground">Privacy Policy</Link>.
       </p>
+    </div>
+  );
+}
+
+function IdentityBar({ email, onChange }: { email: string; onChange: () => void }) {
+  return (
+    <div className="flex items-center justify-between rounded-full bg-muted px-4 py-2 text-xs">
+      <span className="truncate text-foreground">{email}</span>
+      <button type="button" onClick={onChange} className="ml-2 shrink-0 font-semibold text-primary hover:underline">
+        Change
+      </button>
     </div>
   );
 }
