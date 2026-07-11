@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { products } from "./products";
 
@@ -56,6 +57,7 @@ export const persistPaidOrder = createServerFn({ method: "POST" })
     z.object({
       razorpay_order_id: z.string().min(1).max(200),
       razorpay_payment_id: z.string().min(1).max(200),
+      razorpay_signature: z.string().min(1).max(500),
       items: z.array(z.object({ slug: z.string().max(120), qty: z.number().int().min(1).max(50) })).max(50),
       address: z.object({
         full_name: z.string().max(200),
@@ -70,6 +72,18 @@ export const persistPaidOrder = createServerFn({ method: "POST" })
     }).parse(data),
   )
   .handler(async ({ data, context }) => {
+    // Server-side signature verification — never trust client-supplied payment IDs alone
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (!keySecret) throw new Error("Razorpay not configured");
+    const expected = createHmac("sha256", keySecret)
+      .update(`${data.razorpay_order_id}|${data.razorpay_payment_id}`)
+      .digest("hex");
+    const a = Buffer.from(expected);
+    const b = Buffer.from(data.razorpay_signature);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
+      throw new Error("Invalid payment signature");
+    }
+
     // Recompute totals server-side from trusted product catalog
     let subtotal = 0;
     for (const line of data.items) {
