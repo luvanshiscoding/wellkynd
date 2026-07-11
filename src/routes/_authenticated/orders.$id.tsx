@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Check, Circle, XCircle } from "lucide-react";
-import { getMyOrder, formatOrderNumber, type UserOrder } from "@/lib/user-orders.functions";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { ArrowLeft, Check, Circle, MapPin, XCircle } from "lucide-react";
+import { cancelMyOrder, getMyOrder, formatOrderNumber, type UserOrder } from "@/lib/user-orders.functions";
 import { products } from "@/lib/products";
 
 export const Route = createFileRoute("/_authenticated/orders/$id")({
@@ -58,9 +59,19 @@ function OrderNotFound() {
 
 function OrderDetailPage() {
   const { id } = Route.useParams();
+  const qc = useQueryClient();
   const { data, isLoading, error } = useQuery({
     queryKey: ["my", "order", id],
     queryFn: () => getMyOrder({ data: { ref: id } }),
+  });
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
+  const cancel = useMutation({
+    mutationFn: (orderId: string) => cancelMyOrder({ data: { id: orderId } }),
+    onSuccess: () => {
+      setConfirmingCancel(false);
+      qc.invalidateQueries({ queryKey: ["my", "order", id] });
+      qc.invalidateQueries({ queryKey: ["my", "orders"] });
+    },
   });
 
   if (isLoading) return <div className="mx-auto max-w-3xl px-6 py-24 text-center text-sm text-muted-foreground">Loading order…</div>;
@@ -70,9 +81,11 @@ function OrderDetailPage() {
 
   const isCancelled = order.status === "cancelled";
   const isRefunded = order.status === "refunded";
+  const canCancel = order.status === "paid" || order.status === "packed";
   const activeIdx = activeStageIndex(order.status);
   const badge = STATUS_BADGE[order.status] ?? { label: order.status, className: "bg-primary/10 text-primary" };
   const eta = new Date(new Date(order.created_at).getTime() + 6 * 24 * 60 * 60 * 1000);
+  const addr = order.address ?? null;
 
   const enrichedItems = (order.items ?? []).map((it) => {
     const p = products.find((x) => x.slug === it.slug);
@@ -111,6 +124,29 @@ function OrderDetailPage() {
           <div><dt className="text-xs uppercase tracking-wide text-muted-foreground">Payment ID</dt><dd className="mt-1 font-mono text-sm break-all">{order.razorpay_payment_id}</dd></div>
         </dl>
       </div>
+
+      <section className="mt-8 rounded-3xl bg-card p-6 ring-1 ring-border/60 md:p-8">
+        <div className="flex items-center gap-2">
+          <MapPin className="size-5 text-muted-foreground" aria-hidden />
+          <h2 className="text-lg font-medium tracking-tight">Shipping address</h2>
+        </div>
+        {addr ? (
+          <div className="mt-4 text-sm">
+            <p className="font-medium">{addr.full_name ?? "—"}</p>
+            {addr.phone ? <p className="mt-0.5 text-muted-foreground">{addr.phone}</p> : null}
+            <div className="mt-2 space-y-0.5 text-foreground/90">
+              {addr.line1 ? <p>{addr.line1}</p> : null}
+              {addr.line2 ? <p>{addr.line2}</p> : null}
+              <p>
+                {[addr.city, addr.state, addr.postal_code].filter(Boolean).join(", ")}
+              </p>
+              {addr.country ? <p>{addr.country}</p> : null}
+            </div>
+          </div>
+        ) : (
+          <p className="mt-4 text-sm text-muted-foreground">No address on file.</p>
+        )}
+      </section>
 
       <section className="mt-8 rounded-3xl bg-card p-6 ring-1 ring-border/60 md:p-8">
         <h2 className="text-lg font-medium tracking-tight">Tracking</h2>
@@ -170,6 +206,47 @@ function OrderDetailPage() {
           <div className="flex justify-between border-t border-border/60 pt-3 text-base font-semibold"><dt>Total</dt><dd>{formatINR(order.total_inr)}</dd></div>
         </dl>
       </section>
+
+      {canCancel ? (
+        <section className="mt-8 rounded-3xl bg-card p-6 ring-1 ring-border/60 md:p-8">
+          <h2 className="text-lg font-medium tracking-tight">Need to cancel?</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            You can cancel this order until it's handed to the courier. Once shipped, cancellation isn't available — you'll need to request a return after delivery.
+          </p>
+          {cancel.error ? (
+            <p className="mt-3 text-sm text-destructive">{(cancel.error as Error).message}</p>
+          ) : null}
+          {!confirmingCancel ? (
+            <button
+              type="button"
+              onClick={() => setConfirmingCancel(true)}
+              className="mt-4 inline-flex rounded-full border border-destructive/50 px-5 py-2.5 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/10"
+            >
+              Request cancellation
+            </button>
+          ) : (
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <p className="text-sm font-medium">Cancel this order?</p>
+              <button
+                type="button"
+                disabled={cancel.isPending}
+                onClick={() => cancel.mutate(order.id)}
+                className="inline-flex rounded-full bg-destructive px-5 py-2.5 text-sm font-semibold text-destructive-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              >
+                {cancel.isPending ? "Cancelling…" : "Yes, cancel"}
+              </button>
+              <button
+                type="button"
+                disabled={cancel.isPending}
+                onClick={() => setConfirmingCancel(false)}
+                className="inline-flex rounded-full border border-border px-5 py-2.5 text-sm font-semibold hover:bg-muted"
+              >
+                Keep order
+              </button>
+            </div>
+          )}
+        </section>
+      ) : null}
     </div>
   );
 }
