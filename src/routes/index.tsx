@@ -18,7 +18,7 @@ function Index() {
       <section className="relative w-full px-4 py-10 sm:px-6 md:py-20 lg:px-8 xl:px-10">
         <HeroSideMark />
         <div className="grid items-center gap-8 md:grid-cols-[1fr_1fr] lg:gap-12 xl:gap-16">
-          <div className="space-y-6 text-center lg:justify-self-start xl:ml-4">
+          <div className="space-y-6 text-center w-full">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
               Gut Health · Vitality · Ritual
             </p>
