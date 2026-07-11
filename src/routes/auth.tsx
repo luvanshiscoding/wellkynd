@@ -173,6 +173,12 @@ function AuthPage() {
     setLoading(true);
     try {
       if (signup) {
+        const pwErr = validatePassword(password);
+        if (pwErr) {
+          setError(pwErr);
+          setLoading(false);
+          return;
+        }
         const { error } = await supabase.auth.signUp({
           email,
           password,
