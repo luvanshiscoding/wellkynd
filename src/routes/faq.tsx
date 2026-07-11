@@ -20,7 +20,7 @@ const faqs = [
     a: "Every batch is tested for heavy metals, microbial safety, and label accuracy by independent NABL-accredited labs.",
   },
   {
-    q: "Can I book a 1:1 coaching session with Punita?",
+    q: "Can I book a 1:1 coaching session with GutGood?",
     a: "Yes — please reach out via the Contact page for availability and pricing.",
   },
 ];
@@ -28,12 +28,12 @@ const faqs = [
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "FAQ — Punita Tandon" },
+      { title: "FAQ — GutGood" },
       {
         name: "description",
         content: "Answers to common questions about our products, shipping, and coaching.",
       },
-      { property: "og:title", content: "FAQ — Punita Tandon" },
+      { property: "og:title", content: "FAQ — GutGood" },
       { property: "og:description", content: "Common questions, thoughtfully answered." },
       { property: "og:url", content: "https://thrive-wares.lovable.app/faq" },
     ],

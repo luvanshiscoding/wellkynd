@@ -6,13 +6,13 @@ import { submitFeedback } from "@/lib/feedback.functions";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — Punita Tandon" },
+      { title: "Contact — GutGood" },
       {
         name: "description",
         content: "Questions about products, coaching, or orders? We usually reply within a business day.",
       },
-      { property: "og:title", content: "Contact — Punita Tandon" },
-      { property: "og:description", content: "Reach the Punita Tandon team." },
+      { property: "og:title", content: "Contact — GutGood" },
+      { property: "og:description", content: "Reach the GutGood team." },
       { property: "og:url", content: "https://thrive-wares.lovable.app/contact" },
     ],
     links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/contact" }],

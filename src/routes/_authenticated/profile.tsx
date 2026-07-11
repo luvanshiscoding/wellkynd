@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
     meta: [
-      { title: "My profile — Punita Tandon" },
+      { title: "My profile — GutGood" },
       { name: "robots", content: "noindex" },
     ],
   }),

@@ -7,13 +7,13 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "Your Cart — Punita Tandon" },
+      { title: "Your Cart — GutGood" },
       {
         name: "description",
         content:
-          "Review your Punita Tandon Apothecary picks before checkout — adjust quantities, apply gut-health rituals, and complete your order securely.",
+          "Review your GutGood picks before checkout — adjust quantities, apply gut-health rituals, and complete your order securely.",
       },
-      { property: "og:title", content: "Your Cart — Punita Tandon" },
+      { property: "og:title", content: "Your Cart — GutGood" },
       {
         property: "og:description",
         content:

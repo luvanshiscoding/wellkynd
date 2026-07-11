@@ -11,13 +11,13 @@ export const Route = createFileRoute("/checkout/success")({
   validateSearch: (s) => searchSchema.parse(s),
   head: () => ({
     meta: [
-      { title: "Order confirmed — Punita Tandon" },
+      { title: "Order confirmed — GutGood" },
       {
         name: "description",
         content:
-          "Thank you for your Punita Tandon Apothecary order — your confirmation and payment details, plus what to expect next as we prepare your shipment.",
+          "Thank you for your GutGood order — your confirmation and payment details, plus what to expect next as we prepare your shipment.",
       },
-      { property: "og:title", content: "Order confirmed — Punita Tandon" },
+      { property: "og:title", content: "Order confirmed — GutGood" },
       {
         property: "og:description",
         content:

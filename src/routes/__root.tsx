@@ -82,21 +82,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Punita Tandon — Gut Health Apothecary" },
+      { title: "GutGood — Gut Health Apothecary" },
       {
         name: "description",
         content:
-          "Science-backed gut health supplements, teas and rituals curated by gut health coach Punita Tandon.",
+          "Science-backed gut health supplements, teas and rituals curated by gut health coach GutGood.",
       },
-      { name: "author", content: "Punita Tandon Wellness" },
-      { property: "og:title", content: "Punita Tandon — Gut Health Apothecary" },
+      { name: "author", content: "GutGood" },
+      { property: "og:title", content: "GutGood — Gut Health Apothecary" },
       {
         property: "og:description",
         content:
           "Premium gut health supplements and rituals — restore your inner ecosystem with formulas designed by a certified gut health coach.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "Punita Tandon Apothecary" },
+      { property: "og:site_name", content: "GutGood" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
@@ -119,10 +119,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Organization",
-          name: "Punita Tandon Apothecary",
+          name: "GutGood",
           url: "https://thrive-wares.lovable.app",
           description:
-            "Science-backed gut health supplements, teas and rituals curated by certified gut health coach Punita Tandon.",
+            "Science-backed gut health supplements, teas and rituals curated by certified gut health coach GutGood.",
         }),
       },
       {
@@ -130,7 +130,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "Punita Tandon Apothecary",
+          name: "GutGood",
           url: "https://thrive-wares.lovable.app",
         }),
       },
