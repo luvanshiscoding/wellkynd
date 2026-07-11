@@ -25,7 +25,9 @@ export const Route = createFileRoute("/shop")({
         property: "og:description",
         content: "Premium gut health supplements, teas and rituals — shop the full collection.",
       },
+      { property: "og:url", content: "https://thrive-wares.lovable.app/shop" },
     ],
+    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/shop" }],
   }),
   component: ShopPage,
 });
@@ -71,12 +73,14 @@ function ShopPage() {
       <div className="mb-10 grid gap-4 md:grid-cols-[1fr_auto_auto]">
         <input
           type="search"
+          aria-label="Search products"
           placeholder="Search products..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="rounded-full bg-background px-5 py-3 text-sm ring-1 ring-border outline-none focus:ring-primary"
         />
         <select
+          aria-label="Filter by category"
           value={category ?? ""}
           onChange={(e) => setCategory(e.target.value || undefined)}
           className="rounded-full bg-background px-4 py-3 text-sm ring-1 ring-border focus:ring-primary"
@@ -89,6 +93,7 @@ function ShopPage() {
           ))}
         </select>
         <select
+          aria-label="Sort products"
           value={sort}
           onChange={(e) => setSort(e.target.value as typeof sort)}
           className="rounded-full bg-background px-4 py-3 text-sm ring-1 ring-border focus:ring-primary"

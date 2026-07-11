@@ -12,7 +12,9 @@ export const Route = createFileRoute("/contact")({
       },
       { property: "og:title", content: "Contact — Punita Tandon" },
       { property: "og:description", content: "Reach the Punita Tandon team." },
+      { property: "og:url", content: "https://thrive-wares.lovable.app/contact" },
     ],
+    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/contact" }],
   }),
   component: ContactPage,
 });

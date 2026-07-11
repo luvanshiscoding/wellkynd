@@ -95,6 +95,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Premium gut health supplements and rituals — restore your inner ecosystem with formulas designed by a certified gut health coach.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Punita Tandon Apothecary" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
@@ -112,6 +113,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     scripts: [
       { src: "https://checkout.razorpay.com/v1/checkout.js", defer: true },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "Punita Tandon Apothecary",
+          url: "https://thrive-wares.lovable.app",
+          description:
+            "Science-backed gut health supplements, teas and rituals curated by certified gut health coach Punita Tandon.",
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "Punita Tandon Apothecary",
+          url: "https://thrive-wares.lovable.app",
+        }),
+      },
     ],
   }),
   shellComponent: RootShell,
