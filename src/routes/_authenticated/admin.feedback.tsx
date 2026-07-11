@@ -64,6 +64,9 @@ function AdminFeedback() {
                 >
                   &lt;{f.email}&gt;
                 </a>
+                {f.phone ? (
+                  <span className="ml-2 text-muted-foreground">· {f.phone}</span>
+                ) : null}
               </p>
               <p className="text-xs text-muted-foreground">
                 {new Date(f.created_at).toLocaleString()}
