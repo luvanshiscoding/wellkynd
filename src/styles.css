@@ -236,10 +236,5 @@
   animation-play-state: paused;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee,
-  .animate-marquee-vertical {
-    animation: none;
-  }
-}
+/* Marquee intentionally runs even with reduced-motion preferences */
 
