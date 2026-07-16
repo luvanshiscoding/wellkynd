@@ -1,8 +1,9 @@
-import { MessageCircle, Send, X, Sparkles } from "lucide-react";
+import { Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { Link } from "@tanstack/react-router";
 import { products, formatINR } from "@/lib/products";
+import bloomMascot from "@/assets/bloom-mascot.png";
 
 const productBySlug = new Map(products.map((p) => [p.slug, p]));
 
@@ -149,11 +150,19 @@ export function ChatWidget() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground shadow-lg ring-1 ring-primary/20 transition-transform hover:scale-105"
-          aria-label="Open gut health chat"
+          className="group fixed bottom-8 right-0 z-50 flex items-end"
+          aria-label="Open chat with Bloom"
         >
-          <MessageCircle className="size-4" />
-          Ask Bloom
+          <span className="pointer-events-none mr-1 mb-3 hidden rounded-full bg-foreground px-3 py-1.5 text-xs font-medium text-background shadow-md group-hover:inline-block">
+            Ask Bloom
+          </span>
+          <img
+            src={bloomMascot}
+            alt="Bloom mascot"
+            width={96}
+            height={96}
+            className="size-20 translate-x-6 drop-shadow-xl transition-transform duration-300 hover:translate-x-2 md:size-24"
+          />
         </button>
       )}
 
@@ -161,12 +170,12 @@ export function ChatWidget() {
         <div className="fixed bottom-6 right-6 z-50 flex h-[560px] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl">
           <header className="flex items-center justify-between border-b border-border bg-muted/40 px-4 py-3">
             <div className="flex items-center gap-2">
-              <span className="inline-flex size-8 items-center justify-center rounded-full bg-primary/15 text-primary">
-                <Sparkles className="size-4" />
+              <span className="inline-flex size-9 items-center justify-center overflow-hidden rounded-full bg-primary/15">
+                <img src={bloomMascot} alt="" width={36} height={36} className="size-9 object-contain" />
               </span>
               <div>
                 <p className="text-sm font-semibold text-foreground">Bloom</p>
-                <p className="text-xs text-muted-foreground">Fitness & gut coach</p>
+                <p className="text-xs font-medium text-foreground/75">Fitness & gut coach</p>
               </div>
             </div>
             <button
