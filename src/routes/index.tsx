@@ -50,32 +50,32 @@ function Index() {
       {/* Hero */}
       <section className="relative w-full overflow-hidden">
         <HeroSideMark />
-        <div className="relative mx-auto flex min-h-[70vh] w-full items-center justify-center px-4 py-16 sm:px-6 md:min-h-[75vh] md:py-20 lg:px-8 lg:py-24">
-          <img
-            src={heroImage}
-            alt="GutGood supplements arranged on warm linen"
-            width={1600}
-            height={1408}
-            fetchPriority="high"
-            decoding="async"
-            className="absolute inset-0 -z-10 h-full w-full object-cover"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 -z-10 bg-gradient-to-b from-background/70 via-background/55 to-background/75"
-          />
+        <img
+          src={heroImage}
+          alt="Curated wellness products arranged on warm linen"
+          width={1600}
+          height={1408}
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/40 to-background/70"
+        />
+        <div className="relative z-10 mx-auto flex min-h-[52vh] w-full items-center justify-center px-4 py-12 sm:px-6 md:min-h-[58vh] md:py-16 lg:px-8">
           <div className="w-full max-w-3xl space-y-5 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-              Gut Health · Daily Care · Simple Supplements
+              Fitness · Skin · Makeup · Gut · Everyday Wellness
             </p>
             <TypewriterHeading
-              linePrefix="Better gut"
-              words={["ease", "balance", "energy", "clarity", "comfort"]}
-              lineSuffix="starts with simple daily habits."
+              linePrefix="Better body"
+              words={["fitness", "skin", "beauty", "gut", "energy"]}
+              lineSuffix="starts with products you can trust."
             />
-            <p className="mx-auto max-w-[48ch] text-pretty text-sm text-foreground/85 md:text-base">
-              Simple, clean supplements made by a certified gut health coach to help your
-              digestion feel easy again.
+            <p className="mx-auto max-w-[52ch] text-pretty text-sm text-foreground/90 md:text-base">
+              A curated store for your whole body — fitness essentials, health
+              supplements, skincare, makeup, gut care and more, all in one place.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link
