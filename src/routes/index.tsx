@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Leaf, ShieldCheck, Sparkles, BadgeCheck, Truck, Lock } from "lucide-react";
+import { ArrowRight, Leaf, ShieldCheck, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import heroImage from "@/assets/hero.jpg?format=webp&quality=82&w=1600";
 
@@ -89,24 +89,6 @@ function Index() {
             </div>
           </div>
         </div>
-      </section>
-
-      {/* Trust badges */}
-      <section className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
-        <ul className="grid grid-cols-3 gap-2 rounded-2xl bg-card px-3 py-3 ring-1 ring-border/60 md:gap-4 md:px-6 md:py-4">
-          {[
-            { icon: <BadgeCheck className="size-4 md:size-5" />, label: "100% Authentic" },
-            { icon: <Truck className="size-4 md:size-5" />, label: "Fast Shipping" },
-            { icon: <Lock className="size-4 md:size-5" />, label: "Secure Payments" },
-          ].map((b) => (
-            <li key={b.label} className="flex flex-col items-center gap-1 text-center md:flex-row md:justify-center md:gap-2">
-              <span className="grid size-8 place-items-center rounded-full bg-primary/10 text-primary md:size-9">
-                {b.icon}
-              </span>
-              <span className="text-[11px] font-medium text-foreground md:text-sm">{b.label}</span>
-            </li>
-          ))}
-        </ul>
       </section>
 
       {/* Best sellers */}
