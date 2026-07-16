@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import heroImage from "@/assets/hero.jpg?format=webp&quality=82&w=1600";
 
 import { ProductCard } from "@/components/product-card";
-import { healthGoals, products } from "@/lib/products";
+import { products } from "@/lib/products";
 import { useEffectiveProducts } from "@/lib/effective-products";
 import { Marquee } from "@/components/magicui/marquee";
 import { cn } from "@/lib/utils";
@@ -48,63 +48,43 @@ function Index() {
   return (
     <>
       {/* Hero */}
-      <section className="relative w-full px-4 py-4 sm:px-6 md:py-6 lg:px-8 lg:py-8 xl:px-10">
+      <section className="relative w-full overflow-hidden">
         <HeroSideMark />
-        <div className="grid items-center gap-4 md:grid-cols-[1fr_1fr] lg:gap-6">
-          <div className="w-full space-y-3 text-center">
+        <div className="relative mx-auto flex min-h-[70vh] w-full items-center justify-center px-4 py-16 sm:px-6 md:min-h-[75vh] md:py-20 lg:px-8 lg:py-24">
+          <img
+            src={heroImage}
+            alt="GutGood supplements arranged on warm linen"
+            width={1600}
+            height={1408}
+            fetchPriority="high"
+            decoding="async"
+            className="absolute inset-0 -z-10 h-full w-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 bg-gradient-to-b from-background/70 via-background/55 to-background/75"
+          />
+          <div className="w-full max-w-3xl space-y-5 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
               Gut Health · Daily Care · Simple Supplements
             </p>
             <TypewriterHeading
-              line1="Better"
-              line2Prefix="gut"
+              linePrefix="Better gut"
               words={["ease", "balance", "energy", "clarity", "comfort"]}
-              line3="starts with simple daily habits."
+              lineSuffix="starts with simple daily habits."
             />
-            <p className="mx-auto max-w-[48ch] text-pretty text-sm text-foreground/80 md:text-base">
+            <p className="mx-auto max-w-[48ch] text-pretty text-sm text-foreground/85 md:text-base">
               Simple, clean supplements made by a certified gut health coach to help your
               digestion feel easy again.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 to="/shop"
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)]"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-[var(--bark)]"
               >
                 Shop the Collection <ArrowRight className="size-4" />
               </Link>
             </div>
-          </div>
-          <div className="overflow-hidden rounded-3xl ring-1 ring-border/60 md:h-auto lg:max-h-[18rem] xl:max-h-[20rem]">
-            <img
-              src={heroImage}
-              alt="GutGood supplements arranged on warm linen"
-              width={1600}
-              height={1408}
-              fetchPriority="high"
-              decoding="async"
-              className="aspect-[4/5] w-full object-cover md:aspect-[5/6] lg:aspect-auto lg:h-full lg:max-h-[18rem] xl:max-h-[20rem]"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Shop by health goal */}
-      <section className="border-y border-border/60 bg-[color-mix(in_oklab,var(--secondary)_20%,transparent)]">
-        <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-6 py-6 md:py-8">
-          <p className="text-xs font-semibold uppercase tracking-widest text-accent">
-            Shop by health goal
-          </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            {healthGoals.map((g) => (
-              <Link
-                key={g}
-                to="/shop"
-                search={{ goal: g }}
-                className="rounded-full bg-background px-4 py-1.5 text-sm font-medium ring-1 ring-border transition-colors hover:bg-primary hover:text-primary-foreground hover:ring-primary"
-              >
-                {g}
-              </Link>
-            ))}
           </div>
         </div>
       </section>
