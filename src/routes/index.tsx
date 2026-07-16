@@ -65,7 +65,7 @@ function Index() {
             className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/40 to-background/70"
           />
           <div className="relative z-10 mx-auto flex min-h-[14vh] w-full items-center justify-center px-4 py-2 sm:px-6 md:min-h-[34vh] md:py-8 lg:px-8">
-            <div className="w-full max-w-3xl space-y-3 text-center md:space-y-4">
+            <div className="w-full max-w-3xl space-y-2 text-center md:space-y-4">
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent md:text-xs">
               Fitness · Skin · Makeup · Gut · Everyday Wellness
             </p>
@@ -74,15 +74,15 @@ function Index() {
               words={["fitness", "skin", "beauty", "gut", "energy"]}
               lineSuffix="starts with products you can trust."
             />
-            <p className="mx-auto max-w-[46ch] text-pretty text-sm text-foreground/90 md:text-base">
+            <p className="mx-auto max-w-[46ch] text-pretty text-xs text-foreground/90 md:text-base">
               A curated store for your whole body.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 to="/shop"
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-[var(--bark)] md:px-5 md:py-2.5"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-[var(--bark)] md:px-5 md:py-2.5 md:text-sm"
               >
-                Shop the Collection <ArrowRight className="size-4" />
+                Shop the Collection <ArrowRight className="size-3.5 md:size-4" />
               </Link>
             </div>
             </div>
