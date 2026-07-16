@@ -101,7 +101,7 @@ function Index() {
             View all products
           </Link>
         </div>
-        <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:gap-3 md:overflow-visible">
+        <div className="scrollbar-hide flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:gap-3 md:overflow-visible">
           {showcase.map((p, i) => (
             <div key={p.slug} className="w-[42vw] shrink-0 snap-start md:w-auto">
               <ProductCard product={p} index={i} />
