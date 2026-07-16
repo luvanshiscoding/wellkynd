@@ -63,9 +63,9 @@ function Index() {
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/40 to-background/70"
         />
-        <div className="relative z-10 mx-auto flex min-h-[40vh] w-full items-center justify-center px-4 py-8 sm:px-6 md:min-h-[42vh] md:py-10 lg:px-8">
-          <div className="w-full max-w-3xl space-y-3 text-center">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent md:text-xs">
+        <div className="relative z-10 mx-auto flex min-h-[52vh] w-full items-center justify-center px-4 py-12 sm:px-6 md:min-h-[58vh] md:py-16 lg:px-8">
+          <div className="w-full max-w-3xl space-y-5 text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
               Fitness · Skin · Makeup · Gut · Everyday Wellness
             </p>
             <TypewriterHeading
@@ -73,16 +73,16 @@ function Index() {
               words={["fitness", "skin", "beauty", "gut", "energy"]}
               lineSuffix="starts with products you can trust."
             />
-            <p className="mx-auto max-w-[48ch] text-pretty text-xs text-foreground/90 md:text-sm">
+            <p className="mx-auto max-w-[52ch] text-pretty text-sm text-foreground/90 md:text-base">
               A curated store for your whole body — fitness essentials, health
               supplements, skincare, makeup, gut care and more, all in one place.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 to="/shop"
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-[var(--bark)] md:text-sm"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-[var(--bark)]"
               >
-                Shop the Collection <ArrowRight className="size-3.5 md:size-4" />
+                Shop the Collection <ArrowRight className="size-4" />
               </Link>
             </div>
           </div>
@@ -335,7 +335,7 @@ function TypewriterHeading({
   return (
     <h1
       aria-label={fullLabel}
-      className="typewriter-heading text-center text-3xl font-medium leading-[1.1] tracking-tight text-foreground md:text-4xl lg:text-4xl"
+      className="typewriter-heading text-center text-4xl font-medium leading-[1.1] tracking-tight text-foreground md:text-5xl lg:text-6xl"
     >
       <span aria-hidden="true" className="block">
         {linePrefix}{" "}
