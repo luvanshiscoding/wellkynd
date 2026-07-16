@@ -1,9 +1,8 @@
-import { Send, X } from "lucide-react";
+import { MessageCircle, Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { Link } from "@tanstack/react-router";
 import { products, formatINR } from "@/lib/products";
-import bloomMascot from "@/assets/bloom-mascot.png";
 
 const productBySlug = new Map(products.map((p) => [p.slug, p]));
 
@@ -150,19 +149,13 @@ export function ChatWidget() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="group fixed bottom-8 right-0 z-50 flex items-end"
+          className="group fixed bottom-6 right-6 z-50 inline-flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-1 ring-black/5 transition-transform hover:scale-105"
           aria-label="Open chat with Bloom"
         >
-          <span className="pointer-events-none mr-1 mb-3 hidden rounded-full bg-foreground px-3 py-1.5 text-xs font-medium text-background shadow-md group-hover:inline-block">
+          <MessageCircle className="size-6" />
+          <span className="pointer-events-none absolute right-16 hidden whitespace-nowrap rounded-full bg-foreground px-3 py-1.5 text-xs font-medium text-background shadow-md group-hover:inline-block">
             Ask Bloom
           </span>
-          <img
-            src={bloomMascot}
-            alt="Bloom mascot"
-            width={96}
-            height={96}
-            className="size-20 translate-x-6 drop-shadow-xl transition-transform duration-300 hover:translate-x-2 md:size-24"
-          />
         </button>
       )}
 
@@ -170,8 +163,8 @@ export function ChatWidget() {
         <div className="fixed bottom-6 right-6 z-50 flex h-[560px] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl">
           <header className="flex items-center justify-between border-b border-border bg-muted/40 px-4 py-3">
             <div className="flex items-center gap-2">
-              <span className="inline-flex size-9 items-center justify-center overflow-hidden rounded-full bg-primary/15">
-                <img src={bloomMascot} alt="" width={36} height={36} className="size-9 object-contain" />
+              <span className="inline-flex size-9 items-center justify-center rounded-full bg-primary/15 text-primary">
+                <MessageCircle className="size-5" />
               </span>
               <div>
                 <p className="text-sm font-semibold text-foreground">Bloom</p>
