@@ -357,7 +357,7 @@ function TypewriterHeading({
   return (
     <h1
       aria-label={fullLabel}
-      className="typewriter-heading text-center text-4xl font-medium leading-[1.15] tracking-tight text-foreground md:text-6xl lg:text-7xl"
+      className="typewriter-heading text-center text-4xl font-medium leading-[1.1] tracking-tight text-foreground md:text-5xl lg:text-6xl"
     >
       <span aria-hidden="true" className="block">
         {line1}
@@ -380,10 +380,10 @@ function HeroSideMark() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute left-0 top-1/2 hidden -translate-y-1/2 flex-col items-center gap-4 xl:flex"
+      className="pointer-events-none absolute left-0 top-1/2 hidden -translate-y-1/2 flex-col items-center gap-3 xl:flex"
     >
-      <span className="h-16 w-px bg-[color-mix(in_oklab,var(--sage)_55%,transparent)]" />
-      <span className="grid size-9 place-items-center rounded-full ring-1 ring-[color-mix(in_oklab,var(--sage)_45%,transparent)] text-[var(--sage)]">
+      <span className="h-10 w-px bg-[color-mix(in_oklab,var(--sage)_55%,transparent)]" />
+      <span className="grid size-8 place-items-center rounded-full ring-1 ring-[color-mix(in_oklab,var(--sage)_45%,transparent)] text-[var(--sage)]">
         <Leaf className="size-4" />
       </span>
       <span
@@ -392,7 +392,7 @@ function HeroSideMark() {
       >
         Clean · Simple · Trusted
       </span>
-      <span className="h-16 w-px bg-[color-mix(in_oklab,var(--sage)_55%,transparent)]" />
+      <span className="h-10 w-px bg-[color-mix(in_oklab,var(--sage)_55%,transparent)]" />
     </div>
   );
 }
