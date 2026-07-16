@@ -294,17 +294,15 @@ function NewsletterForm() {
 }
 
 function TypewriterHeading({
-  line1,
-  line2Prefix,
+  linePrefix,
   words,
-  line3,
+  lineSuffix,
 }: {
-  line1: string;
-  line2Prefix: string;
+  linePrefix: string;
   words: string[];
-  line3: string;
+  lineSuffix: string;
 }) {
-  const fullLabel = `${line1} ${line2Prefix} ${words[0]} ${line3}`;
+  const fullLabel = `${linePrefix} ${words[0]} ${lineSuffix}`;
   const [wordIndex, setWordIndex] = useState(0);
   const [wordShown, setWordShown] = useState("");
   const [deleting, setDeleting] = useState(false);
@@ -340,17 +338,14 @@ function TypewriterHeading({
       className="typewriter-heading text-center text-4xl font-medium leading-[1.1] tracking-tight text-foreground md:text-5xl lg:text-6xl"
     >
       <span aria-hidden="true" className="block">
-        {line1}
-      </span>
-      <span aria-hidden="true" className="block">
-        {line2Prefix}{" "}
+        {linePrefix}{" "}
         <span className="typewriter-word">
           <span className="typewriter-word__value">{wordShown}</span>
           <span className="typewriter-cursor" aria-hidden="true" />
         </span>
       </span>
       <span aria-hidden="true" className="block">
-        {line3}
+        {lineSuffix}
       </span>
     </h1>
   );
