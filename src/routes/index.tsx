@@ -90,17 +90,17 @@ function Index() {
       </section>
 
       {/* Best sellers */}
-      <section className="mx-auto max-w-7xl px-4 py-6 md:px-6 md:py-8">
-        <div className="mb-4 flex items-end justify-between">
-          <h2 className="text-xl font-medium tracking-tight md:text-2xl">Featured Products</h2>
+      <section className="mx-auto max-w-7xl px-4 py-4 md:px-6 md:py-5">
+        <div className="mb-3 flex items-end justify-between">
+          <h2 className="text-lg font-medium tracking-tight md:text-xl">Featured Products</h2>
           <Link
             to="/shop"
-            className="border-b border-border pb-0.5 text-xs font-medium text-foreground hover:border-primary hover:text-primary"
+            className="border-b border-border pb-0.5 text-[11px] font-medium text-foreground hover:border-primary hover:text-primary"
           >
             View all products
           </Link>
         </div>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
           {showcase.map((p, i) => (
             <ProductCard key={p.slug} product={p} index={i} />
           ))}
