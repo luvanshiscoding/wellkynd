@@ -19,7 +19,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/40 bg-gradient-to-b from-background/85 via-background/70 to-background/40 backdrop-blur-xl supports-[backdrop-filter]:bg-gradient-to-b">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+      <div className="flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-10">
         <Link to="/" className="flex items-center gap-2" aria-label="GutGood — home">
           <img
             src={logo}
@@ -68,7 +68,7 @@ export function SiteHeader() {
       </div>
       {open ? (
         <div className="border-t border-border/60 bg-background md:hidden">
-          <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-4">
+          <nav className="flex w-full flex-col gap-1 px-4 py-4 sm:px-6 lg:px-10">
             {navLinks.map((l) => (
               <Link
                 key={l.to}
