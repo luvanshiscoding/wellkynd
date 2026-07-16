@@ -63,9 +63,9 @@ function Index() {
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/40 to-background/70"
         />
-        <div className="relative z-10 mx-auto flex min-h-[52vh] w-full items-center justify-center px-4 py-12 sm:px-6 md:min-h-[58vh] md:py-16 lg:px-8">
-          <div className="w-full max-w-3xl space-y-5 text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+        <div className="relative z-10 mx-auto flex min-h-[40vh] w-full items-center justify-center px-4 py-8 sm:px-6 md:min-h-[42vh] md:py-10 lg:px-8">
+          <div className="w-full max-w-3xl space-y-3 text-center">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent md:text-xs">
               Fitness · Skin · Makeup · Gut · Everyday Wellness
             </p>
             <TypewriterHeading
@@ -73,16 +73,16 @@ function Index() {
               words={["fitness", "skin", "beauty", "gut", "energy"]}
               lineSuffix="starts with products you can trust."
             />
-            <p className="mx-auto max-w-[52ch] text-pretty text-sm text-foreground/90 md:text-base">
+            <p className="mx-auto max-w-[48ch] text-pretty text-xs text-foreground/90 md:text-sm">
               A curated store for your whole body — fitness essentials, health
               supplements, skincare, makeup, gut care and more, all in one place.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 to="/shop"
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-[var(--bark)]"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-[var(--bark)] md:text-sm"
               >
-                Shop the Collection <ArrowRight className="size-4" />
+                Shop the Collection <ArrowRight className="size-3.5 md:size-4" />
               </Link>
             </div>
           </div>
@@ -90,17 +90,17 @@ function Index() {
       </section>
 
       {/* Best sellers */}
-      <section className="mx-auto max-w-7xl px-6 py-10 md:py-12">
-        <div className="mb-6 flex items-end justify-between">
-          <h2 className="text-2xl font-medium tracking-tight md:text-3xl">Featured Products</h2>
+      <section className="mx-auto max-w-7xl px-4 py-4 md:px-6 md:py-5">
+        <div className="mb-3 flex items-end justify-between">
+          <h2 className="text-lg font-medium tracking-tight md:text-xl">Featured Products</h2>
           <Link
             to="/shop"
-            className="border-b border-border pb-1 text-sm font-medium text-foreground hover:border-primary hover:text-primary"
+            className="border-b border-border pb-0.5 text-[11px] font-medium text-foreground hover:border-primary hover:text-primary"
           >
             View all products
           </Link>
         </div>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
           {showcase.map((p, i) => (
             <ProductCard key={p.slug} product={p} index={i} />
           ))}
@@ -335,7 +335,7 @@ function TypewriterHeading({
   return (
     <h1
       aria-label={fullLabel}
-      className="typewriter-heading text-center text-4xl font-medium leading-[1.1] tracking-tight text-foreground md:text-5xl lg:text-6xl"
+      className="typewriter-heading text-center text-3xl font-medium leading-[1.1] tracking-tight text-foreground md:text-4xl lg:text-4xl"
     >
       <span aria-hidden="true" className="block">
         {linePrefix}{" "}
