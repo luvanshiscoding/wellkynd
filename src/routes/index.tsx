@@ -48,7 +48,7 @@ function Index() {
   return (
     <>
       {/* Hero */}
-      <section className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 md:pt-6 lg:px-8">
+      <section className="mx-auto w-full max-w-7xl px-4 pt-3 sm:px-6 md:pt-4 lg:px-8">
         <div className="relative isolate overflow-hidden rounded-3xl ring-1 ring-border/60 shadow-sm">
           <HeroSideMark />
           <img
@@ -64,9 +64,9 @@ function Index() {
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/40 to-background/70"
           />
-          <div className="relative z-10 mx-auto flex min-h-[26vh] w-full items-center justify-center px-4 py-6 sm:px-6 md:min-h-[36vh] md:py-10 lg:px-8">
-            <div className="w-full max-w-3xl space-y-4 text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+          <div className="relative z-10 mx-auto flex min-h-[18vh] w-full items-center justify-center px-4 py-3 sm:px-6 md:min-h-[34vh] md:py-8 lg:px-8">
+            <div className="w-full max-w-3xl space-y-3 text-center md:space-y-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent md:text-xs">
               Fitness · Skin · Makeup · Gut · Everyday Wellness
             </p>
             <TypewriterHeading
@@ -80,7 +80,7 @@ function Index() {
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 to="/shop"
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-[var(--bark)]"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-[var(--bark)] md:px-5 md:py-2.5"
               >
                 Shop the Collection <ArrowRight className="size-4" />
               </Link>
@@ -91,7 +91,7 @@ function Index() {
       </section>
 
       {/* Best sellers */}
-      <section className="mx-auto max-w-7xl px-4 py-4 md:px-6 md:py-5">
+      <section className="mx-auto max-w-7xl px-4 py-3 md:px-6 md:py-5">
         <div className="mb-3 flex items-end justify-between">
           <h2 className="text-lg font-medium tracking-tight md:text-xl">Featured Products</h2>
           <Link
@@ -101,9 +101,11 @@ function Index() {
             View all products
           </Link>
         </div>
-        <div className="grid grid-cols-3 gap-2.5 md:grid-cols-4 md:gap-3">
+        <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:gap-3 md:overflow-visible">
           {showcase.map((p, i) => (
-            <ProductCard key={p.slug} product={p} index={i} />
+            <div key={p.slug} className="w-[42vw] shrink-0 snap-start md:w-auto">
+              <ProductCard product={p} index={i} />
+            </div>
           ))}
         </div>
       </section>
