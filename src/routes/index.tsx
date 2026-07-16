@@ -64,7 +64,7 @@ function Index() {
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/40 to-background/70"
           />
-          <div className="relative z-10 mx-auto flex min-h-[18vh] w-full items-center justify-center px-4 py-3 sm:px-6 md:min-h-[34vh] md:py-8 lg:px-8">
+          <div className="relative z-10 mx-auto flex min-h-[14vh] w-full items-center justify-center px-4 py-2 sm:px-6 md:min-h-[34vh] md:py-8 lg:px-8">
             <div className="w-full max-w-3xl space-y-3 text-center md:space-y-4">
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent md:text-xs">
               Fitness · Skin · Makeup · Gut · Everyday Wellness
