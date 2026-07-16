@@ -64,8 +64,8 @@ function Index() {
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/40 to-background/70"
           />
-          <div className="relative z-10 mx-auto flex min-h-[44vh] w-full items-center justify-center px-4 py-10 sm:px-6 md:min-h-[50vh] md:py-14 lg:px-8">
-            <div className="w-full max-w-3xl space-y-5 text-center">
+          <div className="relative z-10 mx-auto flex min-h-[34vh] w-full items-start justify-center px-4 pb-6 pt-8 sm:px-6 md:min-h-[40vh] md:items-center md:py-12 lg:px-8">
+            <div className="w-full max-w-3xl space-y-4 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
               Fitness · Skin · Makeup · Gut · Everyday Wellness
             </p>
@@ -74,9 +74,8 @@ function Index() {
               words={["fitness", "skin", "beauty", "gut", "energy"]}
               lineSuffix="starts with products you can trust."
             />
-            <p className="mx-auto max-w-[52ch] text-pretty text-sm text-foreground/90 md:text-base">
-              A curated store for your whole body — fitness essentials, health
-              supplements, skincare, makeup, gut care and more, all in one place.
+            <p className="mx-auto max-w-[46ch] text-pretty text-sm text-foreground/90 md:text-base">
+              A curated store for your whole body.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link
