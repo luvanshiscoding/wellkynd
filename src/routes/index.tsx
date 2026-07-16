@@ -48,23 +48,11 @@ function Index() {
   return (
     <>
       {/* Hero */}
-      <section className="relative w-full overflow-hidden">
+      <section className="relative w-full overflow-hidden bg-[color-mix(in_oklab,var(--secondary)_20%,transparent)]">
         <HeroSideMark />
-        <img
-          src={heroImage}
-          alt="Curated wellness products arranged on warm linen"
-          width={1600}
-          height={1408}
-          fetchPriority="high"
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/40 to-background/70"
-        />
-        <div className="relative z-10 mx-auto flex min-h-[52vh] w-full items-center justify-center px-4 py-12 sm:px-6 md:min-h-[58vh] md:py-16 lg:px-8">
-          <div className="w-full max-w-3xl space-y-5 text-center">
+        <div className="mx-auto grid w-full max-w-[1440px] items-center gap-6 px-4 py-8 sm:px-6 md:grid-cols-2 md:gap-10 md:py-12 lg:px-8">
+          {/* Text — left on desktop, above image on mobile */}
+          <div className="order-1 space-y-4 text-center md:text-left">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
               Fitness · Skin · Makeup · Gut · Everyday Wellness
             </p>
@@ -73,11 +61,11 @@ function Index() {
               words={["fitness", "skin", "beauty", "gut", "energy"]}
               lineSuffix="starts with products you can trust."
             />
-            <p className="mx-auto max-w-[52ch] text-pretty text-sm text-foreground/90 md:text-base">
+            <p className="mx-auto max-w-[52ch] text-pretty text-sm text-foreground/85 md:mx-0 md:text-base">
               A curated store for your whole body — fitness essentials, health
               supplements, skincare, makeup, gut care and more, all in one place.
             </p>
-            <div className="flex flex-wrap justify-center gap-3">
+            <div className="flex flex-wrap justify-center gap-3 md:justify-start">
               <Link
                 to="/shop"
                 className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-[var(--bark)]"
@@ -85,6 +73,18 @@ function Index() {
                 Shop the Collection <ArrowRight className="size-4" />
               </Link>
             </div>
+          </div>
+          {/* Image — right on desktop, below text on mobile. Sized so it isn't stretched. */}
+          <div className="order-2 relative mx-auto w-full max-w-xl overflow-hidden rounded-2xl ring-1 ring-border/50 md:max-w-none">
+            <img
+              src={heroImage}
+              alt="Curated wellness products arranged on warm linen"
+              width={1600}
+              height={1200}
+              fetchPriority="high"
+              decoding="async"
+              className="aspect-[4/3] h-auto w-full object-cover md:aspect-[5/4]"
+            />
           </div>
         </div>
       </section>
