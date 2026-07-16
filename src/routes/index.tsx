@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Leaf, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Leaf, ShieldCheck, Sparkles, BadgeCheck, Truck, Lock } from "lucide-react";
 import { useEffect, useState } from "react";
 import heroImage from "@/assets/hero.jpg?format=webp&quality=82&w=1600";
 
@@ -48,23 +48,24 @@ function Index() {
   return (
     <>
       {/* Hero */}
-      <section className="relative w-full overflow-hidden">
-        <HeroSideMark />
-        <img
-          src={heroImage}
-          alt="Curated wellness products arranged on warm linen"
-          width={1600}
-          height={1408}
-          fetchPriority="high"
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/40 to-background/70"
-        />
-        <div className="relative z-10 mx-auto flex min-h-[52vh] w-full items-center justify-center px-4 py-12 sm:px-6 md:min-h-[58vh] md:py-16 lg:px-8">
-          <div className="w-full max-w-3xl space-y-5 text-center">
+      <section className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 md:pt-6 lg:px-8">
+        <div className="relative isolate overflow-hidden rounded-3xl ring-1 ring-border/60 shadow-sm">
+          <HeroSideMark />
+          <img
+            src={heroImage}
+            alt="Curated wellness products arranged on warm linen"
+            width={1600}
+            height={1408}
+            fetchPriority="high"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/40 to-background/70"
+          />
+          <div className="relative z-10 mx-auto flex min-h-[44vh] w-full items-center justify-center px-4 py-10 sm:px-6 md:min-h-[50vh] md:py-14 lg:px-8">
+            <div className="w-full max-w-3xl space-y-5 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
               Fitness · Skin · Makeup · Gut · Everyday Wellness
             </p>
@@ -85,8 +86,27 @@ function Index() {
                 Shop the Collection <ArrowRight className="size-4" />
               </Link>
             </div>
+            </div>
           </div>
         </div>
+      </section>
+
+      {/* Trust badges */}
+      <section className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+        <ul className="grid grid-cols-3 gap-2 rounded-2xl bg-card px-3 py-3 ring-1 ring-border/60 md:gap-4 md:px-6 md:py-4">
+          {[
+            { icon: <BadgeCheck className="size-4 md:size-5" />, label: "100% Authentic" },
+            { icon: <Truck className="size-4 md:size-5" />, label: "Fast Shipping" },
+            { icon: <Lock className="size-4 md:size-5" />, label: "Secure Payments" },
+          ].map((b) => (
+            <li key={b.label} className="flex flex-col items-center gap-1 text-center md:flex-row md:justify-center md:gap-2">
+              <span className="grid size-8 place-items-center rounded-full bg-primary/10 text-primary md:size-9">
+                {b.icon}
+              </span>
+              <span className="text-[11px] font-medium text-foreground md:text-sm">{b.label}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Best sellers */}
@@ -100,7 +120,7 @@ function Index() {
             View all products
           </Link>
         </div>
-        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
+        <div className="grid grid-cols-3 gap-2.5 md:grid-cols-4 md:gap-3">
           {showcase.map((p, i) => (
             <ProductCard key={p.slug} product={p} index={i} />
           ))}
