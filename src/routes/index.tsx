@@ -48,10 +48,10 @@ function Index() {
   return (
     <>
       {/* Hero */}
-      <section className="relative w-full px-4 py-6 sm:px-6 md:py-10 lg:px-8 lg:py-12 xl:px-10">
+      <section className="relative w-full px-4 py-4 sm:px-6 md:py-6 lg:px-8 lg:py-8 xl:px-10">
         <HeroSideMark />
-        <div className="grid items-center gap-6 md:grid-cols-[1fr_1fr] lg:gap-10">
-          <div className="w-full space-y-4 text-center">
+        <div className="grid items-center gap-4 md:grid-cols-[1fr_1fr] lg:gap-6">
+          <div className="w-full space-y-3 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
               Gut Health · Daily Care · Simple Supplements
             </p>
@@ -61,20 +61,20 @@ function Index() {
               words={["ease", "balance", "energy", "clarity", "comfort"]}
               line3="starts with simple daily habits."
             />
-            <p className="mx-auto max-w-[48ch] text-pretty text-base text-foreground/80">
+            <p className="mx-auto max-w-[48ch] text-pretty text-sm text-foreground/80 md:text-base">
               Simple, clean supplements made by a certified gut health coach to help your
               digestion feel easy again.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 to="/shop"
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)]"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)]"
               >
                 Shop the Collection <ArrowRight className="size-4" />
               </Link>
             </div>
           </div>
-          <div className="overflow-hidden rounded-3xl ring-1 ring-border/60 md:h-auto lg:max-h-[26rem] xl:max-h-[28rem]">
+          <div className="overflow-hidden rounded-3xl ring-1 ring-border/60 md:h-auto lg:max-h-[18rem] xl:max-h-[20rem]">
             <img
               src={heroImage}
               alt="GutGood supplements arranged on warm linen"
@@ -82,7 +82,7 @@ function Index() {
               height={1408}
               fetchPriority="high"
               decoding="async"
-              className="aspect-[4/5] w-full object-cover md:aspect-[5/6] lg:aspect-auto lg:h-full lg:max-h-[26rem] xl:max-h-[28rem]"
+              className="aspect-[4/5] w-full object-cover md:aspect-[5/6] lg:aspect-auto lg:h-full lg:max-h-[18rem] xl:max-h-[20rem]"
             />
           </div>
         </div>
