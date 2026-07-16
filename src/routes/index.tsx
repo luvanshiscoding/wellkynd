@@ -358,7 +358,7 @@ function HeroSideMark() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute left-5 top-1/2 hidden -translate-y-1/2 flex-col items-center gap-3 lg:flex"
+      className="pointer-events-none absolute left-5 top-1/2 z-10 hidden -translate-y-1/2 flex-col items-center gap-3 lg:flex"
     >
       <span className="h-10 w-px bg-[color-mix(in_oklab,var(--sage)_55%,transparent)]" />
       <span className="grid size-8 place-items-center rounded-full ring-1 ring-[color-mix(in_oklab,var(--sage)_45%,transparent)] text-[var(--sage)]">
