@@ -15,6 +15,7 @@ import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 import { ChatWidget } from "../components/chat-widget";
 import { CartProvider } from "../lib/cart";
+import { WishlistProvider } from "../lib/wishlist";
 import { supabase } from "../integrations/supabase/client";
 
 function NotFoundComponent() {
@@ -175,7 +176,8 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <CartProvider>
-        <div className="flex min-h-screen flex-col bg-background text-foreground">
+        <WishlistProvider>
+          <div className="flex min-h-screen flex-col bg-background text-foreground">
           <SiteHeader />
           <main className="flex-1">
             {/* Required: nested routes render here. */}
@@ -184,7 +186,8 @@ function RootComponent() {
           <SiteFooter />
           <ChatWidget />
           <AuthStateSync />
-        </div>
+          </div>
+        </WishlistProvider>
       </CartProvider>
     </QueryClientProvider>
   );
