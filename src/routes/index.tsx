@@ -48,10 +48,10 @@ function Index() {
   return (
     <>
       {/* Hero */}
-      <section className="relative w-full px-4 py-10 sm:px-6 md:py-20 lg:px-8 xl:px-10">
+      <section className="relative w-full px-4 py-4 sm:px-6 md:py-6 lg:px-8 lg:py-8 xl:px-10">
         <HeroSideMark />
-        <div className="grid items-center gap-8 md:grid-cols-[1fr_1fr] lg:gap-12 xl:gap-16">
-          <div className="space-y-6 text-center w-full">
+        <div className="grid items-center gap-4 md:grid-cols-[1fr_1fr] lg:gap-6">
+          <div className="w-full space-y-3 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
               Gut Health · Daily Care · Simple Supplements
             </p>
@@ -61,20 +61,20 @@ function Index() {
               words={["ease", "balance", "energy", "clarity", "comfort"]}
               line3="starts with simple daily habits."
             />
-            <p className="mx-auto max-w-[48ch] text-pretty text-base text-foreground/80 md:text-lg">
-            Simple, clean supplements made by a certified gut health coach to help your
-            digestion feel easy again.
+            <p className="mx-auto max-w-[48ch] text-pretty text-sm text-foreground/80 md:text-base">
+              Simple, clean supplements made by a certified gut health coach to help your
+              digestion feel easy again.
             </p>
-            <div className="flex flex-wrap justify-center gap-3 pt-2">
+            <div className="flex flex-wrap justify-center gap-3">
               <Link
                 to="/shop"
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)]"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)]"
               >
                 Shop the Collection <ArrowRight className="size-4" />
               </Link>
             </div>
           </div>
-          <div className="overflow-hidden rounded-3xl ring-1 ring-border/60 lg:h-[calc(100vh-8rem)] lg:min-h-[38rem] lg:max-h-[58rem]">
+          <div className="overflow-hidden rounded-3xl ring-1 ring-border/60 md:h-auto lg:max-h-[18rem] xl:max-h-[20rem]">
             <img
               src={heroImage}
               alt="GutGood supplements arranged on warm linen"
@@ -82,7 +82,7 @@ function Index() {
               height={1408}
               fetchPriority="high"
               decoding="async"
-              className="aspect-[4/5] w-full object-cover md:aspect-[5/6] lg:h-full lg:aspect-auto"
+              className="aspect-[4/5] w-full object-cover md:aspect-[5/6] lg:aspect-auto lg:h-full lg:max-h-[18rem] xl:max-h-[20rem]"
             />
           </div>
         </div>
@@ -90,7 +90,7 @@ function Index() {
 
       {/* Shop by health goal */}
       <section className="border-y border-border/60 bg-[color-mix(in_oklab,var(--secondary)_20%,transparent)]">
-        <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 px-6 py-14">
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-6 py-6 md:py-8">
           <p className="text-xs font-semibold uppercase tracking-widest text-accent">
             Shop by health goal
           </p>
@@ -100,7 +100,7 @@ function Index() {
                 key={g}
                 to="/shop"
                 search={{ goal: g }}
-                className="rounded-full bg-background px-5 py-2 text-sm font-medium ring-1 ring-border transition-colors hover:bg-primary hover:text-primary-foreground hover:ring-primary"
+                className="rounded-full bg-background px-4 py-1.5 text-sm font-medium ring-1 ring-border transition-colors hover:bg-primary hover:text-primary-foreground hover:ring-primary"
               >
                 {g}
               </Link>
@@ -110,9 +110,9 @@ function Index() {
       </section>
 
       {/* Best sellers */}
-      <section className="mx-auto max-w-7xl px-6 py-20">
-        <div className="mb-10 flex items-end justify-between">
-          <h2 className="text-3xl font-medium tracking-tight md:text-4xl">Featured Products</h2>
+      <section className="mx-auto max-w-7xl px-6 py-10 md:py-12">
+        <div className="mb-6 flex items-end justify-between">
+          <h2 className="text-2xl font-medium tracking-tight md:text-3xl">Featured Products</h2>
           <Link
             to="/shop"
             className="border-b border-border pb-1 text-sm font-medium text-foreground hover:border-primary hover:text-primary"
@@ -120,7 +120,7 @@ function Index() {
             View all products
           </Link>
         </div>
-        <div className="grid grid-cols-2 gap-6 md:grid-cols-4 md:gap-8">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
           {showcase.map((p, i) => (
             <ProductCard key={p.slug} product={p} index={i} />
           ))}
@@ -357,7 +357,7 @@ function TypewriterHeading({
   return (
     <h1
       aria-label={fullLabel}
-      className="typewriter-heading text-center text-4xl font-medium leading-[1.15] tracking-tight text-foreground md:text-6xl lg:text-7xl"
+      className="typewriter-heading text-center text-4xl font-medium leading-[1.1] tracking-tight text-foreground md:text-5xl lg:text-6xl"
     >
       <span aria-hidden="true" className="block">
         {line1}
@@ -380,10 +380,10 @@ function HeroSideMark() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute left-0 top-1/2 hidden -translate-y-1/2 flex-col items-center gap-4 xl:flex"
+      className="pointer-events-none absolute left-0 top-1/2 hidden -translate-y-1/2 flex-col items-center gap-3 xl:flex"
     >
-      <span className="h-16 w-px bg-[color-mix(in_oklab,var(--sage)_55%,transparent)]" />
-      <span className="grid size-9 place-items-center rounded-full ring-1 ring-[color-mix(in_oklab,var(--sage)_45%,transparent)] text-[var(--sage)]">
+      <span className="h-10 w-px bg-[color-mix(in_oklab,var(--sage)_55%,transparent)]" />
+      <span className="grid size-8 place-items-center rounded-full ring-1 ring-[color-mix(in_oklab,var(--sage)_45%,transparent)] text-[var(--sage)]">
         <Leaf className="size-4" />
       </span>
       <span
@@ -392,7 +392,7 @@ function HeroSideMark() {
       >
         Clean · Simple · Trusted
       </span>
-      <span className="h-16 w-px bg-[color-mix(in_oklab,var(--sage)_55%,transparent)]" />
+      <span className="h-10 w-px bg-[color-mix(in_oklab,var(--sage)_55%,transparent)]" />
     </div>
   );
 }
