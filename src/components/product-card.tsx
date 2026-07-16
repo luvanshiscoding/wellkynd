@@ -1,11 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { Star } from "lucide-react";
+import { Heart, Star } from "lucide-react";
 import { formatINR, type Product } from "@/lib/products";
 import { useReveal } from "@/hooks/use-reveal";
 import { cn } from "@/lib/utils";
+import { useWishlist } from "@/lib/wishlist";
 
 export function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
   const { ref, inView } = useReveal<HTMLAnchorElement>();
+  const { has, toggle } = useWishlist();
+  const saved = has(product.slug);
   return (
     <Link
       to="/products/$slug"
@@ -21,6 +24,22 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
             Bestseller
           </span>
         ) : null}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggle(product.slug);
+          }}
+          aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
+          aria-pressed={saved}
+          className={cn(
+            "absolute left-1 top-1 z-10 grid size-7 place-items-center rounded-full bg-background/85 text-foreground/80 shadow-sm ring-1 ring-black/5 backdrop-blur transition-colors hover:bg-background",
+            saved && "text-[var(--destructive,#c0392b)]",
+          )}
+        >
+          <Heart className={cn("size-3.5", saved && "fill-current")} aria-hidden />
+        </button>
         <img
           src={product.image}
           alt={product.name}
