@@ -335,7 +335,7 @@ function TypewriterHeading({
   return (
     <h1
       aria-label={fullLabel}
-      className="typewriter-heading text-center text-4xl font-medium leading-[1.1] tracking-tight text-foreground md:text-5xl lg:text-6xl"
+      className="typewriter-heading text-center text-3xl font-medium leading-[1.1] tracking-tight text-foreground md:text-4xl lg:text-4xl"
     >
       <span aria-hidden="true" className="block">
         {linePrefix}{" "}
