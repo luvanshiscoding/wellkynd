@@ -238,3 +238,13 @@
 
 /* Marquee intentionally runs even with reduced-motion preferences */
 
+/* Hide scrollbars on horizontally-scrolling product row */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+
