@@ -1,14 +1,13 @@
 # Boutique Storefront
 
-A modern e-commerce storefront built with TanStack Start, React 19, Tailwind CSS v4, and Supabase (Lovable Cloud). Ships with product browsing, cart & checkout, Razorpay payments, authentication, order history, an admin dashboard, an AI chat widget, and a newsletter signup.
+A modern e-commerce storefront built with TanStack Start, React 19, Tailwind CSS v4, and Supabase. Ships with product browsing, cart & checkout, Razorpay payments, authentication, order history, an admin dashboard, and a newsletter signup.
 
 ## Tech Stack
 
 - **Framework:** [TanStack Start](https://tanstack.com/start) v1 (React 19, SSR, file-based routing) on Vite 7
 - **Styling:** Tailwind CSS v4 + shadcn/ui + Radix primitives
-- **Backend:** Supabase (Postgres, Auth, RLS) — provisioned via Lovable Cloud
+- **Backend:** Supabase (Postgres, Auth, RLS)
 - **Payments:** Razorpay (server-verified signatures + webhook)
-- **AI:** Lovable AI Gateway (chat widget)
 - **Deployment target:** Cloudflare Workers (edge) via Nitro
 
 ## Getting Started

@@ -64,6 +64,8 @@ function AdminProducts() {
   }, [overrides]);
 
   const [editing, setEditing] = useState<FormState | null>(null);
+  // Pending changes for quick toggles (slug => { featured?: boolean; bestSeller?: boolean })
+  const [pending, setPending] = useState<Map<string, { featured?: boolean; bestSeller?: boolean }>>(new Map());
 
   const upsert = useMutation({
     mutationFn: (v: {
@@ -143,17 +145,36 @@ function AdminProducts() {
     });
   }
 
-  function quickToggle(p: Product, patch: { featured?: boolean; bestSeller?: boolean }) {
-    upsert.mutate({
-      slug: p.slug,
-      // Preserve current values (send nulls so overrides fall back to static base)
-      price_inr: null,
-      stock: null,
-      active: overridesMap.get(p.slug)?.active ?? true,
-      deleted: false,
-      featured: patch.featured ?? p.featured ?? false,
-      best_seller: patch.bestSeller ?? p.bestSeller ?? false,
+  function setPendingToggle(p: Product, patch: { featured?: boolean; bestSeller?: boolean }) {
+    setPending((prev) => {
+      const newPending = new Map(prev);
+      const current = newPending.get(p.slug) || {};
+      newPending.set(p.slug, { ...current, ...patch });
+      return newPending;
     });
+  }
+
+  function savePending() {
+    // Iterate all pending changes and upsert each
+    pending.forEach((patch, slug) => {
+      const p = merged.find((m) => m.slug === slug);
+      if (!p) return;
+      upsert.mutate({
+        slug,
+        // Preserve current values (send nulls so overrides fall back to static base)
+        price_inr: null,
+        stock: null,
+        active: overridesMap.get(slug)?.active ?? true,
+        deleted: false,
+        featured: patch.featured ?? p.featured ?? false,
+        best_seller: patch.bestSeller ?? p.bestSeller ?? false,
+      });
+    });
+    setPending(new Map());
+  }
+
+  function cancelPending() {
+    setPending(new Map());
   }
 
   // All slugs: static + any override (including new products)
@@ -174,13 +195,34 @@ function AdminProducts() {
         <p className="text-sm text-muted-foreground">
           Full product management: edit name, description, price, stock, or delete. Add brand-new products with the button on the right.
         </p>
-        <button
-          type="button"
-          onClick={openNew}
-          className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
-        >
-          <Plus className="size-4" /> Add product
-        </button>
+        <div className="flex gap-2">
+          {pending.size > 0 && (
+            <>
+              <button
+                type="button"
+                onClick={cancelPending}
+                className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold ring-1 ring-border hover:bg-muted"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={savePending}
+                disabled={upsert.isPending}
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-60"
+              >
+                Save ({pending.size} {pending.size === 1 ? "change" : "changes"})
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={openNew}
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
+          >
+            <Plus className="size-4" /> Add product
+          </button>
+        </div>
       </div>
       <div className="overflow-x-auto rounded-2xl ring-1 ring-border/60">
         <table className="w-full text-sm">
@@ -199,10 +241,18 @@ function AdminProducts() {
               const display = shown ?? base;
               const deleted = override?.deleted;
               const inactive = override?.active === false;
+              const pendingChange = pending.get(slug);
+              // Compute shown state based on pending
+              const shownFeatured = pendingChange?.featured ?? display?.featured;
+              const shownBestseller = pendingChange?.bestSeller ?? display?.bestSeller;
+              const hasPending = !!pendingChange;
               return (
-                <tr key={slug} className={deleted ? "opacity-50" : ""}>
+                <tr key={slug} className={`${deleted ? "opacity-50" : ""} ${hasPending ? "bg-amber-50 dark:bg-amber-950/20" : ""}`}>
                   <td className="p-3">
-                    <div className="font-medium">{display?.name ?? override?.name ?? slug}</div>
+                    <div className="flex items-center gap-2">
+                      <div className="font-medium">{display?.name ?? override?.name ?? slug}</div>
+                      {hasPending ? <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">Pending</span> : null}
+                    </div>
                     <div className="text-xs text-muted-foreground">{slug}</div>
                   </td>
                   <td className="p-3">{display ? formatINR(display.price) : "—"}</td>
@@ -224,9 +274,9 @@ function AdminProducts() {
                         type="button"
                         title="Toggle Featured"
                         disabled={!display || deleted}
-                        onClick={() => display && quickToggle(display, { featured: !display.featured })}
+                        onClick={() => display && setPendingToggle(display, { featured: !shownFeatured })}
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold ring-1 transition-colors disabled:opacity-50 ${
-                          display?.featured
+                          shownFeatured
                             ? "bg-primary text-primary-foreground ring-primary"
                             : "bg-background ring-border hover:bg-muted"
                         }`}
@@ -237,9 +287,9 @@ function AdminProducts() {
                         type="button"
                         title="Toggle Bestseller"
                         disabled={!display || deleted}
-                        onClick={() => display && quickToggle(display, { bestSeller: !display.bestSeller })}
+                        onClick={() => display && setPendingToggle(display, { bestSeller: !shownBestseller })}
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold ring-1 transition-colors disabled:opacity-50 ${
-                          display?.bestSeller
+                          shownBestseller
                             ? "bg-accent text-accent-foreground ring-accent"
                             : "bg-background ring-border hover:bg-muted"
                         }`}

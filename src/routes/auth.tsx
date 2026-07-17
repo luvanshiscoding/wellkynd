@@ -2,7 +2,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { markCartForAuthMerge } from "@/lib/cart";
 import { checkEmailExists } from "@/lib/auth-check.functions";
 import { verifyEmailDeliverable } from "@/lib/email-verify.functions";
@@ -334,15 +333,15 @@ function AuthPage() {
       sessionStorage.setItem("pt.auth.next", target);
     } catch {}
     markCartForAuthMerge();
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: `${window.location.origin}/auth/callback`,
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(target)}`,
+      },
     });
-    if (result.error) {
-      setError(result.error instanceof Error ? result.error.message : "Could not start Google sign in.");
-      return;
+    if (error) {
+      setError(error instanceof Error ? error.message : "Could not start Google sign in.");
     }
-    if (result.redirected) return;
-    void navigate({ to: target, replace: true });
   }
 
   return (
