@@ -32,7 +32,7 @@ export const Route = createFileRoute("/")({
     ],
     links: [
       { rel: "canonical", href: "https://thrive-wares.lovable.app/" },
-      { rel: "preload", as: "image", href: heroImage, fetchpriority: "high" },
+      { rel: "preload", as: "image", href: heroImage, fetchPriority: "high" },
     ],
   }),
   component: Index,
@@ -50,7 +50,6 @@ function Index() {
       {/* Hero */}
       <section className="mx-auto w-full max-w-7xl px-4 pt-3 sm:px-6 md:pt-4 lg:px-8">
         <div className="relative isolate overflow-hidden rounded-3xl ring-1 ring-border/60 shadow-sm">
-          <HeroSideMark />
           <img
             src={heroImage}
             alt="Curated wellness products arranged on warm linen"
@@ -64,9 +63,9 @@ function Index() {
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/40 to-background/70"
           />
-          <div className="relative z-10 mx-auto flex min-h-[14vh] w-full items-center justify-center px-4 py-2 sm:px-6 md:min-h-[34vh] md:py-8 lg:px-8">
-            <div className="w-full max-w-3xl space-y-2 text-center md:space-y-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent md:text-xs">
+          <div className="relative z-10 mx-auto flex min-h-[45vh] w-full items-center justify-center px-4 py-6 sm:px-6 md:min-h-[32vh] md:py-8 lg:px-8">
+            <div className="w-full max-w-4xl space-y-5 text-center md:max-w-3xl md:space-y-4">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent md:text-base">
               Fitness · Skin · Makeup · Gut · Everyday Wellness
             </p>
             <TypewriterHeading
@@ -74,15 +73,15 @@ function Index() {
               words={["fitness", "skin", "beauty", "gut", "energy"]}
               lineSuffix="starts with products you can trust."
             />
-            <p className="mx-auto max-w-[46ch] text-pretty text-xs text-foreground/90 md:text-base">
+            <p className="mx-auto max-w-[54ch] text-pretty text-base text-foreground/90 md:text-lg">
               A curated store for your whole body.
             </p>
-            <div className="flex flex-wrap justify-center gap-3">
+            <div className="flex flex-wrap justify-center gap-4">
               <Link
                 to="/shop"
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-[var(--bark)] md:px-5 md:py-2.5 md:text-sm"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-[var(--bark)] md:px-7 md:py-3.5 md:text-lg"
               >
-                Shop the Collection <ArrowRight className="size-3.5 md:size-4" />
+                Shop the Collection <ArrowRight className="size-4 md:size-5" />
               </Link>
             </div>
             </div>
@@ -101,12 +100,18 @@ function Index() {
             View all products
           </Link>
         </div>
-        <div className="scrollbar-hide flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:gap-3 md:overflow-visible">
+        <div className="relative scrollbar-hide flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 md:grid md:grid-cols-4 md:gap-5 md:overflow-visible">
           {showcase.map((p, i) => (
             <div key={p.slug} className="w-[42vw] shrink-0 snap-start md:w-auto">
               <ProductCard product={p} index={i} />
             </div>
           ))}
+          {/* Swipe to view more indicator */}
+          <div className="pointer-events-none absolute -right-0 top-1/2 -translate-y-1/2 hidden md:hidden h-full w-12 bg-gradient-to-l from-background to-transparent flex items-center justify-end pr-2">
+            <div className="text-muted-foreground animate-pulse">
+              <ArrowRight className="size-6" />
+            </div>
+          </div>
         </div>
       </section>
 
@@ -338,7 +343,7 @@ function TypewriterHeading({
   return (
     <h1
       aria-label={fullLabel}
-      className="typewriter-heading text-center text-2xl font-medium leading-[1.1] tracking-tight text-foreground md:text-5xl lg:text-6xl"
+      className="typewriter-heading text-center text-4xl font-medium leading-[1.1] tracking-tight text-foreground md:text-4xl lg:text-5xl"
     >
       <span aria-hidden="true" className="block">
         {linePrefix}{" "}
@@ -351,27 +356,6 @@ function TypewriterHeading({
         {lineSuffix}
       </span>
     </h1>
-  );
-}
-
-function HeroSideMark() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute left-5 top-1/2 z-10 hidden -translate-y-1/2 flex-col items-center gap-3 lg:flex"
-    >
-      <span className="h-10 w-px bg-[color-mix(in_oklab,var(--sage)_55%,transparent)]" />
-      <span className="grid size-8 place-items-center rounded-full ring-1 ring-[color-mix(in_oklab,var(--sage)_45%,transparent)] text-[var(--sage)]">
-        <Leaf className="size-4" />
-      </span>
-      <span
-        className="text-[10px] font-semibold uppercase tracking-[0.35em] text-[color-mix(in_oklab,var(--foreground)_60%,transparent)]"
-        style={{ writingMode: "vertical-rl" }}
-      >
-        Clean · Simple · Trusted
-      </span>
-      <span className="h-10 w-px bg-[color-mix(in_oklab,var(--sage)_55%,transparent)]" />
-    </div>
   );
 }
 
