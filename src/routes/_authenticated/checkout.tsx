@@ -130,8 +130,11 @@ function CheckoutPage() {
               },
             });
           } catch (err) {
-            console.error(err);
-            setError("Payment verification failed. If you were charged, please contact us.");
+            console.error("payment verify/persist failed", err);
+            const msg = err instanceof Error ? err.message : String(err);
+            setError(
+              `Payment verification failed: ${msg}. Your payment ID is ${response.razorpay_payment_id}. If you were charged, please contact us with this ID.`,
+            );
           }
         },
         modal: { ondismiss: () => setLoading(false) },
