@@ -125,6 +125,14 @@ function AuthPage() {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) void navigate({ to: target, replace: true });
     });
+    // When the Google OAuth popup completes, supabase-js broadcasts SIGNED_IN
+    // to this tab via its BroadcastChannel — navigate as soon as we see it.
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session) {
+        void navigate({ to: target, replace: true });
+      }
+    });
+    return () => sub.subscription.unsubscribe();
   }, [navigate, target]);
 
   function maskEmail(e: string) {
