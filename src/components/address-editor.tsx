@@ -432,7 +432,7 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
           <Select
             label="State"
             value={address.state}
-            onChange={(v) => setAddress({ ...address, state: v })}
+            onChange={(v) => setAddress((a) => ({ ...a, state: v, city: "" }))}
             options={INDIAN_STATES}
             placeholder="Select state"
             required
