@@ -121,23 +121,25 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
   const applyReverse = useCallback(
     async (lat: number, lng: number, fallbackFormatted = "") => {
       setAddress((a) => ({ ...a, latitude: lat, longitude: lng }));
+      let serverError: unknown = null;
       try {
         const r = await doReverseGeocode({ data: { lat, lng } });
-        if (!r.parts || Object.keys(r.parts).length === 0) {
-          throw new Error("Google couldn't resolve this location to an address.");
+        if (r.parts && Object.keys(r.parts).length > 0) {
+          applyResolvedAddress(r.parts, r.formatted || fallbackFormatted);
+          return true;
         }
-        applyResolvedAddress(r.parts ?? {}, r.formatted || fallbackFormatted);
-        return true;
       } catch (err) {
         console.warn("reverse geocode failed", err);
-        try {
-          if (await reverseGeocodeInBrowser(lat, lng)) return true;
-        } catch (browserError) {
-          console.warn("browser reverse geocode failed", browserError);
-        }
-        if (fallbackFormatted) setMapNote(fallbackFormatted);
-        return false;
+        serverError = err;
       }
+      try {
+        if (await reverseGeocodeInBrowser(lat, lng)) return true;
+      } catch (browserError) {
+        console.warn("browser reverse geocode failed", browserError);
+      }
+      if (fallbackFormatted) setMapNote(fallbackFormatted);
+      if (serverError instanceof Error) throw serverError;
+      return false;
     },
     [applyResolvedAddress, doReverseGeocode, reverseGeocodeInBrowser],
   );
@@ -248,10 +250,17 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
         }
         try {
           const filled = await applyReverse(p.lat, p.lng);
-          setError(filled ? null : "Couldn't autofill this location from Google Maps. Please try again.");
+          setError(filled ? null : "Google Maps didn't return an address for this spot. Move the pin slightly and try again, or fill the fields manually.");
         } catch (err) {
           console.warn(err);
-          setError(err instanceof Error ? err.message : "Couldn't autofill this location. Please try again.");
+          const msg = err instanceof Error ? err.message : String(err);
+          if (/enable Billing/i.test(msg)) {
+            setError("Google Maps rejected the request because billing isn't enabled on the Google Cloud project. Enable billing at https://console.cloud.google.com/project/_/billing/enable and try again. You can still enter the address manually.");
+          } else if (/REQUEST_DENIED|API key|referer/i.test(msg)) {
+            setError("Google Maps rejected the server key (" + msg + "). Check your GMAPS_KEY restrictions — Application restrictions must be 'None' and Geocoding API must be enabled.");
+          } else {
+            setError(msg || "Couldn't autofill this location. Please try again.");
+          }
         }
         setLocating(false);
       },
