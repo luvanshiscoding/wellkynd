@@ -121,23 +121,25 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
   const applyReverse = useCallback(
     async (lat: number, lng: number, fallbackFormatted = "") => {
       setAddress((a) => ({ ...a, latitude: lat, longitude: lng }));
+      let serverError: unknown = null;
       try {
         const r = await doReverseGeocode({ data: { lat, lng } });
-        if (!r.parts || Object.keys(r.parts).length === 0) {
-          throw new Error("Google couldn't resolve this location to an address.");
+        if (r.parts && Object.keys(r.parts).length > 0) {
+          applyResolvedAddress(r.parts, r.formatted || fallbackFormatted);
+          return true;
         }
-        applyResolvedAddress(r.parts ?? {}, r.formatted || fallbackFormatted);
-        return true;
       } catch (err) {
         console.warn("reverse geocode failed", err);
-        try {
-          if (await reverseGeocodeInBrowser(lat, lng)) return true;
-        } catch (browserError) {
-          console.warn("browser reverse geocode failed", browserError);
-        }
-        if (fallbackFormatted) setMapNote(fallbackFormatted);
-        return false;
+        serverError = err;
       }
+      try {
+        if (await reverseGeocodeInBrowser(lat, lng)) return true;
+      } catch (browserError) {
+        console.warn("browser reverse geocode failed", browserError);
+      }
+      if (fallbackFormatted) setMapNote(fallbackFormatted);
+      if (serverError instanceof Error) throw serverError;
+      return false;
     },
     [applyResolvedAddress, doReverseGeocode, reverseGeocodeInBrowser],
   );
