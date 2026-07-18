@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCart } from "@/lib/cart";
 import { formatINR } from "@/lib/products";
@@ -41,10 +41,43 @@ type Address = {
   country: string;
 };
 
+type AddressBookEntry = Address & {
+  id: string;
+  is_default: boolean;
+  updated_at?: string;
+};
+
 const EMPTY: Address = { full_name: "", phone: "", line1: "", line2: "", city: "", state: "", postal_code: "", country: "India" };
 
 type LocalParts = { house_no: string; floor: string; area: string; landmark: string };
 const EMPTY_PARTS: LocalParts = { house_no: "", floor: "", area: "", landmark: "" };
+
+function extractVerifiedGoogleAddress(gp: Record<string, string>) {
+  const area = [
+    gp.sublocality_level_1,
+    gp.sublocality_level_2,
+    gp.neighborhood,
+    gp.route,
+    gp.locality,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  const city =
+    gp.locality ||
+    gp.postal_town ||
+    gp.administrative_area_level_3 ||
+    gp.administrative_area_level_2 ||
+    "";
+
+  return {
+    area,
+    city,
+    state: gp.administrative_area_level_1 || "",
+    postal_code: gp.postal_code || "",
+    country: gp.country || "India",
+  };
+}
 
 function parseAddressToParts(a: Address): LocalParts {
   // line1 was stored as "<house>, Floor <floor>" (best-effort split)
@@ -74,6 +107,10 @@ function composeAddress(a: Address, parts: LocalParts): Address {
   return { ...a, line1, line2: line2 || null };
 }
 
+function summarizeAddress(a: Address) {
+  return [a.line1, a.line2, a.city, a.state, a.postal_code, a.country].filter(Boolean).join(", ");
+}
+
 function CheckoutPage() {
   const { user } = Route.useRouteContext();
   const { detailedItems, items, subtotal, count, clear } = useCart();
@@ -85,6 +122,9 @@ function CheckoutPage() {
 
   const [address, setAddress] = useState<Address>(EMPTY);
   const [parts, setParts] = useState<LocalParts>(EMPTY_PARTS);
+  const [savedAddresses, setSavedAddresses] = useState<AddressBookEntry[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const [profileDefaults, setProfileDefaults] = useState<{ full_name: string; phone: string }>({ full_name: "", phone: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const acRef = useRef<HTMLDivElement | null>(null);
@@ -94,10 +134,12 @@ function CheckoutPage() {
   const [mapsReady, setMapsReady] = useState(false);
   const [locating, setLocating] = useState(false);
   const [mapNote, setMapNote] = useState<string>("");
+  const [locationVerified, setLocationVerified] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState("");
   const [otpBusy, setOtpBusy] = useState(false);
   const [phoneVerified, setPhoneVerified] = useState(false);
+  const [verifiedPhone, setVerifiedPhone] = useState("");
   const [otpMsg, setOtpMsg] = useState<{ ok?: string; err?: string }>({});
 
   async function sendPhoneOtp() {
@@ -117,7 +159,37 @@ function CheckoutPage() {
     const { error } = await supabase.auth.verifyOtp({ phone: address.phone, token: otpCode, type: "phone_change" });
     setOtpBusy(false);
     if (error) setOtpMsg({ err: error.message });
-    else { setPhoneVerified(true); setOtpSent(false); setOtpCode(""); setOtpMsg({ ok: "Phone verified." }); }
+    else {
+      setPhoneVerified(true);
+      setVerifiedPhone(address.phone);
+      setOtpSent(false);
+      setOtpCode("");
+      setOtpMsg({ ok: "Phone verified." });
+    }
+  }
+
+  const loadAddressIntoForm = useCallback((a: Address, selectedId?: string | null) => {
+    setAddress(a);
+    setParts(parseAddressToParts(a));
+    setMapNote(summarizeAddress(a));
+    setLocationVerified(Boolean(a.city && a.state && a.postal_code && a.country && (a.line2 ?? "").trim()));
+    setSelectedAddressId(selectedId ?? a.id ?? null);
+    setPhoneVerified(Boolean(verifiedPhone && a.phone === verifiedPhone));
+    setOtpSent(false);
+    setOtpCode("");
+    setOtpMsg({});
+  }, [verifiedPhone]);
+
+  function startNewAddress() {
+    loadAddressIntoForm(
+      {
+        ...EMPTY,
+        full_name: profileDefaults.full_name,
+        phone: profileDefaults.phone,
+      },
+      null,
+    );
+    setError(null);
   }
 
   const shipping = subtotal >= 1500 || subtotal === 0 ? 0 : 99;
@@ -125,23 +197,70 @@ function CheckoutPage() {
 
   useEffect(() => {
     void (async () => {
-      const { data } = await supabase.from("addresses").select("*").eq("user_id", user.id).eq("is_default", true).maybeSingle();
-      if (data) {
-        const a = data as Address;
-        setAddress(a);
-        setParts(parseAddressToParts(a));
+      const { data: prof } = await supabase.from("profiles").select("full_name, phone").eq("id", user.id).maybeSingle();
+      const defaults = {
+        full_name: prof?.full_name ?? "",
+        phone: prof?.phone ?? "",
+      };
+      setProfileDefaults(defaults);
+      if (defaults.phone) {
+        setVerifiedPhone(defaults.phone);
+        setPhoneVerified(address.phone ? address.phone === defaults.phone : true);
       }
+
+      const { data } = await supabase
+        .from("addresses")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("is_default", { ascending: false })
+        .order("updated_at", { ascending: false });
+
+      const list = (data ?? []) as AddressBookEntry[];
+      setSavedAddresses(list);
+      const chosen = list.find((a) => a.is_default) ?? list[0];
+      if (chosen) loadAddressIntoForm(chosen, chosen.id);
       else {
-        const { data: prof } = await supabase.from("profiles").select("full_name, phone").eq("id", user.id).maybeSingle();
-        if (prof) setAddress((a) => ({ ...a, full_name: prof.full_name ?? "", phone: prof.phone ?? "" }));
+        loadAddressIntoForm(
+          {
+            ...EMPTY,
+            full_name: defaults.full_name,
+            phone: defaults.phone,
+          },
+          null,
+        );
       }
     })();
+  // `loadAddressIntoForm` depends on `verifiedPhone`, so keep this effect scoped to the logged-in user.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user.id]);
+
+  const applyResolvedAddress = useCallback((gp: Record<string, string>, formatted: string) => {
+    const resolved = extractVerifiedGoogleAddress(gp);
+    setParts((p) => ({ ...p, area: resolved.area || p.area }));
+    setAddress((a) => ({
+      ...a,
+      city: resolved.city || a.city,
+      state: resolved.state || a.state,
+      postal_code: resolved.postal_code || a.postal_code,
+      country: resolved.country || a.country,
+    }));
+    setMapNote(formatted);
+    setLocationVerified(Boolean(resolved.area && resolved.city && resolved.state && resolved.postal_code && resolved.country));
+  }, []);
+
+  const applyReverse = useCallback(
+    async (lat: number, lng: number, fallbackFormatted = "") => {
+      const r = await doReverseGeocode({ data: { lat, lng } });
+      applyResolvedAddress(r.parts ?? {}, r.formatted || fallbackFormatted);
+      return r;
+    },
+    [applyResolvedAddress, doReverseGeocode],
+  );
 
   // Load Google Maps JS + Places API (New) for address autocomplete
   useEffect(() => {
-    const key = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY as string | undefined;
-    const tracking = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_TRACKING_ID as string | undefined;
+    const key = import.meta.env.VITE_GOOGLE_MAPS_BROWSER_KEY as string | undefined;
+    const tracking = import.meta.env.VITE_GOOGLE_MAPS_TRACKING_ID as string | undefined;
     if (!key) return;
     if (window.google?.maps?.importLibrary) {
       setMapsReady(true);
@@ -178,17 +297,7 @@ function CheckoutPage() {
           for (const c of placeRaw.addressComponents ?? []) {
             for (const t of c.types ?? []) gp[t] = c.longText ?? c.shortText ?? "";
           }
-          const areaGuess = [gp.sublocality_level_1, gp.sublocality_level_2, gp.neighborhood, gp.locality]
-            .filter(Boolean)
-            .join(", ");
-          setParts((p) => ({ ...p, area: areaGuess || p.area }));
-          setAddress((a) => ({
-            ...a,
-            city: gp.locality || gp.administrative_area_level_2 || a.city,
-            state: gp.administrative_area_level_1 || a.state,
-            postal_code: gp.postal_code || a.postal_code,
-            country: gp.country || a.country,
-          }));
+          const formatted = placeRaw.formattedAddress ?? "";
           const loc = placeRaw.location;
           if (loc && mapRef.current && markerRef.current) {
             const lat = typeof loc.lat === "function" ? loc.lat() : loc.lat;
@@ -197,6 +306,14 @@ function CheckoutPage() {
             mapRef.current.setCenter(pos);
             mapRef.current.setZoom(17);
             markerRef.current.setPosition(pos);
+            try {
+              await applyReverse(lat, lng, formatted);
+            } catch (err) {
+              console.warn("Place reverse geocode failed", err);
+              applyResolvedAddress(gp, formatted);
+            }
+          } else {
+            applyResolvedAddress(gp, formatted);
           }
         });
       } catch (err) {
@@ -229,35 +346,20 @@ function CheckoutPage() {
         mapRef.current = map;
         markerRef.current = marker;
 
-        const applyReverse = async (lat: number, lng: number) => {
-          try {
-            const r = await doReverseGeocode({ data: { lat, lng } });
-            const gp = r.parts ?? {};
-            const areaGuess = [gp.sublocality_level_1, gp.sublocality_level_2, gp.neighborhood, gp.locality]
-              .filter(Boolean)
-              .join(", ");
-            setParts((p) => ({ ...p, area: areaGuess || p.area }));
-            setAddress((a) => ({
-              ...a,
-              city: gp.locality || gp.administrative_area_level_2 || a.city,
-              state: gp.administrative_area_level_1 || a.state,
-              postal_code: gp.postal_code || a.postal_code,
-              country: gp.country || a.country,
-            }));
-            setMapNote(r.formatted || "");
-          } catch (err) {
-            console.warn("reverse geocode failed", err);
-          }
-        };
-
         marker.addListener("dragend", () => {
           const p = marker.getPosition();
-          if (p) void applyReverse(p.lat(), p.lng());
+          if (p) {
+            void applyReverse(p.lat(), p.lng()).catch((err) => {
+              console.warn("reverse geocode failed", err);
+            });
+          }
         });
         map.addListener("click", (e: any) => {
           if (!e.latLng) return;
           marker.setPosition(e.latLng);
-          void applyReverse(e.latLng.lat(), e.latLng.lng());
+          void applyReverse(e.latLng.lat(), e.latLng.lng()).catch((err) => {
+            console.warn("reverse geocode failed", err);
+          });
         });
       } catch (err) {
         console.warn("Map init failed", err);
@@ -266,16 +368,18 @@ function CheckoutPage() {
     return () => {
       cancelled = true;
     };
-  }, [mapsReady, doReverseGeocode]);
+  }, [applyReverse, mapsReady]);
 
   function useMyLocation() {
     if (!navigator.geolocation) {
       setError("Location isn't available in this browser.");
       return;
     }
+    setError(null);
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
+        setError(null);
         const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         if (mapRef.current && markerRef.current) {
           mapRef.current.setCenter(p);
@@ -283,20 +387,7 @@ function CheckoutPage() {
           markerRef.current.setPosition(p);
         }
         try {
-          const r = await doReverseGeocode({ data: p });
-          const gp = r.parts ?? {};
-          const areaGuess = [gp.sublocality_level_1, gp.sublocality_level_2, gp.neighborhood, gp.locality]
-            .filter(Boolean)
-            .join(", ");
-          setParts((prev) => ({ ...prev, area: areaGuess || prev.area }));
-          setAddress((a) => ({
-            ...a,
-            city: gp.locality || gp.administrative_area_level_2 || a.city,
-            state: gp.administrative_area_level_1 || a.state,
-            postal_code: gp.postal_code || a.postal_code,
-            country: gp.country || a.country,
-          }));
-          setMapNote(r.formatted || "");
+          await applyReverse(p.lat, p.lng);
         } catch (err) {
           console.warn(err);
         }
@@ -321,8 +412,14 @@ function CheckoutPage() {
     setLoading(true);
     try {
       const composed = composeAddress(address, parts);
+      if (!locationVerified || !mapNote) {
+        throw new Error("Please search, pin, or use your current location to verify the delivery address.");
+      }
       if (!parts.house_no.trim()) throw new Error("Please enter your flat / house no / building name.");
-      if (!parts.area.trim()) throw new Error("Please pin your area on the map.");
+      if (!parts.area.trim() || !address.city.trim() || !address.state.trim() || !address.postal_code.trim() || !address.country.trim()) {
+        throw new Error("Please choose a verified Google Maps address so locality, city, state, PIN, and country are auto-filled.");
+      }
+      if (!phoneVerified) throw new Error("Please verify your phone with OTP before continuing.");
       const payload = { ...composed, user_id: user.id, is_default: true };
       const saved = address.id
         ? await supabase.from("addresses").update(payload).eq("id", address.id)
@@ -345,12 +442,12 @@ function CheckoutPage() {
         name: "GutGood",
         description: "Gut Health Supplements",
         prefill: {
-          name: address.full_name,
+          name: composed.full_name,
           email: user.email ?? "",
-          contact: address.phone,
+          contact: composed.phone,
         },
         notes: {
-          address: `${address.line1}, ${address.city}, ${address.state} ${address.postal_code}`,
+          address: `${composed.line1}, ${composed.city}, ${composed.state} ${composed.postal_code}`,
         },
         theme: { color: "#3d2f1f" },
         handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
@@ -364,14 +461,14 @@ function CheckoutPage() {
                   razorpay_signature: response.razorpay_signature,
                   items,
                   address: {
-                    full_name: address.full_name,
-                    phone: address.phone,
-                    line1: address.line1,
-                    line2: address.line2,
-                    city: address.city,
-                    state: address.state,
-                    postal_code: address.postal_code,
-                    country: address.country,
+                    full_name: composed.full_name,
+                    phone: composed.phone,
+                    line1: composed.line1,
+                    line2: composed.line2,
+                    city: composed.city,
+                    state: composed.state,
+                    postal_code: composed.postal_code,
+                    country: composed.country,
                   },
                 },
               });
@@ -537,15 +634,15 @@ function CheckoutPage() {
               </div>
               <Field label="Flat / House no / Building name" value={parts.house_no} onChange={(v) => setParts({ ...parts, house_no: v })} required />
               <Field label="Floor (optional)" value={parts.floor} onChange={(v) => setParts({ ...parts, floor: v })} />
-              <div className="sm:col-span-2"><Field label="Area / Sector / Locality" value={parts.area} onChange={(v) => setParts({ ...parts, area: v })} required /></div>
+              <div className="sm:col-span-2"><Field label="Area / Sector / Locality" value={parts.area} onChange={(v) => setParts({ ...parts, area: v })} required readOnly /></div>
               <div className="sm:col-span-2"><Field label="Nearby landmark (optional)" value={parts.landmark} onChange={(v) => setParts({ ...parts, landmark: v })} /></div>
-              <Field label="City" value={address.city} onChange={(v) => setAddress({ ...address, city: v })} required />
-              <Field label="State" value={address.state} onChange={(v) => setAddress({ ...address, state: v })} required />
-              <Field label="Postal code" value={address.postal_code} onChange={(v) => setAddress({ ...address, postal_code: v })} required />
-              <Field label="Country" value={address.country} onChange={(v) => setAddress({ ...address, country: v })} required />
+              <Field label="City" value={address.city} onChange={(v) => setAddress({ ...address, city: v })} required readOnly />
+              <Field label="State" value={address.state} onChange={(v) => setAddress({ ...address, state: v })} required readOnly />
+              <Field label="Postal code" value={address.postal_code} onChange={(v) => setAddress({ ...address, postal_code: v })} required readOnly />
+              <Field label="Country" value={address.country} onChange={(v) => setAddress({ ...address, country: v })} required readOnly />
             </div>
             <p className="mt-4 text-xs text-muted-foreground">
-              Pin your location on the map to auto-fill area, city, state and PIN. Add your flat / house number for accurate delivery.
+              Search or pin your location to verify the address. Area, city, state, PIN, and country are filled from Google Maps only. Add only flat / floor / landmark manually.
             </p>
           </section>
 
@@ -609,7 +706,7 @@ function Row({ label, value, bold }: { label: string; value: string; bold?: bool
   );
 }
 
-function Field(props: { label: string; value: string; onChange: (v: string) => void; type?: string; required?: boolean }) {
+function Field(props: { label: string; value: string; onChange: (v: string) => void; type?: string; required?: boolean; readOnly?: boolean }) {
   return (
     <label className="block text-sm">
       <span className="mb-1 block text-xs font-medium uppercase tracking-widest text-muted-foreground">{props.label}</span>
@@ -618,7 +715,8 @@ function Field(props: { label: string; value: string; onChange: (v: string) => v
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
         required={props.required}
-        className="w-full rounded-full bg-background px-4 py-2.5 text-sm ring-1 ring-border transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+        readOnly={props.readOnly}
+        className="w-full rounded-full bg-background px-4 py-2.5 text-sm ring-1 ring-border transition-colors focus:outline-none focus:ring-2 focus:ring-primary read-only:bg-muted/50 read-only:text-muted-foreground"
       />
     </label>
   );

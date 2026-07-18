@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import founder from "@/assets/founder.jpg?format=webp&quality=78&w=900";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -16,9 +17,9 @@ export const Route = createFileRoute("/about")({
         content: "A decade of gut health coaching, turned into a small line of supplements you can trust.",
       },
       { property: "og:image", content: founder },
-      { property: "og:url", content: "https://thrive-wares.lovable.app/about" },
+      { property: "og:url", content: absoluteUrl("/about") },
     ],
-    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/about" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/about") }],
   }),
   component: AboutPage,
 });

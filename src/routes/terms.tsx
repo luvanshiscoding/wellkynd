@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout } from "@/components/legal-layout";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/terms")({
   head: () => ({
@@ -16,9 +17,9 @@ export const Route = createFileRoute("/terms")({
         content:
           "Read the terms of service for shopping and using content from GutGood.",
       },
-      { property: "og:url", content: "https://thrive-wares.lovable.app/terms" },
+      { property: "og:url", content: absoluteUrl("/terms") },
     ],
-    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/terms" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/terms") }],
   }),
   component: () => (
     <LegalLayout title="Terms of Service" updated="Last updated: July 2026">

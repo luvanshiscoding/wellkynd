@@ -3,6 +3,7 @@ import { Minus, Plus, Trash2 } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { formatINR } from "@/lib/products";
 import { supabase } from "@/integrations/supabase/client";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -19,10 +20,10 @@ export const Route = createFileRoute("/cart")({
         content:
           "Your cart: review selected supplements before completing checkout.",
       },
-      { property: "og:url", content: "https://thrive-wares.lovable.app/cart" },
+      { property: "og:url", content: absoluteUrl("/cart") },
       { name: "robots", content: "noindex" },
     ],
-    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/cart" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/cart") }],
   }),
   component: CartPage,
 });

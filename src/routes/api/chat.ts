@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { streamText, type ModelMessage } from "ai";
 import { z } from "zod";
 
-import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
+import { createGroqProvider } from "@/lib/ai-gateway.server";
 import { buildKnowledgeContext } from "@/lib/knowledge-base";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
@@ -65,18 +65,18 @@ export const Route = createFileRoute("/api/chat")({
           return new Response("Payload too large", { status: 413 });
         }
 
-        const key = process.env.LOVABLE_API_KEY;
+        const key = process.env.GROQ_API_KEY;
         if (!key) {
-          return new Response("Missing LOVABLE_API_KEY", { status: 500 });
+          return new Response("Missing GROQ_API_KEY", { status: 500 });
         }
 
-        const gateway = createLovableAiGatewayProvider(key);
+        const gateway = createGroqProvider(key);
         const modelMessages: ModelMessage[] = messages
           .filter((m) => m.role === "user" || m.role === "assistant")
           .map((m) => ({ role: m.role, content: m.content }));
 
         const result = streamText({
-          model: gateway("google/gemini-3-flash-preview"),
+          model: gateway("llama-3.1-8b-instant"),
           system: SYSTEM_PROMPT,
           messages: modelMessages,
         });

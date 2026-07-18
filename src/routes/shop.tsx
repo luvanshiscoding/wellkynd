@@ -4,6 +4,7 @@ import { z } from "zod";
 import { ProductCard } from "@/components/product-card";
 import { healthGoals, products, categories } from "@/lib/products";
 import { useEffectiveProducts } from "@/lib/effective-products";
+import { absoluteUrl } from "@/lib/site-url";
 
 const shopSearchSchema = z.object({
   goal: z.string().optional(),
@@ -26,9 +27,9 @@ export const Route = createFileRoute("/shop")({
         property: "og:description",
         content: "Probiotics, digestive bitters, gut-friendly teas and immunity blends — lab-tested, small-batch, made in India.",
       },
-      { property: "og:url", content: "https://thrive-wares.lovable.app/shop" },
+      { property: "og:url", content: absoluteUrl("/shop") },
     ],
-    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/shop" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/shop") }],
   }),
   component: ShopPage,
 });

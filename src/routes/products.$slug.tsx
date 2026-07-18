@@ -6,6 +6,7 @@ import { ProductCard } from "@/components/product-card";
 import { useCart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffectiveProduct, useEffectiveProducts } from "@/lib/effective-products";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/products/$slug")({
   loader: ({ params }) => {
@@ -23,11 +24,10 @@ export const Route = createFileRoute("/products/$slug")({
       };
     }
     const { product } = loaderData;
-    const base = "https://thrive-wares.lovable.app";
-    const url = `${base}/products/${params.slug}`;
+    const url = absoluteUrl(`/products/${params.slug}`);
     const image = typeof product.image === "string" && product.image.startsWith("http")
       ? product.image
-      : `${base}${product.image}`;
+      : absoluteUrl(product.image);
     return {
       meta: [
         { title: `${product.name} — ${product.tagline} | GutGood` },
@@ -59,7 +59,7 @@ export const Route = createFileRoute("/products/$slug")({
                 product.stock > 0
                   ? "https://schema.org/InStock"
                   : "https://schema.org/OutOfStock",
-              url,
+            url,
             },
           }),
         },

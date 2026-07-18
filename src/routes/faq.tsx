@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { absoluteUrl } from "@/lib/site-url";
 
 const faqs = [
   {
@@ -35,9 +36,9 @@ export const Route = createFileRoute("/faq")({
       },
       { property: "og:title", content: "Gut Health FAQ — Supplements, Shipping & Coaching | GutGood" },
       { property: "og:description", content: "Common gut health questions, thoughtfully answered." },
-      { property: "og:url", content: "https://thrive-wares.lovable.app/faq" },
+      { property: "og:url", content: absoluteUrl("/faq") },
     ],
-    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/faq" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/faq") }],
     scripts: [
       {
         type: "application/ld+json",

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout } from "@/components/legal-layout";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/refund")({
   head: () => ({
@@ -16,9 +17,9 @@ export const Route = createFileRoute("/refund")({
         content:
           "Full details on returns, refunds, and replacements for GutGood orders.",
       },
-      { property: "og:url", content: "https://thrive-wares.lovable.app/refund" },
+      { property: "og:url", content: absoluteUrl("/refund") },
     ],
-    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/refund" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/refund") }],
   }),
   component: () => (
     <LegalLayout title="Refund Policy" updated="Last updated: July 2026">

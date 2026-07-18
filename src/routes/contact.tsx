@@ -3,6 +3,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { submitFeedback } from "@/lib/feedback.functions";
 import { useSession } from "@/lib/use-session";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -14,9 +15,9 @@ export const Route = createFileRoute("/contact")({
       },
       { property: "og:title", content: "Contact GutGood — Gut Health Coaching & Support" },
       { property: "og:description", content: "Reach the GutGood team about products, coaching, or your order." },
-      { property: "og:url", content: "https://thrive-wares.lovable.app/contact" },
+      { property: "og:url", content: absoluteUrl("/contact") },
     ],
-    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/contact" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/contact") }],
   }),
   component: ContactPage,
 });

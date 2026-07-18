@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2 } from "lucide-react";
 import { z } from "zod";
 import { formatGatewayOrderReference, formatOrderNumber, getMyOrder } from "@/lib/user-orders.functions";
+import { absoluteUrl } from "@/lib/site-url";
 
 const searchSchema = z.object({
   payment_id: z.string().optional(),
@@ -25,10 +26,10 @@ export const Route = createFileRoute("/checkout/success")({
         content:
           "Your order has been received. Confirmation details and next steps for your supplement shipment.",
       },
-      { property: "og:url", content: "https://thrive-wares.lovable.app/checkout/success" },
+      { property: "og:url", content: absoluteUrl("/checkout/success") },
       { name: "robots", content: "noindex" },
     ],
-    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/checkout/success" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/checkout/success") }],
   }),
   component: SuccessPage,
 });

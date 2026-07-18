@@ -15,6 +15,7 @@ import { SiteFooter } from "../components/site-footer";
 import { ChatWidget } from "../components/chat-widget";
 import { CartProvider } from "../lib/cart";
 import { supabase } from "../integrations/supabase/client";
+import { SITE_URL, absoluteUrl } from "../lib/site-url";
 
 function NotFoundComponent() {
   return (
@@ -122,8 +123,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@context": "https://schema.org",
           "@type": "Organization",
           name: "GutGood",
-          url: "https://thrive-wares.lovable.app",
-          logo: "https://thrive-wares.lovable.app/favicon.png",
+          url: SITE_URL,
+          logo: absoluteUrl("/favicon.png"),
           description:
             "Clean, lab-tested gut health supplements, probiotics, digestive teas and immunity blends — from a certified gut health coach in India.",
           sameAs: [],
@@ -135,10 +136,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@context": "https://schema.org",
           "@type": "WebSite",
           name: "GutGood",
-          url: "https://thrive-wares.lovable.app",
+          url: SITE_URL,
           potentialAction: {
             "@type": "SearchAction",
-            target: "https://thrive-wares.lovable.app/shop?q={search_term_string}",
+            target: absoluteUrl("/shop?q={search_term_string}"),
             "query-input": "required name=search_term_string",
           },
         }),
