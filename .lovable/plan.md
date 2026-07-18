@@ -1,77 +1,56 @@
-# Auth, Profile, Checkout Address & Cart Sync
+# Address book + verified addresses + remove phone OTP
 
-## 1. Auth setup
+## What changes
 
-- Enable Google social auth via the managed provider (email/password already available). No phone auth for login.
-- Scaffold Lovable auth email templates (branded) for signup confirmation, magic-link OTP, password recovery, email-change.
-- New public `/auth` route with three tabs:
-  - **Password** — email + password sign in / sign up.
-  - **Email code** — email → 6-digit OTP (Supabase `signInWithOtp`).
-  - **Continue with Google** — one-tap OAuth via `lovable.auth.signInWithOAuth`.
-- `redirect_uri` = `window.location.origin/auth/callback`. A public `/auth/callback` route waits for the session, then navigates to the saved `?next=` path (defaults to `/`).
-- Site remains fully public. No routes are gated except the profile/orders/checkout-address surfaces described below (placed under the integration-managed `_authenticated/` layout).
+**1. Database (one small migration to run in your Supabase SQL editor)**
 
-## 2. Profile & session UI
+Add three columns to `addresses` so we can save the map pin + a friendly label:
 
-- Header: replace the static "Orders" link with a right-side **avatar button**.
-  - Signed out → "Sign in" pill (links to `/auth?next=<current>`).
-  - Signed in → avatar (initials fallback) with dropdown: **Profile**, **My orders**, **Sign out**.
-- Root wires `supabase.auth.onAuthStateChange` once, filters to `SIGNED_IN | SIGNED_OUT | USER_UPDATED`, calls `router.invalidate()` (and query invalidation only when a session exists). Sign-out follows the cancel → clear → signOut → navigate("/auth") hygiene.
-- New `_authenticated/profile.tsx`:
-  - Edit **full name**, **avatar URL**, **phone** (stored on profile, not used for login).
-  - Change **email** (Supabase `updateUser({ email })` — sends confirm link).
-  - Change **password** (`updateUser({ password })`, requires current session).
-  - Save default **shipping address** (single, editable).
-- `_authenticated/orders.tsx` — the existing orders page moves under the auth layout so it requires sign-in.
+```sql
+ALTER TABLE public.addresses
+  ADD COLUMN IF NOT EXISTS latitude  double precision,
+  ADD COLUMN IF NOT EXISTS longitude double precision,
+  ADD COLUMN IF NOT EXISTS label     text;
+```
 
-## 3. Checkout with address & policy step
+No RLS changes — existing policies on `addresses` already scope by `user_id`.
 
-- Cart page "Checkout" button behavior:
-  - **Not signed in** → redirect to `/auth?next=/checkout`.
-  - **Signed in** → go to new `/checkout` route (under `_authenticated/`).
-- New `/checkout` page:
-  - **Address form** (name, phone, line1, line2, city, state, pincode, country) — pre-filled from saved default address if any. Zod validation.
-  - Panels showing **estimated delivery** (3–7 business days), free shipping threshold, refund policy summary with links to `/shipping` and `/refund`.
-  - "Continue to payment" button → saves/updates the default address (upsert to `addresses` table), then opens Razorpay with existing `createRazorpayOrder` / `verifyRazorpayPayment` flow (moved from cart page into checkout page). Order saved locally + address remains for next time.
+**2. Verified address enforcement**
 
-## 4. Guest cart sync on login
+- City / State / PIN / Country / Area stay read-only and are populated **only** from a Google Places selection or map-pin reverse geocode. Typing raw text into those fields is not possible.
+- Save blocks unless `latitude` + `longitude` + all Google-filled fields are present, so no random / made-up addresses can be stored.
+- Flat / Floor / Landmark remain manual (as in a delivery app).
 
-- New `user_carts` table (one row per user, JSONB items).
-- On `SIGNED_IN`, `CartProvider` merges the local guest cart with the server cart (sum quantities per slug), writes the merged cart back to Supabase, and hydrates local state.
-- While signed in, cart mutations debounce-write to `user_carts` so it follows the user across devices.
-- Signed-out behavior is unchanged (localStorage only). Sign-out does NOT wipe the local cart.
-- Search history was not tracked previously — out of scope for this change (per clarifying answer).
+**3. Address book UI (multiple saved addresses)**
 
-## 5. Database migration
+- New shared `<AddressBook />` component used on both **Profile** and **Checkout**.
+- Lists all saved addresses with:
+  - Label chip (Home / Work / custom) + short summary
+  - "Default" badge + "Set as default" action
+  - Edit / Delete actions
+  - "Add new address" opens the map + Places search + form
+- Checkout: pick a saved address in one click, or add a new one inline; the selected one is used for the order.
+- Profile: full manager — add / edit / delete / set default. No more "single default address" form.
 
-Tables (all in `public`, RLS enabled, correct grants):
+**4. Remove phone OTP**
 
-- `profiles` — `id uuid PK → auth.users(id) ON DELETE CASCADE`, `full_name`, `avatar_url`, `phone`. Auto-created via `on_auth_user_created` trigger. RLS: user can select/update own row.
-- `addresses` — `id`, `user_id → auth.users`, `full_name`, `phone`, `line1`, `line2`, `city`, `state`, `postal_code`, `country`, `is_default bool`. Unique partial index `(user_id) WHERE is_default`. RLS: owner-only CRUD.
-- `user_carts` — `user_id PK → auth.users`, `items jsonb`, `updated_at`. RLS: owner-only CRUD.
-- Standard `updated_at` trigger + `handle_new_user` trigger creating a profile from `raw_user_meta_data` (name, avatar from Google).
+- Remove all OTP send / verify code + UI from `checkout.tsx` and `profile.tsx`.
+- Phone is still required (typed in and saved with the address / profile), just no OTP step.
+- `auth.tsx` email OTP for password reset is untouched.
 
-## Files (new)
+## Files touched
 
-- `src/routes/auth.tsx`, `src/routes/auth.callback.tsx`
-- `src/routes/_authenticated/route.tsx` (integration-managed shape)
-- `src/routes/_authenticated/profile.tsx`
-- `src/routes/_authenticated/orders.tsx`, `src/routes/_authenticated/orders.$id.tsx` (move existing)
-- `src/routes/_authenticated/checkout.tsx`
-- `src/lib/auth.ts` (client helpers), `src/lib/profile.functions.ts`, `src/lib/addresses.functions.ts`, `src/lib/cart-sync.functions.ts`
-- `src/components/user-menu.tsx`
+- `src/components/address-book.tsx` (new) — list + selector
+- `src/components/address-editor.tsx` (new) — map + Places autocomplete + form (extracted from current checkout)
+- `src/routes/_authenticated/checkout.tsx` — replace inline address form with `<AddressBook />`, drop OTP, drop `phoneVerified` gate
+- `src/routes/_authenticated/profile.tsx` — replace "Default shipping address" card with `<AddressBook />`, drop OTP
+- `src/lib/addresses.ts` (new) — small helpers (compose/parse, verify, CRUD wrappers)
 
-## Files (edited)
+## Notes / assumptions
 
-- `src/components/site-header.tsx` — avatar menu, drop "Orders" nav item.
-- `src/lib/cart.tsx` — sync on auth change, remove/reuse checkout redirect.
-- `src/routes/cart.tsx` — Razorpay flow moves to `/checkout`; button just routes.
-- `src/routes/products.$slug.tsx` — "Buy now" routes through `/auth?next=/checkout` when signed out.
-- `src/start.ts` — append `attachSupabaseAuth` middleware if not already.
-- Remove old `src/routes/orders.tsx` and `src/routes/orders.$id.tsx` after moving.
+- Label options offered: **Home**, **Work**, **Other** (with free-text when Other is picked).
+- Only one address can be `is_default = true` at a time — when a new default is set, others are cleared in the same transaction.
+- Existing rows without lat/lng keep working (shown in list, but editing forces re-pinning on the map before saving).
+- No change to Google Maps keys or connectors.
 
-## Notes
-
-- Phone is collected on the profile & address forms only, never used as a login credential.
-- Nothing on the public site becomes gated except the four new authenticated surfaces (profile, orders, order detail, checkout).
-- Order records remain per-device in `localStorage` (unchanged) — orders sync is out of scope for this pass.
+If any of this is off (e.g. you'd rather keep the single-address form on Profile and only add the book on Checkout, or want different label options), tell me and I'll adjust before touching code.
