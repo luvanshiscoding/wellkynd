@@ -410,10 +410,9 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
           <Field label="Nearby landmark (optional)" value={parts.landmark} onChange={(v) => setParts({ ...parts, landmark: v })} />
         </div>
         <Field
-          label={`Postal code${pinLookup ? " (looking up…)" : ""}`}
+          label="Postal code"
           value={address.postal_code}
           onChange={(v) => setAddress({ ...address, postal_code: v })}
-          onBlur={(v) => void lookupPincode(v)}
           required
         />
         <Field
