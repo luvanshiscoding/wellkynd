@@ -95,9 +95,12 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
     };
   }, [address.postal_code, isIndia]);
 
-  // Load Google Maps JS (Places library) for area autocomplete
+  // Load Google Maps JS (Places library) for area autocomplete — prefer connector key
   useEffect(() => {
-    const key = import.meta.env.VITE_GOOGLE_MAPS_BROWSER_KEY as string | undefined;
+    const key =
+      (import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY as string | undefined) ||
+      (import.meta.env.VITE_GOOGLE_MAPS_BROWSER_KEY as string | undefined);
+    const tracking = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_TRACKING_ID as string | undefined;
     if (!key) return;
     if (window.google?.maps?.importLibrary) {
       setMapsReady(true);
@@ -110,7 +113,9 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
     s.async = true;
     s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(
       key,
-    )}&libraries=places&loading=async&callback=initGoogleMapsAddress`;
+    )}&libraries=places&loading=async&callback=initGoogleMapsAddress${
+      tracking ? `&channel=${encodeURIComponent(tracking)}` : ""
+    }`;
     document.head.appendChild(s);
   }, []);
 
