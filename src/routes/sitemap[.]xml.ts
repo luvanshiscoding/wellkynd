@@ -12,6 +12,7 @@ interface SitemapEntry {
 }
 
 export const Route = createFileRoute("/sitemap.xml")({
+  // @ts-expect-error server routes are supported at runtime
   server: {
     handlers: {
       GET: async () => {
