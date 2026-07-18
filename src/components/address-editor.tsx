@@ -109,10 +109,11 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
           throw new Error("Google couldn't resolve this location to an address.");
         }
         applyResolvedAddress(r.parts ?? {}, r.formatted || fallbackFormatted);
+        return true;
       } catch (err) {
         console.warn("reverse geocode failed", err);
         if (fallbackFormatted) setMapNote(fallbackFormatted);
-        throw err;
+        return false;
       }
     },
     [applyResolvedAddress, doReverseGeocode],
@@ -223,8 +224,8 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
           markerRef.current.setPosition(p);
         }
         try {
-          await applyReverse(p.lat, p.lng);
-          setError(null);
+          const filled = await applyReverse(p.lat, p.lng);
+          setError(filled ? null : "Couldn't autofill this location from Google Maps. Please try again.");
         } catch (err) {
           console.warn(err);
           setError(err instanceof Error ? err.message : "Couldn't autofill this location. Please try again.");
