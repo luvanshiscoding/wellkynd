@@ -496,7 +496,8 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
 
       <div className="flex flex-wrap gap-3 pt-2">
         <button
-          type="submit"
+          type="button"
+          onClick={handleSubmit}
           disabled={busy}
           className="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-[var(--bark)] disabled:opacity-60"
         >
@@ -513,7 +514,7 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
           </button>
         ) : null}
       </div>
-    </form>
+    </div>
   );
 }
 
