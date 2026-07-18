@@ -58,7 +58,6 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
   const [mapNote, setMapNote] = useState<string>(initial ? summarizeAddress(initial as Address) : "");
   const [locating, setLocating] = useState(false);
   const [mapsReady, setMapsReady] = useState(false);
-  const [mapsReady, setMapsReady] = useState(false);
 
   const acRef = useRef<HTMLDivElement | null>(null);
   const mapDivRef = useRef<HTMLDivElement | null>(null);
