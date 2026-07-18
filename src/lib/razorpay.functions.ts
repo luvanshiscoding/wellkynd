@@ -62,6 +62,7 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
 
     const order = (await res.json()) as { id: string; amount: number; currency: string };
     return {
+      keyId,
       orderId: order.id,
       amount: order.amount,
       currency: order.currency,
