@@ -210,7 +210,8 @@ function CheckoutPage() {
           ) : null}
           {error ? <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</p> : null}
           <button
-            type="submit"
+            type="button"
+            onClick={handleContinue}
             disabled={loading || !selected}
             className="mt-5 inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)] disabled:opacity-60"
           >
@@ -218,7 +219,7 @@ function CheckoutPage() {
           </button>
           <p className="mt-3 text-center text-[10px] uppercase tracking-widest text-muted-foreground">Secured by Razorpay</p>
         </aside>
-      </form>
+      </div>
     </div>
   );
 }
