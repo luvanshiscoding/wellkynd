@@ -21,13 +21,16 @@ export const reverseGeocode = createServerFn({ method: "POST" })
     }
     const json = (await res.json()) as {
       status: string;
+      error_message?: string;
       results?: Array<{
         formatted_address?: string;
         address_components?: Array<{ long_name: string; short_name: string; types: string[] }>;
       }>;
     };
     if (json.status !== "OK" || !json.results?.length) {
-      return { formatted: "", parts: {} as Record<string, string> };
+      throw new Error(
+        `Geocoding status ${json.status}${json.error_message ? ": " + json.error_message : ""}`,
+      );
     }
     const top = json.results[0];
     const parts: Record<string, string> = {};
