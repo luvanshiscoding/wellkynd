@@ -45,7 +45,6 @@ KNOWLEDGE BASE (your only source of truth):
 ${buildKnowledgeContext()}`;
 
 export const Route = createFileRoute("/api/chat")({
-  // @ts-expect-error server routes are supported at runtime but not in current type defs
   server: {
     handlers: {
       POST: async ({ request }: { request: Request }) => {
