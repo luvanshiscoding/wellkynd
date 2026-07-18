@@ -13,7 +13,7 @@ import {
   composeAddress,
   summarizeAddress,
 } from "@/lib/addresses";
-import { COUNTRIES, INDIAN_STATES, countryNameToCode } from "@/lib/regions";
+import { COUNTRIES, INDIAN_CITIES_BY_STATE, INDIAN_STATES, countryNameToCode } from "@/lib/regions";
 
 declare global {
   interface Window {
@@ -105,10 +105,15 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
       setAddress((a) => ({ ...a, latitude: lat, longitude: lng }));
       try {
         const r = await doReverseGeocode({ data: { lat, lng } });
+        if (!r.parts || Object.keys(r.parts).length === 0) {
+          throw new Error("Google couldn't resolve this location to an address.");
+        }
         applyResolvedAddress(r.parts ?? {}, r.formatted || fallbackFormatted);
+        return true;
       } catch (err) {
         console.warn("reverse geocode failed", err);
         if (fallbackFormatted) setMapNote(fallbackFormatted);
+        return false;
       }
     },
     [applyResolvedAddress, doReverseGeocode],
@@ -219,9 +224,11 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
           markerRef.current.setPosition(p);
         }
         try {
-          await applyReverse(p.lat, p.lng);
+          const filled = await applyReverse(p.lat, p.lng);
+          setError(filled ? null : "Couldn't autofill this location from Google Maps. Please try again.");
         } catch (err) {
           console.warn(err);
+          setError(err instanceof Error ? err.message : "Couldn't autofill this location. Please try again.");
         }
         setLocating(false);
       },
@@ -252,8 +259,8 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
         const resolved = extractVerifiedGoogleAddress(r.parts);
         setAddress((a) => ({
           ...a,
-          city: a.city || resolved.city,
-          state: a.state || resolved.state,
+          city: resolved.city || a.city,
+          state: resolved.state || a.state,
           country: resolved.country || a.country,
           latitude: a.latitude ?? r.lat ?? null,
           longitude: a.longitude ?? r.lng ?? null,
@@ -265,9 +272,13 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
           mapRef.current.setZoom(14);
           markerRef.current.setPosition(pos);
         }
+        setError(null);
+      } else {
+        setError("We couldn't find that postal code. Check it and try again, or select the city manually.");
       }
     } catch (err) {
       console.warn("pincode lookup failed", err);
+      setError(err instanceof Error ? err.message : "Postal-code lookup failed. Please try again.");
     } finally {
       setPinLookup(false);
     }
@@ -316,6 +327,7 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
   }
 
   const isIndia = countryNameToCode(address.country) === "IN";
+  const cityOptions = isIndia ? (INDIAN_CITIES_BY_STATE[address.state] ?? []) : [];
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -381,7 +393,13 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
           onBlur={(v) => void lookupPincode(v)}
           required
         />
-        <Field label="City" value={address.city} onChange={(v) => setAddress({ ...address, city: v })} required />
+        <Field
+          label="City"
+          value={address.city}
+          onChange={(v) => setAddress({ ...address, city: v })}
+          suggestions={cityOptions}
+          required
+        />
         {isIndia ? (
           <Select
             label="State"
@@ -478,7 +496,11 @@ function Field(props: {
   onBlur?: (v: string) => void;
   type?: string;
   required?: boolean;
+  suggestions?: string[];
 }) {
+  const listId = props.suggestions?.length
+    ? `suggestions-${props.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`
+    : undefined;
   return (
     <label className="block text-sm">
       <span className="mb-1 block text-xs font-medium uppercase tracking-widest text-muted-foreground">{props.label}</span>
@@ -488,8 +510,14 @@ function Field(props: {
         onChange={(e) => props.onChange(e.target.value)}
         onBlur={(e) => props.onBlur?.(e.target.value)}
         required={props.required}
+        list={listId}
         className="w-full rounded-full bg-background px-4 py-2.5 text-sm ring-1 ring-border transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
       />
+      {listId ? (
+        <datalist id={listId}>
+          {props.suggestions?.map((option) => <option key={option} value={option} />)}
+        </datalist>
+      ) : null}
     </label>
   );
 }
