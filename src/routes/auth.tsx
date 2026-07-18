@@ -333,7 +333,7 @@ function AuthPage() {
       sessionStorage.setItem("pt.auth.next", target);
     } catch {}
     markCartForAuthMerge();
-    const { error } = await supabase.auth.signInWithOAuth({
+    const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
         redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(target)}`,
@@ -341,7 +341,9 @@ function AuthPage() {
     });
     if (error) {
       setError(error instanceof Error ? error.message : "Could not start Google sign in.");
+      return;
     }
+    if (data?.url) window.location.href = data.url;
   }
 
   return (

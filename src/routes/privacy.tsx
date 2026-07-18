@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout } from "@/components/legal-layout";
+import { absoluteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
@@ -16,9 +17,9 @@ export const Route = createFileRoute("/privacy")({
         content:
           "Read our privacy commitments: what we collect, how we use it, and how we keep your data safe.",
       },
-      { property: "og:url", content: "https://thrive-wares.lovable.app/privacy" },
+      { property: "og:url", content: absoluteUrl("/privacy") },
     ],
-    links: [{ rel: "canonical", href: "https://thrive-wares.lovable.app/privacy" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/privacy") }],
   }),
   component: () => (
     <LegalLayout title="Privacy Policy" updated="Last updated: July 2026">

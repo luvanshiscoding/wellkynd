@@ -7,34 +7,42 @@ import { ProductCard } from "@/components/product-card";
 import { products } from "@/lib/products";
 import { useEffectiveProducts } from "@/lib/effective-products";
 import { Marquee } from "@/components/magicui/marquee";
+import { absoluteUrl } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "GutGood — Gut Health Supplements, Probiotics & Digestive Teas" },
-      {
-        name: "description",
-        content:
-          "Shop clean, lab-tested probiotics, digestive bitters, teas and immunity blends from GutGood — small-batch gut health supplements from a certified coach in India.",
-      },
-      { property: "og:title", content: "GutGood — Gut Health Supplements, Probiotics & Digestive Teas" },
-      {
-        property: "og:description",
-        content:
-          "Clean, lab-tested probiotics, digestive bitters, teas and immunity blends — small-batch gut health from a certified coach in India.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://thrive-wares.lovable.app/" },
-      { property: "og:image", content: `https://thrive-wares.lovable.app${heroImage}` },
-      { name: "twitter:image", content: `https://thrive-wares.lovable.app${heroImage}` },
-    ],
-    links: [
-      { rel: "canonical", href: "https://thrive-wares.lovable.app/" },
-      { rel: "preload", as: "image", href: heroImage, fetchPriority: "high" },
-    ],
-  }),
+  head: () => {
+    const homeUrl = absoluteUrl("/");
+    const heroUrl = absoluteUrl(heroImage);
+    return {
+      meta: [
+        { title: "GutGood — Gut Health Supplements, Probiotics & Digestive Teas" },
+        {
+          name: "description",
+          content:
+            "Shop clean, lab-tested probiotics, digestive bitters, teas and immunity blends from GutGood — small-batch gut health supplements from a certified coach in India.",
+        },
+        {
+          property: "og:title",
+          content: "GutGood — Gut Health Supplements, Probiotics & Digestive Teas",
+        },
+        {
+          property: "og:description",
+          content:
+            "Clean, lab-tested probiotics, digestive bitters, teas and immunity blends — small-batch gut health from a certified coach in India.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: homeUrl },
+        { property: "og:image", content: heroUrl },
+        { name: "twitter:image", content: heroUrl },
+      ],
+      links: [
+        { rel: "canonical", href: homeUrl },
+        { rel: "preload", as: "image", href: heroImage, fetchPriority: "high" },
+      ],
+    };
+  },
   component: Index,
 });
 
@@ -65,25 +73,25 @@ function Index() {
           />
           <div className="relative z-10 mx-auto flex min-h-[45vh] w-full items-center justify-center px-4 py-6 sm:px-6 md:min-h-[32vh] md:py-8 lg:px-8">
             <div className="w-full max-w-4xl space-y-5 text-center md:max-w-3xl md:space-y-4">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent md:text-base">
-              Fitness · Skin · Makeup · Gut · Everyday Wellness
-            </p>
-            <TypewriterHeading
-              linePrefix="Better body"
-              words={["fitness", "skin", "beauty", "gut", "energy"]}
-              lineSuffix="starts with products you can trust."
-            />
-            <p className="mx-auto max-w-[54ch] text-pretty text-base text-foreground/90 md:text-lg">
-              A curated store for your whole body.
-            </p>
-            <div className="flex flex-wrap justify-center gap-4">
-              <Link
-                to="/shop"
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-[var(--bark)] md:px-7 md:py-3.5 md:text-lg"
-              >
-                Shop the Collection <ArrowRight className="size-4 md:size-5" />
-              </Link>
-            </div>
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent md:text-base">
+                Fitness · Skin · Makeup · Gut · Everyday Wellness
+              </p>
+              <TypewriterHeading
+                linePrefix="Better body"
+                words={["fitness", "skin", "beauty", "gut", "energy"]}
+                lineSuffix="starts with products you can trust."
+              />
+              <p className="mx-auto max-w-[54ch] text-pretty text-base text-foreground/90 md:text-lg">
+                A curated store for your whole body.
+              </p>
+              <div className="flex flex-wrap justify-center gap-4">
+                <Link
+                  to="/shop"
+                  className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-[var(--bark)] md:px-7 md:py-3.5 md:text-lg"
+                >
+                  Shop the Collection <ArrowRight className="size-4 md:size-5" />
+                </Link>
+              </div>
             </div>
           </div>
         </div>
@@ -107,7 +115,7 @@ function Index() {
             </div>
           ))}
           {/* Swipe to view more indicator */}
-          <div className="pointer-events-none absolute -right-0 top-1/2 -translate-y-1/2 hidden md:hidden h-full w-12 bg-gradient-to-l from-background to-transparent flex items-center justify-end pr-2">
+          <div className="pointer-events-none absolute -right-0 top-1/2 flex h-full w-12 -translate-y-1/2 items-center justify-end bg-gradient-to-l from-background to-transparent pr-2 md:hidden">
             <div className="text-muted-foreground animate-pulse">
               <ArrowRight className="size-6" />
             </div>
@@ -225,19 +233,14 @@ function NewsletterForm() {
       setShowPopup(true);
     } catch (err) {
       setStatus("error");
-      setMessage(
-        err instanceof Error ? err.message : "Something went wrong. Please try again.",
-      );
+      setMessage(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       setShowPopup(true);
     }
   }
 
   return (
     <>
-      <form
-        className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row"
-        onSubmit={onSubmit}
-      >
+      <form className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row" onSubmit={onSubmit}>
         <input
           type="email"
           aria-label="Email address for newsletter"
