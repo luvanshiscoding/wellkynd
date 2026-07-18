@@ -354,9 +354,15 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
   const cityOptions = isIndia ? (INDIAN_CITIES_BY_STATE[address.state] ?? []) : [];
 
   return (
-    <div className="space-y-4">
-      {/* Keyboard: submit on Enter within any field */}
-      <div onKeyDown={(e) => { if (e.key === "Enter" && (e.target as HTMLElement).tagName !== "TEXTAREA") { e.preventDefault(); handleSubmit(e); } }} className="space-y-4">
+    <div
+      className="space-y-4"
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && (e.target as HTMLElement).tagName !== "TEXTAREA") {
+          e.preventDefault();
+          handleSubmit(e);
+        }
+      }}
+    >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <label className="flex-1">
           <span className="mb-1 block text-xs font-medium uppercase tracking-widest text-muted-foreground">
