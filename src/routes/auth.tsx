@@ -343,7 +343,22 @@ function AuthPage() {
       setError(error instanceof Error ? error.message : "Could not start Google sign in.");
       return;
     }
-    if (data?.url) window.location.href = data.url;
+    if (data?.url) {
+      // Break out of the Lovable preview iframe so Google's OAuth page
+      // (which blocks framing) loads at the top level. Falls back to same-tab
+      // navigation when we're already top-level or cross-origin access is denied.
+      try {
+        if (window.top && window.top !== window.self) {
+          window.top.location.href = data.url;
+          return;
+        }
+      } catch {
+        // Cross-origin access to window.top denied — open in a new tab instead.
+        const win = window.open(data.url, "_blank", "noopener,noreferrer");
+        if (win) return;
+      }
+      window.location.href = data.url;
+    }
   }
 
   return (
