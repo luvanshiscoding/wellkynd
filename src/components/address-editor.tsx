@@ -8,7 +8,7 @@ import {
   parseAddressToParts,
   composeAddress,
 } from "@/lib/addresses";
-import { COUNTRIES, INDIAN_CITIES_BY_STATE, INDIAN_STATES, countryNameToCode } from "@/lib/regions";
+import { COUNTRIES, INDIAN_CITIES_BY_STATE, INDIAN_STATES, countryNameToCode, formatPhoneByCountry } from "@/lib/regions";
 
 declare global {
   interface Window {
@@ -95,9 +95,12 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
     };
   }, [address.postal_code, isIndia]);
 
-  // Load Google Maps JS (Places library) for area autocomplete
+  // Load Google Maps JS (Places library) for area autocomplete — prefer connector key
   useEffect(() => {
-    const key = import.meta.env.VITE_GOOGLE_MAPS_BROWSER_KEY as string | undefined;
+    const key =
+      (import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY as string | undefined) ||
+      (import.meta.env.VITE_GOOGLE_MAPS_BROWSER_KEY as string | undefined);
+    const tracking = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_TRACKING_ID as string | undefined;
     if (!key) return;
     if (window.google?.maps?.importLibrary) {
       setMapsReady(true);
@@ -110,7 +113,9 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
     s.async = true;
     s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(
       key,
-    )}&libraries=places&loading=async&callback=initGoogleMapsAddress`;
+    )}&libraries=places&loading=async&callback=initGoogleMapsAddress${
+      tracking ? `&channel=${encodeURIComponent(tracking)}` : ""
+    }`;
     document.head.appendChild(s);
   }, []);
 
@@ -212,7 +217,22 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Recipient name" value={address.full_name} onChange={(v) => setAddress({ ...address, full_name: v })} required />
-        <Field label="Phone (for delivery)" type="tel" value={address.phone} onChange={(v) => setAddress({ ...address, phone: v })} required />
+        <label className="block text-sm">
+          <span className="mb-1 block text-xs font-medium uppercase tracking-widest text-muted-foreground">Phone (for delivery)</span>
+          <div className="flex items-stretch overflow-hidden rounded-full ring-1 ring-border focus-within:ring-2 focus-within:ring-primary">
+            <span className="inline-flex items-center bg-muted px-3 text-sm text-muted-foreground">
+              {COUNTRIES.find((c) => c.name === address.country)?.dial ?? "+"}
+            </span>
+            <input
+              type="tel"
+              inputMode="tel"
+              value={address.phone}
+              onChange={(e) => setAddress({ ...address, phone: formatPhoneByCountry(e.target.value, address.country) })}
+              required
+              className="w-full bg-background px-3 py-2.5 text-sm outline-none"
+            />
+          </div>
+        </label>
         <Field label="Flat / House no / Building name" value={parts.house_no} onChange={(v) => setParts({ ...parts, house_no: v })} required />
         <Field label="Floor (optional)" value={parts.floor} onChange={(v) => setParts({ ...parts, floor: v })} />
         <div className="sm:col-span-2">
