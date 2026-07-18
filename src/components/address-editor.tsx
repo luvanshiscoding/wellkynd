@@ -57,7 +57,6 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
   const [error, setError] = useState<string | null>(null);
   const [mapNote, setMapNote] = useState<string>(initial ? summarizeAddress(initial as Address) : "");
   const [locating, setLocating] = useState(false);
-  const [pinLookup, setPinLookup] = useState(false);
   const [mapsReady, setMapsReady] = useState(false);
 
   const acRef = useRef<HTMLDivElement | null>(null);
@@ -276,45 +275,36 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
     );
   }
 
-  // Autofill city/state from PIN code once user types a valid-looking one
-  async function lookupPincode(pincode: string) {
-    const clean = pincode.trim();
-    if (!clean) return;
+  // Verify that postal code actually matches selected city/state/country before saving.
+  async function verifyPincode(): Promise<string | null> {
     const cc = countryNameToCode(address.country);
-    // India PINs are 6 digits; for other countries, run when >=4 chars.
-    const looksValid = cc === "IN" ? /^\d{6}$/.test(clean) : clean.length >= 4;
-    if (!looksValid) return;
-    setPinLookup(true);
+    const clean = address.postal_code.trim();
+    if (!clean) return "Please enter a postal code.";
+    if (cc === "IN" && !/^\d{6}$/.test(clean)) return "Indian PIN codes must be 6 digits.";
     try {
       const r = await doPincodeGeocode({ data: { pincode: clean, country: cc } });
-      if (r.parts && Object.keys(r.parts).length) {
-        const resolved = extractVerifiedGoogleAddress(r.parts);
-        setAddress((a) => ({
-          ...a,
-          city: resolved.city || a.city,
-          state: resolved.state || a.state,
-          country: resolved.country || a.country,
-          latitude: a.latitude ?? r.lat ?? null,
-          longitude: a.longitude ?? r.lng ?? null,
-        }));
-        if (r.formatted) setMapNote((n) => n || r.formatted);
-        if (r.lat != null && r.lng != null && mapRef.current && markerRef.current) {
-          const pos = { lat: r.lat, lng: r.lng };
-          mapRef.current.setCenter(pos);
-          mapRef.current.setZoom(14);
-          markerRef.current.setPosition(pos);
-        }
-        setError(null);
-      } else {
-        setError("We couldn't find that postal code. Check it and try again, or select the city manually.");
+      if (!r.parts || Object.keys(r.parts).length === 0) {
+        return "That postal code doesn't match any known location. Please check it.";
       }
+      const resolved = extractVerifiedGoogleAddress(r.parts);
+      const norm = (s: string) => s.trim().toLowerCase();
+      if (resolved.country && norm(resolved.country) !== norm(address.country)) {
+        return `Postal code ${clean} belongs to ${resolved.country}, not ${address.country}.`;
+      }
+      if (cc === "IN" && resolved.state && norm(resolved.state) !== norm(address.state)) {
+        return `Postal code ${clean} is in ${resolved.state}, not ${address.state}. Please correct the state or the PIN.`;
+      }
+      // Persist the resolved lat/lng so the saved address is geocoded.
+      if (r.lat != null && r.lng != null && (address.latitude == null || address.longitude == null)) {
+        setAddress((a) => ({ ...a, latitude: r.lat ?? a.latitude, longitude: r.lng ?? a.longitude }));
+      }
+      return null;
     } catch (err) {
-      console.warn("pincode lookup failed", err);
-      setError(err instanceof Error ? err.message : "Postal-code lookup failed. Please try again.");
-    } finally {
-      setPinLookup(false);
+      console.warn("pincode verify failed", err);
+      return err instanceof Error ? err.message : "Couldn't verify postal code. Please try again.";
     }
   }
+
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -339,10 +329,16 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
       return;
     }
 
+    setBusy(true);
+    const pinError = await verifyPincode();
+    if (pinError) {
+      setError(pinError);
+      setBusy(false);
+      return;
+    }
+
     const composed = composeAddress(address, parts);
     const finalLabel = (label === "Other" ? customLabel.trim() : label) || "Home";
-
-    setBusy(true);
     try {
       await onSave({
         ...composed,
@@ -419,10 +415,9 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
           <Field label="Nearby landmark (optional)" value={parts.landmark} onChange={(v) => setParts({ ...parts, landmark: v })} />
         </div>
         <Field
-          label={`Postal code${pinLookup ? " (looking up…)" : ""}`}
+          label="Postal code"
           value={address.postal_code}
           onChange={(v) => setAddress({ ...address, postal_code: v })}
-          onBlur={(v) => void lookupPincode(v)}
           required
         />
         <Field
@@ -436,7 +431,7 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
           <Select
             label="State"
             value={address.state}
-            onChange={(v) => setAddress({ ...address, state: v })}
+            onChange={(v) => setAddress((a) => ({ ...a, state: v, city: "" }))}
             options={INDIAN_STATES}
             placeholder="Select state"
             required
@@ -447,7 +442,9 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
         <Select
           label="Country"
           value={address.country}
-          onChange={(v) => setAddress({ ...address, country: v })}
+          onChange={(v) =>
+            setAddress((a) => ({ ...a, country: v, state: "", city: "" }))
+          }
           options={COUNTRIES.map((c) => c.name)}
           required
         />
