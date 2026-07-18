@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCart } from "@/lib/cart";
 import { formatINR } from "@/lib/products";
 import { createRazorpayOrder, verifyRazorpayPayment } from "@/lib/razorpay.functions";
-import { RAZORPAY_KEY_ID } from "@/lib/razorpay-config";
 import { buildOrderLines, saveOrder } from "@/lib/orders";
 import { persistPaidOrder } from "@/lib/admin.functions";
 import { AddressBook } from "@/components/address-book";
@@ -74,7 +73,9 @@ function CheckoutPage() {
       const order = await createOrder({ data: { items } });
 
       const rz = new window.Razorpay({
-        key: RAZORPAY_KEY_ID,
+        // Use the key ID from the same server-side key pair that created the
+        // Razorpay order and will verify its signature.
+        key: order.keyId,
         amount: order.amount,
         currency: order.currency,
         order_id: order.orderId,
@@ -135,6 +136,7 @@ function CheckoutPage() {
             setError(
               `Payment verification failed: ${msg}. Your payment ID is ${response.razorpay_payment_id}. If you were charged, please contact us with this ID.`,
             );
+            setLoading(false);
           }
         },
         modal: { ondismiss: () => setLoading(false) },
