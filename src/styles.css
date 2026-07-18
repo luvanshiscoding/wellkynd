@@ -68,6 +68,7 @@
 }
 
 :root {
+  color-scheme: light;
   --radius: 0.75rem;
   --background: #FDF8F3;      /* light cream */
   --foreground: #4A2C2A;      /* dark brown */
