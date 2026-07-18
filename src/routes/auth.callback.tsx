@@ -32,12 +32,25 @@ function CallbackPage() {
       sessionStorage.removeItem("pt.auth.next");
     } catch {}
 
+    const finish = (session: unknown) => {
+      // If this page is running inside the Google-OAuth popup opened from
+      // /auth, the opener already receives the SIGNED_IN broadcast from
+      // supabase-js — just close the popup and let the opener navigate.
+      try {
+        if (session && window.opener && window.opener !== window) {
+          window.close();
+          return;
+        }
+      } catch {}
+      void navigate({ to: target, replace: true });
+    };
+
     let cancelled = false;
     const check = async () => {
       const { data } = await supabase.auth.getSession();
       if (cancelled) return;
       if (data.session) {
-        void navigate({ to: target, replace: true });
+        finish(data.session);
         return true;
       }
       return false;
@@ -49,7 +62,7 @@ function CallbackPage() {
         if (cancelled) return;
         if (s) {
           sub.subscription.unsubscribe();
-          void navigate({ to: target, replace: true });
+          finish(s);
         }
       });
       setTimeout(() => {
