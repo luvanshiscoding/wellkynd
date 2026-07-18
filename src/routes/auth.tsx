@@ -344,20 +344,29 @@ function AuthPage() {
       return;
     }
     if (data?.url) {
-      // Break out of the Lovable preview iframe so Google's OAuth page
-      // (which blocks framing) loads at the top level. Falls back to same-tab
-      // navigation when we're already top-level or cross-origin access is denied.
-      try {
-        if (window.top && window.top !== window.self) {
-          window.top.location.href = data.url;
-          return;
-        }
-      } catch {
-        // Cross-origin access to window.top denied — open in a new tab instead.
-        const win = window.open(data.url, "_blank", "noopener,noreferrer");
-        if (win) return;
+      // Google's OAuth page blocks being loaded inside an iframe (the Lovable
+      // preview). Open it in a popup window; supabase-js on this same origin
+      // will pick up the session from localStorage via onAuthStateChange and
+      // this tab will navigate to `target` automatically.
+      const w = 480;
+      const h = 640;
+      const left = window.screenX + Math.max(0, (window.outerWidth - w) / 2);
+      const top = window.screenY + Math.max(0, (window.outerHeight - h) / 2);
+      const popup = window.open(
+        data.url,
+        "pt-google-oauth",
+        `width=${w},height=${h},left=${left},top=${top},noopener=no,noreferrer=no`,
+      );
+      if (!popup) {
+        // Popup blocked — fall back to top-level navigation.
+        try {
+          if (window.top && window.top !== window.self) {
+            window.top.location.href = data.url;
+            return;
+          }
+        } catch {}
+        window.location.href = data.url;
       }
-      window.location.href = data.url;
     }
   }
 
