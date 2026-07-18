@@ -348,6 +348,7 @@ export type Database = {
           is_admin: boolean
         }[]
       }
+      bootstrap_first_admin: { Args: { _email: string }; Returns: string }
       decrement_product_stock: {
         Args: { _qty: number; _slug: string }
         Returns: undefined
