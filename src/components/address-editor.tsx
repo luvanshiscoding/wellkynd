@@ -272,9 +272,13 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
           mapRef.current.setZoom(14);
           markerRef.current.setPosition(pos);
         }
+        setError(null);
+      } else {
+        setError("We couldn't find that postal code. Check it and try again, or select the city manually.");
       }
     } catch (err) {
       console.warn("pincode lookup failed", err);
+      setError(err instanceof Error ? err.message : "Postal-code lookup failed. Please try again.");
     } finally {
       setPinLookup(false);
     }
