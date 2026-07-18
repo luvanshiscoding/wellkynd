@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { MapPin, LocateFixed } from "lucide-react";
-import { reverseGeocode, geocodeByPincode } from "@/lib/geocode.functions";
+import { reverseGeocode } from "@/lib/geocode.functions";
 import {
   type Address,
   type AddressBookEntry,
@@ -34,7 +34,6 @@ const LABEL_OPTIONS = ["Home", "Work", "Other"];
 
 export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }: Props) {
   const doReverseGeocode = useServerFn(reverseGeocode);
-  const doPincodeGeocode = useServerFn(geocodeByPincode);
 
   const seedFullName = initial?.full_name || defaults?.full_name || "";
   const seedPhone = initial?.phone || defaults?.phone || "";
@@ -275,49 +274,6 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
     );
   }
 
-  // Verify that postal code actually matches selected city/state/country before saving.
-  async function verifyPincode(): Promise<string | null> {
-    const cc = countryNameToCode(address.country);
-    const clean = address.postal_code.trim();
-    if (!clean) return "Please enter a postal code.";
-    if (cc === "IN" && !/^\d{6}$/.test(clean)) return "Indian PIN codes must be 6 digits.";
-    try {
-      const r = await doPincodeGeocode({ data: { pincode: clean, country: cc } });
-      if (!r.parts || Object.keys(r.parts).length === 0) {
-        return "That postal code doesn't match any known location. Please check it.";
-      }
-      const resolved = extractVerifiedGoogleAddress(r.parts);
-      const norm = (s: string) =>
-        s
-          .trim()
-          .toLowerCase()
-          .replace(/\b(national capital territory of|state of|union territory of|ut of|nct of|nct)\b/g, "")
-          .replace(/[^a-z0-9]+/g, " ")
-          .trim();
-      const stateMatches = (a: string, b: string) => {
-        const na = norm(a);
-        const nb = norm(b);
-        if (!na || !nb) return true;
-        return na === nb || na.includes(nb) || nb.includes(na);
-      };
-      if (resolved.country && norm(resolved.country) !== norm(address.country)) {
-        return `Postal code ${clean} belongs to ${resolved.country}, not ${address.country}.`;
-      }
-      if (cc === "IN" && resolved.state && !stateMatches(resolved.state, address.state)) {
-        return `Postal code ${clean} is in ${resolved.state}, not ${address.state}. Please correct the state or the PIN.`;
-      }
-      // Persist the resolved lat/lng so the saved address is geocoded.
-      if (r.lat != null && r.lng != null && (address.latitude == null || address.longitude == null)) {
-        setAddress((a) => ({ ...a, latitude: r.lat ?? a.latitude, longitude: r.lng ?? a.longitude }));
-      }
-      return null;
-    } catch (err) {
-      console.warn("pincode verify failed", err);
-      return err instanceof Error ? err.message : "Couldn't verify postal code. Please try again.";
-    }
-  }
-
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -342,13 +298,6 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
     }
 
     setBusy(true);
-    const pinError = await verifyPincode();
-    if (pinError) {
-      setError(pinError);
-      setBusy(false);
-      return;
-    }
-
     const composed = composeAddress(address, parts);
     const finalLabel = (label === "Other" ? customLabel.trim() : label) || "Home";
     try {
