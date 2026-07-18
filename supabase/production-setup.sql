@@ -88,7 +88,7 @@ alter table public.orders add column if not exists order_number bigserial;
 alter table public.orders add column if not exists status_history jsonb not null default '[]'::jsonb;
 create unique index if not exists orders_order_number_key on public.orders(order_number);
 create index if not exists orders_user_id_created_at_idx on public.orders(user_id, created_at desc);
-grant select, insert on public.orders to authenticated;
+grant select, insert, update on public.orders to authenticated;
 grant all on public.orders to service_role;
 alter table public.orders enable row level security;
 drop policy if exists "Users read own orders" on public.orders;
@@ -130,6 +130,17 @@ create policy "Anyone can read product overrides" on public.product_overrides fo
 drop policy if exists "Admins upsert product overrides" on public.product_overrides;
 create policy "Admins upsert product overrides" on public.product_overrides for all to authenticated using (public.has_role(auth.uid(), 'admin')) with check (public.has_role(auth.uid(), 'admin'));
 
+create or replace function public.decrement_product_stock(_slug text, _qty integer)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  update public.product_overrides
+  set stock = greatest(0, stock - greatest(_qty, 0)), updated_at = now()
+  where slug = _slug and stock is not null;
+end;
+$$;
+revoke all on function public.decrement_product_stock(text, integer) from public, anon, authenticated;
+grant execute on function public.decrement_product_stock(text, integer) to service_role;
+
 create table if not exists public.feedback (
   id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete set null,
   name text not null, email text not null, phone text, message text not null, is_read boolean not null default false,
@@ -160,6 +171,21 @@ drop policy if exists "Anyone can subscribe" on public.newsletter_subscribers;
 create policy "Anyone can subscribe" on public.newsletter_subscribers for insert to anon, authenticated with check (true);
 drop policy if exists "Admins can view subscribers" on public.newsletter_subscribers;
 create policy "Admins can view subscribers" on public.newsletter_subscribers for select to authenticated using (public.has_role(auth.uid(), 'admin'));
+drop policy if exists "Admins can update subscribers" on public.newsletter_subscribers;
+create policy "Admins can update subscribers" on public.newsletter_subscribers for update to authenticated using (public.has_role(auth.uid(), 'admin')) with check (public.has_role(auth.uid(), 'admin'));
+drop policy if exists "Admins can delete subscribers" on public.newsletter_subscribers;
+create policy "Admins can delete subscribers" on public.newsletter_subscribers for delete to authenticated using (public.has_role(auth.uid(), 'admin'));
+
+drop trigger if exists profiles_updated_at on public.profiles;
+create trigger profiles_updated_at before update on public.profiles for each row execute function public.set_updated_at();
+drop trigger if exists addresses_updated_at on public.addresses;
+create trigger addresses_updated_at before update on public.addresses for each row execute function public.set_updated_at();
+drop trigger if exists user_carts_updated_at on public.user_carts;
+create trigger user_carts_updated_at before update on public.user_carts for each row execute function public.set_updated_at();
+drop trigger if exists trg_orders_updated_at on public.orders;
+create trigger trg_orders_updated_at before update on public.orders for each row execute function public.set_updated_at();
+drop trigger if exists trg_product_overrides_updated_at on public.product_overrides;
+create trigger trg_product_overrides_updated_at before update on public.product_overrides for each row execute function public.set_updated_at();
 
 drop policy if exists "Admins view all profiles" on public.profiles;
 create policy "Admins view all profiles" on public.profiles for select to authenticated using (public.has_role(auth.uid(), 'admin'));
