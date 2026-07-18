@@ -95,7 +95,7 @@ export const persistPaidOrder = createServerFn({ method: "POST" })
     const total = subtotal + shipping;
 
     const { supabase, userId, claims } = context;
-    const { error } = await supabase.from("orders").insert({
+    const { data: savedOrder, error } = await supabase.from("orders").insert({
       user_id: userId,
       razorpay_order_id: data.razorpay_order_id,
       razorpay_payment_id: data.razorpay_payment_id,
@@ -107,7 +107,7 @@ export const persistPaidOrder = createServerFn({ method: "POST" })
       items: data.items,
       address: data.address,
       customer_email: (claims as { email?: string } | null)?.email ?? null,
-    });
+    }).select("id, order_number").single();
     const isDuplicate = error && error.message.includes("duplicate");
     if (error && !isDuplicate) throw new Error(error.message);
 
@@ -127,7 +127,17 @@ export const persistPaidOrder = createServerFn({ method: "POST" })
         console.error("stock decrement error", e);
       }
     }
-    return { ok: true };
+    if (isDuplicate) {
+      const { data: existing, error: existingError } = await supabase
+        .from("orders")
+        .select("id, order_number")
+        .eq("razorpay_order_id", data.razorpay_order_id)
+        .eq("user_id", userId)
+        .single();
+      if (existingError) throw new Error(existingError.message);
+      return { ok: true, order: existing };
+    }
+    return { ok: true, order: savedOrder };
   });
 
 // --- Admin only ---
