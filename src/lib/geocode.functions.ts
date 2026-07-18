@@ -33,3 +33,40 @@ export const reverseGeocode = createServerFn({ method: "POST" })
     }
     return { formatted: top.formatted_address ?? "", parts };
   });
+
+export const geocodeByPincode = createServerFn({ method: "POST" })
+  .inputValidator((data) =>
+    z.object({ pincode: z.string().min(3).max(12), country: z.string().default("IN") }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    const gKey = process.env.GOOGLE_MAPS_API_KEY;
+    if (!gKey) throw new Error("Google Maps not configured");
+    const components = `postal_code:${data.pincode}|country:${data.country}`;
+    const res = await fetch(
+      `https://maps.googleapis.com/maps/api/geocode/json?components=${encodeURIComponent(components)}&key=${encodeURIComponent(gKey)}`,
+    );
+    if (!res.ok) throw new Error(`Geocoding failed [${res.status}]`);
+    const json = (await res.json()) as {
+      status: string;
+      results?: Array<{
+        formatted_address?: string;
+        geometry?: { location?: { lat: number; lng: number } };
+        address_components?: Array<{ long_name: string; short_name: string; types: string[] }>;
+      }>;
+    };
+    if (json.status !== "OK" || !json.results?.length) {
+      return { formatted: "", parts: {} as Record<string, string>, lat: null as number | null, lng: null as number | null };
+    }
+    const top = json.results[0];
+    const parts: Record<string, string> = {};
+    for (const c of top.address_components ?? []) {
+      for (const t of c.types) parts[t] = c.long_name;
+    }
+    return {
+      formatted: top.formatted_address ?? "",
+      parts,
+      lat: top.geometry?.location?.lat ?? null,
+      lng: top.geometry?.location?.lng ?? null,
+    };
+  });
+

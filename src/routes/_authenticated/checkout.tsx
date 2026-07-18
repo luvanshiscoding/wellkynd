@@ -62,10 +62,7 @@ function CheckoutPage() {
       setError("Please pick or add a delivery address.");
       return;
     }
-    if (selected.latitude == null || selected.longitude == null) {
-      setError("This saved address is missing a map pin. Please edit it and re-pin the location on the map.");
-      return;
-    }
+
 
     setLoading(true);
     try {
