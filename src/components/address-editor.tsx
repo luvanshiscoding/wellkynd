@@ -1,26 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
-import { MapPin, LocateFixed } from "lucide-react";
-import { reverseGeocode } from "@/lib/geocode.functions";
+import { useState } from "react";
 import {
   type Address,
   type AddressBookEntry,
   type LocalParts,
   EMPTY_ADDRESS,
   EMPTY_PARTS,
-  extractVerifiedGoogleAddress,
   parseAddressToParts,
   composeAddress,
-  summarizeAddress,
 } from "@/lib/addresses";
 import { COUNTRIES, INDIAN_CITIES_BY_STATE, INDIAN_STATES, countryNameToCode } from "@/lib/regions";
-
-declare global {
-  interface Window {
-    google?: any;
-    initGoogleMapsAddress?: () => void;
-  }
-}
 
 type Props = {
   initial?: Partial<AddressBookEntry> | null;
@@ -33,8 +21,6 @@ type Props = {
 const LABEL_OPTIONS = ["Home", "Work", "Other"];
 
 export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }: Props) {
-  const doReverseGeocode = useServerFn(reverseGeocode);
-
   const seedFullName = initial?.full_name || defaults?.full_name || "";
   const seedPhone = initial?.phone || defaults?.phone || "";
 
@@ -54,224 +40,42 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
   const [isDefault, setIsDefault] = useState<boolean>(Boolean(initial?.is_default));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [mapNote, setMapNote] = useState<string>(initial ? summarizeAddress(initial as Address) : "");
-  const [locating, setLocating] = useState(false);
-  const [mapsReady, setMapsReady] = useState(false);
+  const [pinLookupNote, setPinLookupNote] = useState<string>("");
+  const [pinLoading, setPinLoading] = useState(false);
 
-  const acRef = useRef<HTMLDivElement | null>(null);
-  const mapDivRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<any>(null);
-  const markerRef = useRef<any>(null);
+  const isIndia = countryNameToCode(address.country) === "IN";
+  const cityOptions = isIndia ? (INDIAN_CITIES_BY_STATE[address.state] ?? []) : [];
 
-  // Load Maps JS + Places
-  useEffect(() => {
-    const key = import.meta.env.VITE_GOOGLE_MAPS_BROWSER_KEY as string | undefined;
-    const tracking = import.meta.env.VITE_GOOGLE_MAPS_TRACKING_ID as string | undefined;
-    if (!key) return;
-    if (window.google?.maps?.importLibrary) {
-      setMapsReady(true);
+  async function lookupPin(pin: string) {
+    const clean = pin.trim();
+    if (!isIndia || !/^\d{6}$/.test(clean)) {
+      setPinLookupNote("");
       return;
     }
-    if (document.getElementById("gmaps-js")) return;
-    window.initGoogleMapsAddress = () => setMapsReady(true);
-    const s = document.createElement("script");
-    s.id = "gmaps-js";
-    s.async = true;
-    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(
-      key,
-    )}&libraries=places&loading=async&callback=initGoogleMapsAddress${
-      tracking ? `&channel=${encodeURIComponent(tracking)}` : ""
-    }`;
-    document.head.appendChild(s);
-  }, []);
-
-  const applyResolvedAddress = useCallback((gp: Record<string, string>, formatted: string) => {
-    const resolved = extractVerifiedGoogleAddress(gp);
-    setParts((p) => ({ ...p, area: resolved.area || p.area }));
-    setAddress((a) => ({
-      ...a,
-      city: resolved.city || a.city,
-      state: resolved.state || a.state,
-      postal_code: resolved.postal_code || a.postal_code,
-      country: resolved.country || a.country,
-    }));
-    setMapNote(formatted);
-  }, []);
-
-  const reverseGeocodeInBrowser = useCallback(async (lat: number, lng: number) => {
-    if (!window.google?.maps?.importLibrary) return false;
-
-    const { Geocoder } = await window.google.maps.importLibrary("geocoding");
-    const response = await new Geocoder().geocode({ location: { lat, lng } });
-    const result = response.results?.[0];
-    if (!result) return false;
-
-    const gp: Record<string, string> = {};
-    for (const component of result.address_components ?? []) {
-      for (const type of component.types ?? []) {
-        gp[type] = component.long_name ?? component.short_name ?? "";
+    setPinLoading(true);
+    setPinLookupNote("");
+    try {
+      const res = await fetch(`https://api.postalpincode.in/pincode/${clean}`);
+      const json = await res.json();
+      const entry = Array.isArray(json) ? json[0] : null;
+      const office = entry?.PostOffice?.[0];
+      if (entry?.Status === "Success" && office) {
+        const city = office.District || office.Block || "";
+        const state = office.State || "";
+        setAddress((a) => ({
+          ...a,
+          city: a.city || city,
+          state: a.state || state,
+        }));
+        setPinLookupNote(`Detected: ${city}, ${state}. Edit if needed.`);
+      } else {
+        setPinLookupNote("Couldn't find this PIN — enter city and state manually.");
       }
+    } catch {
+      setPinLookupNote("PIN lookup unavailable — enter city and state manually.");
+    } finally {
+      setPinLoading(false);
     }
-    applyResolvedAddress(gp, result.formatted_address ?? "");
-    return Object.keys(gp).length > 0;
-  }, [applyResolvedAddress]);
-
-  const applyReverse = useCallback(
-    async (lat: number, lng: number, fallbackFormatted = "") => {
-      setAddress((a) => ({ ...a, latitude: lat, longitude: lng }));
-      let serverError: unknown = null;
-      try {
-        const r = await doReverseGeocode({ data: { lat, lng } });
-        if (r.parts && Object.keys(r.parts).length > 0) {
-          applyResolvedAddress(r.parts, r.formatted || fallbackFormatted);
-          return true;
-        }
-      } catch (err) {
-        console.warn("reverse geocode failed", err);
-        serverError = err;
-      }
-      try {
-        if (await reverseGeocodeInBrowser(lat, lng)) return true;
-      } catch (browserError) {
-        console.warn("browser reverse geocode failed", browserError);
-      }
-      if (fallbackFormatted) setMapNote(fallbackFormatted);
-      if (serverError instanceof Error) throw serverError;
-      return false;
-    },
-    [applyResolvedAddress, doReverseGeocode, reverseGeocodeInBrowser],
-  );
-
-  // Mount autocomplete
-  useEffect(() => {
-    if (!mapsReady || !acRef.current) return;
-    let el: any;
-    let cancelled = false;
-    (async () => {
-      try {
-        const places = await window.google.maps.importLibrary("places");
-        if (cancelled || !acRef.current) return;
-        el = new places.PlaceAutocompleteElement();
-        el.style.width = "100%";
-        acRef.current.innerHTML = "";
-        acRef.current.appendChild(el);
-        el.addEventListener("gmp-select", async (e: any) => {
-          const placeRaw = e?.placePrediction?.toPlace?.() ?? e?.place;
-          if (!placeRaw) return;
-          await placeRaw.fetchFields({ fields: ["addressComponents", "formattedAddress", "location"] });
-          const gp: Record<string, string> = {};
-          for (const c of placeRaw.addressComponents ?? []) {
-            for (const t of c.types ?? []) gp[t] = c.longText ?? c.shortText ?? "";
-          }
-          const formatted = placeRaw.formattedAddress ?? "";
-          const loc = placeRaw.location;
-          if (loc) {
-            const lat = typeof loc.lat === "function" ? loc.lat() : loc.lat;
-            const lng = typeof loc.lng === "function" ? loc.lng() : loc.lng;
-            const pos = { lat, lng };
-            if (mapRef.current && markerRef.current) {
-              mapRef.current.setCenter(pos);
-              mapRef.current.setZoom(17);
-              markerRef.current.setPosition(pos);
-            }
-            setAddress((a) => ({ ...a, latitude: lat, longitude: lng }));
-            applyResolvedAddress(gp, formatted);
-          } else {
-            applyResolvedAddress(gp, formatted);
-          }
-        });
-      } catch (err) {
-        console.warn("Google Maps autocomplete failed", err);
-      }
-    })();
-    return () => {
-      cancelled = true;
-      if (el && el.parentNode) el.parentNode.removeChild(el);
-    };
-  }, [mapsReady, applyResolvedAddress]);
-
-  // Init map
-  useEffect(() => {
-    if (!mapsReady || !mapDivRef.current || mapRef.current) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const mapsLib: any = await window.google.maps.importLibrary("maps");
-        if (cancelled || !mapDivRef.current) return;
-        const hasInitial = address.latitude != null && address.longitude != null;
-        const start = hasInitial
-          ? { lat: address.latitude as number, lng: address.longitude as number }
-          : { lat: 20.5937, lng: 78.9629 };
-        const map = new mapsLib.Map(mapDivRef.current, {
-          center: start,
-          zoom: hasInitial ? 17 : 5,
-          disableDefaultUI: true,
-          zoomControl: true,
-          clickableIcons: false,
-        });
-        const marker = new window.google.maps.Marker({ position: start, map, draggable: true });
-        mapRef.current = map;
-        markerRef.current = marker;
-
-        marker.addListener("dragend", () => {
-          const p = marker.getPosition();
-          if (p) void applyReverse(p.lat(), p.lng());
-        });
-        map.addListener("click", (e: any) => {
-          if (!e.latLng) return;
-          marker.setPosition(e.latLng);
-          void applyReverse(e.latLng.lat(), e.latLng.lng());
-        });
-      } catch (err) {
-        console.warn("Map init failed", err);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [mapsReady, applyReverse, address.latitude, address.longitude]);
-
-  function useMyLocation() {
-    if (!navigator.geolocation) {
-      setError("Location isn't available in this browser.");
-      return;
-    }
-    setError(null);
-    setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        if (mapRef.current && markerRef.current) {
-          mapRef.current.setCenter(p);
-          mapRef.current.setZoom(17);
-          markerRef.current.setPosition(p);
-        }
-        try {
-          const filled = await applyReverse(p.lat, p.lng);
-          setError(filled ? null : "Google Maps didn't return an address for this spot. Move the pin slightly and try again, or fill the fields manually.");
-        } catch (err) {
-          console.warn(err);
-          const msg = err instanceof Error ? err.message : String(err);
-          if (/enable Billing/i.test(msg)) {
-            setError("Google Maps rejected the request because billing isn't enabled on the Google Cloud project. Enable billing at https://console.cloud.google.com/project/_/billing/enable and try again. You can still enter the address manually.");
-          } else if (/REQUEST_DENIED|API key|referer/i.test(msg)) {
-            setError("Google Maps rejected the server key (" + msg + "). Check your GMAPS_KEY restrictions — Application restrictions must be 'None' and Geocoding API must be enabled.");
-          } else {
-            setError(msg || "Couldn't autofill this location. Please try again.");
-          }
-        }
-        setLocating(false);
-      },
-      (err) => {
-        setLocating(false);
-        setError(
-          err.code === err.PERMISSION_DENIED
-            ? "Location permission denied. You can still search, drag the pin, or type your address manually."
-            : "Couldn't fetch your location. You can enter the address manually.",
-        );
-      },
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -303,8 +107,8 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
     try {
       await onSave({
         ...composed,
-        latitude: address.latitude ?? null,
-        longitude: address.longitude ?? null,
+        latitude: null,
+        longitude: null,
         label: finalLabel,
         is_default: isDefault,
       });
@@ -315,55 +119,8 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
     }
   }
 
-  const isIndia = countryNameToCode(address.country) === "IN";
-  const cityOptions = isIndia ? (INDIAN_CITIES_BY_STATE[address.state] ?? []) : [];
-
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <label className="flex-1">
-          <span className="mb-1 block text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            Search location
-          </span>
-          <div
-            ref={acRef}
-            className="rounded-full bg-background text-foreground ring-1 ring-border [&_gmp-place-autocomplete]:w-full [&_input]:!w-full [&_input]:!rounded-full [&_input]:!border-0 [&_input]:!bg-background [&_input]:!px-4 [&_input]:!py-2.5 [&_input]:!text-sm [&_input]:!text-foreground [&_input]:!outline-none [&_input]:placeholder:!text-muted-foreground"
-          />
-          {!mapsReady ? (
-            <span className="mt-1 block text-[10px] text-muted-foreground">Loading map…</span>
-          ) : null}
-        </label>
-        <button
-          type="button"
-          onClick={useMyLocation}
-          disabled={locating}
-          className="inline-flex h-11 items-center justify-center gap-2 self-end rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)] disabled:opacity-60"
-        >
-          <LocateFixed className="size-4" />
-          {locating ? "Locating…" : "Use my location"}
-        </button>
-      </div>
-
-      <div className="relative overflow-hidden rounded-2xl ring-1 ring-border">
-        <div ref={mapDivRef} className="h-64 w-full bg-muted" />
-        {!mapsReady ? (
-          <div className="absolute inset-0 flex items-center justify-center text-xs text-muted-foreground">
-            Loading map…
-          </div>
-        ) : null}
-      </div>
-
-      {mapNote ? (
-        <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-          <MapPin className="mt-0.5 size-3.5 shrink-0 text-primary" />
-          <span>Pinned: {mapNote}</span>
-        </p>
-      ) : (
-        <p className="text-xs text-muted-foreground">
-          Tap "Use my location", search a place, drop the pin, or just type the address in below.
-        </p>
-      )}
-
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Recipient name" value={address.full_name} onChange={(v) => setAddress({ ...address, full_name: v })} required />
         <Field label="Phone (for delivery)" type="tel" value={address.phone} onChange={(v) => setAddress({ ...address, phone: v })} required />
@@ -375,12 +132,22 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
         <div className="sm:col-span-2">
           <Field label="Nearby landmark (optional)" value={parts.landmark} onChange={(v) => setParts({ ...parts, landmark: v })} />
         </div>
-        <Field
-          label="Postal code"
-          value={address.postal_code}
-          onChange={(v) => setAddress({ ...address, postal_code: v })}
-          required
-        />
+        <div>
+          <Field
+            label={isIndia ? "Postal code (PIN)" : "Postal code"}
+            value={address.postal_code}
+            onChange={(v) => setAddress({ ...address, postal_code: v })}
+            onBlur={(v) => lookupPin(v)}
+            required
+          />
+          {pinLoading ? (
+            <p className="mt-1 text-[11px] text-muted-foreground">Looking up PIN…</p>
+          ) : pinLookupNote ? (
+            <p className="mt-1 text-[11px] text-muted-foreground">{pinLookupNote}</p>
+          ) : isIndia ? (
+            <p className="mt-1 text-[11px] text-muted-foreground">We'll autofill city and state after you enter a 6-digit PIN.</p>
+          ) : null}
+        </div>
         <Field
           label="City"
           value={address.city}
