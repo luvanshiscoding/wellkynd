@@ -455,14 +455,16 @@ function AuthPage() {
           >
             {loading ? "Please wait…" : signup ? "Create account" : "Sign in"}
           </button>
-          <button
-            type="button"
-            onClick={handleSendOtp}
-            disabled={loading}
-            className="w-full text-center text-xs text-muted-foreground hover:text-foreground disabled:opacity-60"
-          >
-            Email me a code instead
-          </button>
+          {!signup ? (
+            <button
+              type="button"
+              onClick={handleSendOtp}
+              disabled={loading}
+              className="w-full text-center text-xs text-muted-foreground hover:text-foreground disabled:opacity-60"
+            >
+              Email me a code instead
+            </button>
+          ) : null}
         </form>
       ) : (
         <form onSubmit={handleVerifyOtp} className="space-y-4">
