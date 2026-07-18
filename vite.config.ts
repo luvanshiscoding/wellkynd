@@ -15,5 +15,10 @@ export default defineConfig({
   },
   vite: {
     plugins: [imagetools()],
+    define: {
+      "import.meta.env.VITE_GOOGLE_MAPS_BROWSER_KEY": JSON.stringify(
+        process.env.GOOGLE_MAPS_BROWSER_KEY ?? process.env.VITE_GOOGLE_MAPS_BROWSER_KEY ?? "",
+      ),
+    },
   },
 });
