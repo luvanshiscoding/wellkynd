@@ -1,0 +1,215 @@
+-- GutGood production database setup.
+-- Safe to run repeatedly in the SQL editor. Replace the email in the final statement.
+
+create extension if not exists pgcrypto;
+
+do $$ begin
+  create type public.app_role as enum ('admin', 'customer');
+exception when duplicate_object then null;
+end $$;
+
+create or replace function public.set_updated_at()
+returns trigger language plpgsql set search_path = public as $$
+begin new.updated_at = now(); return new; end;
+$$;
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  full_name text, avatar_url text, phone text,
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+);
+grant select, insert, update, delete on public.profiles to authenticated;
+grant all on public.profiles to service_role;
+alter table public.profiles enable row level security;
+drop policy if exists "Users can view own profile" on public.profiles;
+create policy "Users can view own profile" on public.profiles for select to authenticated using (auth.uid() = id);
+drop policy if exists "Users can insert own profile" on public.profiles;
+create policy "Users can insert own profile" on public.profiles for insert to authenticated with check (auth.uid() = id);
+drop policy if exists "Users can update own profile" on public.profiles;
+create policy "Users can update own profile" on public.profiles for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
+
+create table if not exists public.user_roles (
+  id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade,
+  role public.app_role not null, created_at timestamptz not null default now(), unique(user_id, role)
+);
+grant select on public.user_roles to authenticated;
+grant all on public.user_roles to service_role;
+alter table public.user_roles enable row level security;
+create or replace function public.has_role(_user_id uuid, _role public.app_role)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists(select 1 from public.user_roles where user_id = _user_id and role = _role)
+$$;
+revoke all on function public.has_role(uuid, public.app_role) from public, anon;
+grant execute on function public.has_role(uuid, public.app_role) to authenticated;
+drop policy if exists "Users read own roles" on public.user_roles;
+create policy "Users read own roles" on public.user_roles for select to authenticated using (auth.uid() = user_id);
+drop policy if exists "Admins read all roles" on public.user_roles;
+create policy "Admins read all roles" on public.user_roles for select to authenticated using (public.has_role(auth.uid(), 'admin'));
+
+create table if not exists public.addresses (
+  id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade,
+  full_name text not null, phone text not null, line1 text not null, line2 text, city text not null,
+  state text not null, postal_code text not null, country text not null default 'India',
+  latitude double precision, longitude double precision, label text,
+  is_default boolean not null default false,
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+);
+alter table public.addresses add column if not exists latitude double precision;
+alter table public.addresses add column if not exists longitude double precision;
+alter table public.addresses add column if not exists label text;
+create unique index if not exists addresses_one_default_per_user on public.addresses(user_id) where is_default;
+create index if not exists addresses_user_id_idx on public.addresses(user_id);
+grant select, insert, update, delete on public.addresses to authenticated;
+grant all on public.addresses to service_role;
+alter table public.addresses enable row level security;
+drop policy if exists "Users manage own addresses" on public.addresses;
+create policy "Users manage own addresses" on public.addresses for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+create table if not exists public.user_carts (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  items jsonb not null default '[]'::jsonb, updated_at timestamptz not null default now()
+);
+grant select, insert, update, delete on public.user_carts to authenticated;
+grant all on public.user_carts to service_role;
+alter table public.user_carts enable row level security;
+drop policy if exists "Users manage own cart" on public.user_carts;
+create policy "Users manage own cart" on public.user_carts for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+create table if not exists public.orders (
+  id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade,
+  order_number bigint generated by default as identity unique, razorpay_order_id text not null unique,
+  razorpay_payment_id text not null, subtotal_inr integer not null check(subtotal_inr >= 0),
+  shipping_inr integer not null check(shipping_inr >= 0), total_inr integer not null check(total_inr >= 0),
+  currency text not null default 'INR', status text not null default 'paid', items jsonb not null default '[]'::jsonb,
+  address jsonb, customer_email text, status_history jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+);
+alter table public.orders add column if not exists order_number bigserial;
+alter table public.orders add column if not exists status_history jsonb not null default '[]'::jsonb;
+create unique index if not exists orders_order_number_key on public.orders(order_number);
+create index if not exists orders_user_id_created_at_idx on public.orders(user_id, created_at desc);
+grant select, insert on public.orders to authenticated;
+grant all on public.orders to service_role;
+alter table public.orders enable row level security;
+drop policy if exists "Users read own orders" on public.orders;
+create policy "Users read own orders" on public.orders for select to authenticated using (auth.uid() = user_id);
+drop policy if exists "Users insert own orders" on public.orders;
+create policy "Users insert own orders" on public.orders for insert to authenticated with check (auth.uid() = user_id);
+drop policy if exists "Admins read all orders" on public.orders;
+create policy "Admins read all orders" on public.orders for select to authenticated using (public.has_role(auth.uid(), 'admin'));
+drop policy if exists "Admins update orders" on public.orders;
+create policy "Admins update orders" on public.orders for update to authenticated using (public.has_role(auth.uid(), 'admin')) with check (public.has_role(auth.uid(), 'admin'));
+
+create or replace function public.append_order_status_history()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then
+    if new.status_history is null or new.status_history = '[]'::jsonb then
+      new.status_history := jsonb_build_array(jsonb_build_object('status', new.status, 'at', now()));
+    end if;
+  elsif new.status is distinct from old.status then
+    new.status_history := coalesce(old.status_history, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('status', new.status, 'at', now()));
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists trg_orders_status_history on public.orders;
+create trigger trg_orders_status_history before insert or update of status on public.orders for each row execute function public.append_order_status_history();
+
+create table if not exists public.product_overrides (
+  slug text primary key, price_inr integer, stock integer, active boolean not null default true,
+  name text, tagline text, description text, category text, image_url text, benefits text[], ingredients text[], usage text,
+  featured boolean not null default false, deleted boolean not null default false, best_seller boolean default false,
+  updated_at timestamptz not null default now()
+);
+grant select on public.product_overrides to anon, authenticated;
+grant all on public.product_overrides to service_role;
+alter table public.product_overrides enable row level security;
+drop policy if exists "Anyone can read product overrides" on public.product_overrides;
+create policy "Anyone can read product overrides" on public.product_overrides for select to anon, authenticated using (true);
+drop policy if exists "Admins upsert product overrides" on public.product_overrides;
+create policy "Admins upsert product overrides" on public.product_overrides for all to authenticated using (public.has_role(auth.uid(), 'admin')) with check (public.has_role(auth.uid(), 'admin'));
+
+create table if not exists public.feedback (
+  id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete set null,
+  name text not null, email text not null, phone text, message text not null, is_read boolean not null default false,
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+);
+grant insert on public.feedback to anon, authenticated;
+grant select, update, delete on public.feedback to authenticated;
+grant all on public.feedback to service_role;
+alter table public.feedback enable row level security;
+drop policy if exists "Anyone can submit feedback" on public.feedback;
+create policy "Anyone can submit feedback" on public.feedback for insert to anon, authenticated with check (user_id is null or user_id = auth.uid());
+drop policy if exists "Admins can view feedback" on public.feedback;
+create policy "Admins can view feedback" on public.feedback for select to authenticated using (public.has_role(auth.uid(), 'admin'));
+drop policy if exists "Admins can update feedback" on public.feedback;
+create policy "Admins can update feedback" on public.feedback for update to authenticated using (public.has_role(auth.uid(), 'admin')) with check (public.has_role(auth.uid(), 'admin'));
+drop policy if exists "Admins can delete feedback" on public.feedback;
+create policy "Admins can delete feedback" on public.feedback for delete to authenticated using (public.has_role(auth.uid(), 'admin'));
+
+create table if not exists public.newsletter_subscribers (
+  id uuid primary key default gen_random_uuid(), email text not null unique, source text,
+  subscribed_at timestamptz not null default now(), unsubscribed_at timestamptz, created_at timestamptz not null default now()
+);
+grant insert on public.newsletter_subscribers to anon, authenticated;
+grant select, update, delete on public.newsletter_subscribers to authenticated;
+grant all on public.newsletter_subscribers to service_role;
+alter table public.newsletter_subscribers enable row level security;
+drop policy if exists "Anyone can subscribe" on public.newsletter_subscribers;
+create policy "Anyone can subscribe" on public.newsletter_subscribers for insert to anon, authenticated with check (true);
+drop policy if exists "Admins can view subscribers" on public.newsletter_subscribers;
+create policy "Admins can view subscribers" on public.newsletter_subscribers for select to authenticated using (public.has_role(auth.uid(), 'admin'));
+
+drop policy if exists "Admins view all profiles" on public.profiles;
+create policy "Admins view all profiles" on public.profiles for select to authenticated using (public.has_role(auth.uid(), 'admin'));
+
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles(id, full_name, avatar_url)
+  values(new.id, coalesce(new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)), new.raw_user_meta_data->>'avatar_url')
+  on conflict(id) do nothing;
+  return new;
+end;
+$$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users for each row execute function public.handle_new_user();
+
+create or replace function public.admin_list_admins()
+returns table(id uuid, email text, full_name text) language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not public.has_role(auth.uid(), 'admin') then raise exception 'Forbidden'; end if;
+  return query select u.id, u.email::text, p.full_name from auth.users u join public.user_roles r on r.user_id=u.id and r.role='admin' left join public.profiles p on p.id=u.id;
+end;
+$$;
+create or replace function public.admin_search_users_by_email(q text)
+returns table(id uuid, email text, full_name text, is_admin boolean) language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not public.has_role(auth.uid(), 'admin') then raise exception 'Forbidden'; end if;
+  return query select u.id, u.email::text, p.full_name, public.has_role(u.id,'admin') from auth.users u left join public.profiles p on p.id=u.id where u.email ilike '%'||q||'%' limit 20;
+end;
+$$;
+create or replace function public.admin_list_users_paginated(_q text default null, _limit int default 25, _offset int default 0)
+returns table(id uuid, email text, full_name text, is_admin boolean, created_at timestamptz, total_count bigint)
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not public.has_role(auth.uid(), 'admin') then raise exception 'Forbidden'; end if;
+  return query with filtered as (
+    select u.id, u.email::text email, p.full_name, public.has_role(u.id,'admin') is_admin, u.created_at
+    from auth.users u left join public.profiles p on p.id=u.id
+    where _q is null or u.email ilike '%'||_q||'%' or coalesce(p.full_name,'') ilike '%'||_q||'%'
+  ) select f.*, count(*) over() from filtered f order by f.created_at desc limit greatest(1,least(_limit,100)) offset greatest(_offset,0);
+end;
+$$;
+revoke all on function public.admin_list_admins() from public, anon;
+revoke all on function public.admin_search_users_by_email(text) from public, anon;
+revoke all on function public.admin_list_users_paginated(text,integer,integer) from public, anon;
+grant execute on function public.admin_list_admins() to authenticated;
+grant execute on function public.admin_search_users_by_email(text) to authenticated;
+grant execute on function public.admin_list_users_paginated(text,integer,integer) to authenticated;
+
+-- Make your already-registered account admin. Replace the email before running.
+-- insert into public.user_roles(user_id, role)
+-- select id, 'admin'::public.app_role from auth.users where lower(email)=lower('YOUR-EMAIL@example.com')
+-- on conflict(user_id, role) do nothing;
