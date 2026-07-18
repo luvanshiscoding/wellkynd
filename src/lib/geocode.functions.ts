@@ -7,7 +7,6 @@ export const reverseGeocode = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const gKey =
-      process.env.GOOGLE_API_KEY ||
       process.env.GOOGLE_MAPS_API_KEY ||
       process.env.GOOGLE_MAPS_API_KEY_BYO ||
       process.env.GMAPS_KEY;
@@ -47,7 +46,6 @@ export const geocodeByPincode = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const gKey =
-      process.env.GOOGLE_API_KEY ||
       process.env.GOOGLE_MAPS_API_KEY ||
       process.env.GOOGLE_MAPS_API_KEY_BYO ||
       process.env.GMAPS_KEY;
