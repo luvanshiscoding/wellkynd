@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   type Address,
   type AddressBookEntry,
@@ -9,6 +9,13 @@ import {
   composeAddress,
 } from "@/lib/addresses";
 import { COUNTRIES, INDIAN_CITIES_BY_STATE, INDIAN_STATES, countryNameToCode } from "@/lib/regions";
+
+declare global {
+  interface Window {
+    google?: any;
+    initGoogleMapsAddress?: () => void;
+  }
+}
 
 type Props = {
   initial?: Partial<AddressBookEntry> | null;
@@ -42,41 +49,123 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
   const [error, setError] = useState<string | null>(null);
   const [pinLookupNote, setPinLookupNote] = useState<string>("");
   const [pinLoading, setPinLoading] = useState(false);
+  const [mapsReady, setMapsReady] = useState(false);
+  const areaAcRef = useRef<HTMLDivElement | null>(null);
 
   const isIndia = countryNameToCode(address.country) === "IN";
   const cityOptions = isIndia ? (INDIAN_CITIES_BY_STATE[address.state] ?? []) : [];
 
-  async function lookupPin(pin: string) {
-    const clean = pin.trim();
+  // Auto-sync PIN lookup when 6 digits entered
+  useEffect(() => {
+    const clean = address.postal_code.trim();
     if (!isIndia || !/^\d{6}$/.test(clean)) {
       setPinLookupNote("");
       return;
     }
+    let cancelled = false;
     setPinLoading(true);
     setPinLookupNote("");
-    try {
-      const res = await fetch(`https://api.postalpincode.in/pincode/${clean}`);
-      const json = await res.json();
-      const entry = Array.isArray(json) ? json[0] : null;
-      const office = entry?.PostOffice?.[0];
-      if (entry?.Status === "Success" && office) {
-        const city = office.District || office.Block || "";
-        const state = office.State || "";
-        setAddress((a) => ({
-          ...a,
-          city: a.city || city,
-          state: a.state || state,
-        }));
-        setPinLookupNote(`Detected: ${city}, ${state}. Edit if needed.`);
-      } else {
-        setPinLookupNote("Couldn't find this PIN — enter city and state manually.");
+    (async () => {
+      try {
+        const res = await fetch(`https://api.postalpincode.in/pincode/${clean}`);
+        const json = await res.json();
+        if (cancelled) return;
+        const entry = Array.isArray(json) ? json[0] : null;
+        const office = entry?.PostOffice?.[0];
+        if (entry?.Status === "Success" && office) {
+          const city = office.District || office.Block || "";
+          const state = office.State || "";
+          setAddress((a) => ({
+            ...a,
+            city: a.city || city,
+            state: a.state || state,
+          }));
+          setPinLookupNote(`Detected: ${city}, ${state}. Edit if needed.`);
+        } else {
+          setPinLookupNote("Couldn't find this PIN — enter city and state manually.");
+        }
+      } catch {
+        if (!cancelled) setPinLookupNote("PIN lookup unavailable — enter city and state manually.");
+      } finally {
+        if (!cancelled) setPinLoading(false);
       }
-    } catch {
-      setPinLookupNote("PIN lookup unavailable — enter city and state manually.");
-    } finally {
-      setPinLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [address.postal_code, isIndia]);
+
+  // Load Google Maps JS (Places library) for area autocomplete
+  useEffect(() => {
+    const key = import.meta.env.VITE_GOOGLE_MAPS_BROWSER_KEY as string | undefined;
+    if (!key) return;
+    if (window.google?.maps?.importLibrary) {
+      setMapsReady(true);
+      return;
     }
-  }
+    if (document.getElementById("gmaps-js")) return;
+    window.initGoogleMapsAddress = () => setMapsReady(true);
+    const s = document.createElement("script");
+    s.id = "gmaps-js";
+    s.async = true;
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(
+      key,
+    )}&libraries=places&loading=async&callback=initGoogleMapsAddress`;
+    document.head.appendChild(s);
+  }, []);
+
+  // Mount PlaceAutocompleteElement into the area field
+  useEffect(() => {
+    if (!mapsReady || !areaAcRef.current) return;
+    let el: any;
+    let cancelled = false;
+    (async () => {
+      try {
+        const places = await window.google.maps.importLibrary("places");
+        if (cancelled || !areaAcRef.current) return;
+        el = new places.PlaceAutocompleteElement();
+        el.style.width = "100%";
+        if (parts.area) {
+          try { el.value = parts.area; } catch { /* ignore */ }
+        }
+        areaAcRef.current.innerHTML = "";
+        areaAcRef.current.appendChild(el);
+        el.addEventListener("gmp-select", async (e: any) => {
+          const placeRaw = e?.placePrediction?.toPlace?.() ?? e?.place;
+          if (!placeRaw) return;
+          await placeRaw.fetchFields({ fields: ["addressComponents", "formattedAddress", "displayName"] });
+          const gp: Record<string, string> = {};
+          for (const c of placeRaw.addressComponents ?? []) {
+            for (const t of c.types ?? []) gp[t] = c.longText ?? c.shortText ?? "";
+          }
+          const areaText = [
+            gp.sublocality_level_1,
+            gp.sublocality_level_2,
+            gp.neighborhood,
+            gp.route,
+            gp.locality,
+          ]
+            .filter(Boolean)
+            .join(", ") || placeRaw.displayName || placeRaw.formattedAddress || "";
+          setParts((p) => ({ ...p, area: areaText }));
+          setAddress((a) => ({
+            ...a,
+            city: gp.locality || gp.postal_town || gp.administrative_area_level_2 || a.city,
+            state: gp.administrative_area_level_1 || a.state,
+            postal_code: gp.postal_code || a.postal_code,
+            country: gp.country || a.country,
+          }));
+        });
+      } catch (err) {
+        console.warn("Places autocomplete failed", err);
+      }
+    })();
+    return () => {
+      cancelled = true;
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapsReady]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -127,7 +216,28 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
         <Field label="Flat / House no / Building name" value={parts.house_no} onChange={(v) => setParts({ ...parts, house_no: v })} required />
         <Field label="Floor (optional)" value={parts.floor} onChange={(v) => setParts({ ...parts, floor: v })} />
         <div className="sm:col-span-2">
-          <Field label="Area / Sector / Locality" value={parts.area} onChange={(v) => setParts({ ...parts, area: v })} required />
+          <label className="block text-sm">
+            <span className="mb-1 block text-xs font-medium uppercase tracking-widest text-muted-foreground">
+              Area / Sector / Locality
+            </span>
+            {mapsReady ? (
+              <div
+                ref={areaAcRef}
+                className="rounded-full bg-background text-foreground ring-1 ring-border [&_gmp-place-autocomplete]:w-full [&_input]:!w-full [&_input]:!rounded-full [&_input]:!border-0 [&_input]:!bg-background [&_input]:!px-4 [&_input]:!py-2.5 [&_input]:!text-sm [&_input]:!text-foreground [&_input]:!outline-none [&_input]:placeholder:!text-muted-foreground"
+              />
+            ) : (
+              <input
+                type="text"
+                value={parts.area}
+                onChange={(e) => setParts({ ...parts, area: e.target.value })}
+                required
+                className="w-full rounded-full bg-background px-4 py-2.5 text-sm ring-1 ring-border transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+            )}
+            <span className="mt-1 block text-[11px] text-muted-foreground">
+              Start typing to see Google suggestions, or just type it manually.
+            </span>
+          </label>
         </div>
         <div className="sm:col-span-2">
           <Field label="Nearby landmark (optional)" value={parts.landmark} onChange={(v) => setParts({ ...parts, landmark: v })} />
@@ -137,7 +247,6 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
             label={isIndia ? "Postal code (PIN)" : "Postal code"}
             value={address.postal_code}
             onChange={(v) => setAddress({ ...address, postal_code: v })}
-            onBlur={(v) => lookupPin(v)}
             required
           />
           {pinLoading ? (
@@ -145,7 +254,7 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
           ) : pinLookupNote ? (
             <p className="mt-1 text-[11px] text-muted-foreground">{pinLookupNote}</p>
           ) : isIndia ? (
-            <p className="mt-1 text-[11px] text-muted-foreground">We'll autofill city and state after you enter a 6-digit PIN.</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">We'll autofill city and state as soon as you enter a valid 6-digit PIN.</p>
           ) : null}
         </div>
         <Field
