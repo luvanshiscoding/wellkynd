@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const Route = createFileRoute("/api/public/razorpay-webhook")({
+  // @ts-expect-error server routes are supported at runtime
   server: {
     handlers: {
       POST: async ({ request }: { request: Request }) => {
