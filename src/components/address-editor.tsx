@@ -100,6 +100,24 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
     setMapNote(formatted);
   }, []);
 
+  const reverseGeocodeInBrowser = useCallback(async (lat: number, lng: number) => {
+    if (!window.google?.maps?.importLibrary) return false;
+
+    const { Geocoder } = await window.google.maps.importLibrary("geocoding");
+    const response = await new Geocoder().geocode({ location: { lat, lng } });
+    const result = response.results?.[0];
+    if (!result) return false;
+
+    const gp: Record<string, string> = {};
+    for (const component of result.address_components ?? []) {
+      for (const type of component.types ?? []) {
+        gp[type] = component.long_name ?? component.short_name ?? "";
+      }
+    }
+    applyResolvedAddress(gp, result.formatted_address ?? "");
+    return Object.keys(gp).length > 0;
+  }, [applyResolvedAddress]);
+
   const applyReverse = useCallback(
     async (lat: number, lng: number, fallbackFormatted = "") => {
       setAddress((a) => ({ ...a, latitude: lat, longitude: lng }));
@@ -112,11 +130,16 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
         return true;
       } catch (err) {
         console.warn("reverse geocode failed", err);
+        try {
+          if (await reverseGeocodeInBrowser(lat, lng)) return true;
+        } catch (browserError) {
+          console.warn("browser reverse geocode failed", browserError);
+        }
         if (fallbackFormatted) setMapNote(fallbackFormatted);
         return false;
       }
     },
-    [applyResolvedAddress, doReverseGeocode],
+    [applyResolvedAddress, doReverseGeocode, reverseGeocodeInBrowser],
   );
 
   // Mount autocomplete
@@ -459,10 +482,6 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
           </label>
         ) : null}
       </div>
-
-      <p className="text-xs text-muted-foreground">
-        Tip: enter your PIN code to auto-fill city & state, or hit "Use my location" to fill area, city, state, PIN and country from your GPS.
-      </p>
 
       {error ? <p className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</p> : null}
 
