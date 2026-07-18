@@ -307,9 +307,8 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
     }
   }
 
-  async function handleSubmit(e?: React.SyntheticEvent) {
-    e?.preventDefault();
-    e?.stopPropagation();
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
     setError(null);
 
     if (!parts.house_no.trim()) {
@@ -354,15 +353,7 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
   const cityOptions = isIndia ? (INDIAN_CITIES_BY_STATE[address.state] ?? []) : [];
 
   return (
-    <div
-      className="space-y-4"
-      onKeyDown={(e) => {
-        if (e.key === "Enter" && (e.target as HTMLElement).tagName !== "TEXTAREA") {
-          e.preventDefault();
-          handleSubmit(e);
-        }
-      }}
-    >
+    <form onSubmit={handleSubmit} className="space-y-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <label className="flex-1">
           <span className="mb-1 block text-xs font-medium uppercase tracking-widest text-muted-foreground">
@@ -496,8 +487,7 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
 
       <div className="flex flex-wrap gap-3 pt-2">
         <button
-          type="button"
-          onClick={handleSubmit}
+          type="submit"
           disabled={busy}
           className="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-[var(--bark)] disabled:opacity-60"
         >
@@ -514,7 +504,7 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
           </button>
         ) : null}
       </div>
-    </div>
+    </form>
   );
 }
 
