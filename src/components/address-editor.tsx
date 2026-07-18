@@ -443,7 +443,9 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
         <Select
           label="Country"
           value={address.country}
-          onChange={(v) => setAddress({ ...address, country: v })}
+          onChange={(v) =>
+            setAddress((a) => ({ ...a, country: v, state: "", city: "" }))
+          }
           options={COUNTRIES.map((c) => c.name)}
           required
         />
