@@ -153,10 +153,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const supaUrl = (typeof process !== "undefined" ? process.env.APP_SUPABASE_URL || process.env.SUPABASE_URL : "") || "";
+  const supaKey = (typeof process !== "undefined" ? process.env.APP_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY : "") || "";
+  const cfg = JSON.stringify({ url: supaUrl, key: supaKey });
   return (
     <html lang="en">
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: `window.__SUPABASE_CONFIG__=${cfg};` }} />
       </head>
       <body>
         {children}
