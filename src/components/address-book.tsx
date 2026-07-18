@@ -33,7 +33,7 @@ export function AddressBook({ userId, defaults, selectable, selectedId, onSelect
       setStatus({ err: error.message });
       return;
     }
-    const entries = (data ?? []) as AddressBookEntry[];
+    const entries = ((data as unknown) as AddressBookEntry[]) ?? [];
     setList(entries);
     onListReady?.(entries);
     if (selectable && onSelect && !selectedId) {
