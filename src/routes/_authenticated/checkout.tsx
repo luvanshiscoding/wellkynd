@@ -53,8 +53,8 @@ function CheckoutPage() {
     })();
   }, [user.id]);
 
-  async function handleContinue(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleContinue(e?: React.MouseEvent | React.FormEvent) {
+    e?.preventDefault?.();
     if (count === 0 || loading) return;
     setError(null);
 
@@ -158,7 +158,7 @@ function CheckoutPage() {
       <h1 className="text-3xl font-medium tracking-tight md:text-4xl">Checkout</h1>
       <p className="mt-2 text-sm text-muted-foreground">Pick a saved delivery address or add a new one, then continue to secure payment.</p>
 
-      <form onSubmit={handleContinue} className="mt-10 grid gap-10 lg:grid-cols-[1fr_360px]">
+      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_360px]">
         <div className="space-y-8">
           <section className="rounded-3xl bg-card p-6 ring-1 ring-border/60 md:p-8">
             <h2 className="text-lg font-medium">Delivery address</h2>
@@ -210,7 +210,8 @@ function CheckoutPage() {
           ) : null}
           {error ? <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</p> : null}
           <button
-            type="submit"
+            type="button"
+            onClick={handleContinue}
             disabled={loading || !selected}
             className="mt-5 inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)] disabled:opacity-60"
           >
@@ -218,7 +219,7 @@ function CheckoutPage() {
           </button>
           <p className="mt-3 text-center text-[10px] uppercase tracking-widest text-muted-foreground">Secured by Razorpay</p>
         </aside>
-      </form>
+      </div>
     </div>
   );
 }
