@@ -330,10 +330,16 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
       return;
     }
 
+    setBusy(true);
+    const pinError = await verifyPincode();
+    if (pinError) {
+      setError(pinError);
+      setBusy(false);
+      return;
+    }
+
     const composed = composeAddress(address, parts);
     const finalLabel = (label === "Other" ? customLabel.trim() : label) || "Home";
-
-    setBusy(true);
     try {
       await onSave({
         ...composed,
