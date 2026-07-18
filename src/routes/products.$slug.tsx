@@ -69,8 +69,8 @@ export const Route = createFileRoute("/products/$slug")({
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Home", item: base },
-              { "@type": "ListItem", position: 2, name: "Shop", item: `${base}/shop` },
+              { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+              { "@type": "ListItem", position: 2, name: "Shop", item: absoluteUrl("/shop") },
               { "@type": "ListItem", position: 3, name: product.name, item: url },
             ],
           }),
