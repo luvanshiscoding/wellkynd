@@ -276,7 +276,19 @@ function AuthPage() {
         void navigate({ to: target, replace: true });
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      console.error("[auth] signup/signin failed:", err);
+      const msg =
+        err instanceof Error
+          ? err.message
+          : typeof err === "string"
+            ? err
+            : err && typeof err === "object"
+              ? (err as { message?: string; error?: string; error_description?: string }).message
+                ?? (err as { error_description?: string }).error_description
+                ?? (err as { error?: string }).error
+                ?? JSON.stringify(err)
+              : "Something went wrong.";
+      setError(msg || "Something went wrong.");
     } finally {
       setLoading(false);
     }
