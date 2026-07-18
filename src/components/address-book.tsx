@@ -54,13 +54,14 @@ export function AddressBook({ userId, defaults, selectable, selectedId, onSelect
       await supabase.from("addresses").update({ is_default: false }).eq("user_id", userId);
     }
     const row = { ...payload, user_id: userId };
+    const table = supabase.from("addresses") as any;
     let result;
     if (editing?.id) {
-      result = await supabase.from("addresses").update(row).eq("id", editing.id);
+      result = await table.update(row).eq("id", editing.id);
     } else {
       // If this is the first address, make it default automatically
       if (list.length === 0) row.is_default = true;
-      result = await supabase.from("addresses").insert(row);
+      result = await table.insert(row);
     }
     if (result.error) throw new Error(result.error.message);
     setStatus({ ok: editing ? "Address updated." : "Address saved." });
