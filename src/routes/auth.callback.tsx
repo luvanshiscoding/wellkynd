@@ -62,7 +62,7 @@ function CallbackPage() {
         if (cancelled) return;
         if (s) {
           sub.subscription.unsubscribe();
-          void navigate({ to: target, replace: true });
+          finish(s);
         }
       });
       setTimeout(() => {
