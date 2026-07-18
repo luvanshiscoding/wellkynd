@@ -1,12 +1,27 @@
 export const COUNTRIES = [
-  { code: "IN", name: "India" },
-  { code: "US", name: "United States" },
-  { code: "GB", name: "United Kingdom" },
-  { code: "CA", name: "Canada" },
-  { code: "AU", name: "Australia" },
-  { code: "AE", name: "United Arab Emirates" },
-  { code: "SG", name: "Singapore" },
+  { code: "IN", name: "India", dial: "+91", maxDigits: 10 },
+  { code: "US", name: "United States", dial: "+1", maxDigits: 10 },
+  { code: "GB", name: "United Kingdom", dial: "+44", maxDigits: 10 },
+  { code: "CA", name: "Canada", dial: "+1", maxDigits: 10 },
+  { code: "AU", name: "Australia", dial: "+61", maxDigits: 9 },
+  { code: "AE", name: "United Arab Emirates", dial: "+971", maxDigits: 9 },
+  { code: "SG", name: "Singapore", dial: "+65", maxDigits: 8 },
 ];
+
+export function formatPhoneByCountry(digits: string, countryName: string): string {
+  const clean = digits.replace(/\D/g, "");
+  const c = COUNTRIES.find((x) => x.name === countryName);
+  if (!c) return clean;
+  const trimmed = clean.slice(0, c.maxDigits);
+  if (c.code === "IN" && trimmed.length > 5) return `${trimmed.slice(0, 5)} ${trimmed.slice(5)}`;
+  if (c.code === "US" || c.code === "CA") {
+    if (trimmed.length > 6) return `(${trimmed.slice(0, 3)}) ${trimmed.slice(3, 6)}-${trimmed.slice(6)}`;
+    if (trimmed.length > 3) return `(${trimmed.slice(0, 3)}) ${trimmed.slice(3)}`;
+  }
+  if (c.code === "GB" && trimmed.length > 5) return `${trimmed.slice(0, 5)} ${trimmed.slice(5)}`;
+  return trimmed;
+}
+
 
 export const INDIAN_STATES = [
   "Andhra Pradesh",
