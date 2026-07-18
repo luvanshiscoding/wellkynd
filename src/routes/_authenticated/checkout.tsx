@@ -53,8 +53,8 @@ function CheckoutPage() {
     })();
   }, [user.id]);
 
-  async function handleContinue(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleContinue(e?: React.MouseEvent | React.FormEvent) {
+    e?.preventDefault?.();
     if (count === 0 || loading) return;
     setError(null);
 
