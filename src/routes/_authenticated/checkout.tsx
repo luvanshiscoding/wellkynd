@@ -158,7 +158,7 @@ function CheckoutPage() {
       <h1 className="text-3xl font-medium tracking-tight md:text-4xl">Checkout</h1>
       <p className="mt-2 text-sm text-muted-foreground">Pick a saved delivery address or add a new one, then continue to secure payment.</p>
 
-      <form onSubmit={handleContinue} className="mt-10 grid gap-10 lg:grid-cols-[1fr_360px]">
+      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_360px]">
         <div className="space-y-8">
           <section className="rounded-3xl bg-card p-6 ring-1 ring-border/60 md:p-8">
             <h2 className="text-lg font-medium">Delivery address</h2>
