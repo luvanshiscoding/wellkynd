@@ -307,8 +307,9 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
     }
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleSubmit(e?: React.SyntheticEvent) {
+    e?.preventDefault();
+    e?.stopPropagation();
     setError(null);
 
     if (!parts.house_no.trim()) {
