@@ -287,11 +287,23 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
         return "That postal code doesn't match any known location. Please check it.";
       }
       const resolved = extractVerifiedGoogleAddress(r.parts);
-      const norm = (s: string) => s.trim().toLowerCase();
+      const norm = (s: string) =>
+        s
+          .trim()
+          .toLowerCase()
+          .replace(/\b(national capital territory of|state of|union territory of|ut of|nct of|nct)\b/g, "")
+          .replace(/[^a-z0-9]+/g, " ")
+          .trim();
+      const stateMatches = (a: string, b: string) => {
+        const na = norm(a);
+        const nb = norm(b);
+        if (!na || !nb) return true;
+        return na === nb || na.includes(nb) || nb.includes(na);
+      };
       if (resolved.country && norm(resolved.country) !== norm(address.country)) {
         return `Postal code ${clean} belongs to ${resolved.country}, not ${address.country}.`;
       }
-      if (cc === "IN" && resolved.state && norm(resolved.state) !== norm(address.state)) {
+      if (cc === "IN" && resolved.state && !stateMatches(resolved.state, address.state)) {
         return `Postal code ${clean} is in ${resolved.state}, not ${address.state}. Please correct the state or the PIN.`;
       }
       // Persist the resolved lat/lng so the saved address is geocoded.
