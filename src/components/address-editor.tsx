@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { MapPin, LocateFixed } from "lucide-react";
-import { reverseGeocode } from "@/lib/geocode.functions";
+import { reverseGeocode, geocodeByPincode } from "@/lib/geocode.functions";
 import {
   type Address,
   type AddressBookEntry,
@@ -13,6 +13,7 @@ import {
   composeAddress,
   summarizeAddress,
 } from "@/lib/addresses";
+import { COUNTRIES, INDIAN_STATES, countryNameToCode } from "@/lib/regions";
 
 declare global {
   interface Window {
@@ -24,7 +25,7 @@ declare global {
 type Props = {
   initial?: Partial<AddressBookEntry> | null;
   defaults?: { full_name?: string; phone?: string };
-  onSave: (a: Address & { latitude: number; longitude: number; label: string; is_default?: boolean }) => Promise<void>;
+  onSave: (a: Address & { latitude: number | null; longitude: number | null; label: string; is_default?: boolean }) => Promise<void>;
   onCancel?: () => void;
   saveLabel?: string;
 };
@@ -33,6 +34,7 @@ const LABEL_OPTIONS = ["Home", "Work", "Other"];
 
 export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }: Props) {
   const doReverseGeocode = useServerFn(reverseGeocode);
+  const doPincodeGeocode = useServerFn(geocodeByPincode);
 
   const seedFullName = initial?.full_name || defaults?.full_name || "";
   const seedPhone = initial?.phone || defaults?.phone || "";
@@ -55,6 +57,7 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
   const [error, setError] = useState<string | null>(null);
   const [mapNote, setMapNote] = useState<string>(initial ? summarizeAddress(initial as Address) : "");
   const [locating, setLocating] = useState(false);
+  const [pinLookup, setPinLookup] = useState(false);
   const [mapsReady, setMapsReady] = useState(false);
 
   const acRef = useRef<HTMLDivElement | null>(null);
@@ -226,22 +229,54 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
         setLocating(false);
         setError(
           err.code === err.PERMISSION_DENIED
-            ? "Location permission denied. You can still search or drag the pin."
-            : "Couldn't fetch your location.",
+            ? "Location permission denied. You can still search, drag the pin, or type your address manually."
+            : "Couldn't fetch your location. You can enter the address manually.",
         );
       },
       { enableHighAccuracy: true, timeout: 10000 },
     );
   }
 
+  // Autofill city/state from PIN code once user types a valid-looking one
+  async function lookupPincode(pincode: string) {
+    const clean = pincode.trim();
+    if (!clean) return;
+    const cc = countryNameToCode(address.country);
+    // India PINs are 6 digits; for other countries, run when >=4 chars.
+    const looksValid = cc === "IN" ? /^\d{6}$/.test(clean) : clean.length >= 4;
+    if (!looksValid) return;
+    setPinLookup(true);
+    try {
+      const r = await doPincodeGeocode({ data: { pincode: clean, country: cc } });
+      if (r.parts && Object.keys(r.parts).length) {
+        const resolved = extractVerifiedGoogleAddress(r.parts);
+        setAddress((a) => ({
+          ...a,
+          city: a.city || resolved.city,
+          state: a.state || resolved.state,
+          country: resolved.country || a.country,
+          latitude: a.latitude ?? r.lat ?? null,
+          longitude: a.longitude ?? r.lng ?? null,
+        }));
+        if (r.formatted) setMapNote((n) => n || r.formatted);
+        if (r.lat != null && r.lng != null && mapRef.current && markerRef.current) {
+          const pos = { lat: r.lat, lng: r.lng };
+          mapRef.current.setCenter(pos);
+          mapRef.current.setZoom(14);
+          markerRef.current.setPosition(pos);
+        }
+      }
+    } catch (err) {
+      console.warn("pincode lookup failed", err);
+    } finally {
+      setPinLookup(false);
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
 
-    if (address.latitude == null || address.longitude == null) {
-      setError("Please search, pin, or use your current location on the map first.");
-      return;
-    }
     if (!parts.house_no.trim()) {
       setError("Please enter your flat / house no / building name.");
       return;
@@ -253,7 +288,7 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
       !address.postal_code.trim() ||
       !address.country.trim()
     ) {
-      setError("Please choose a verified Google Maps address so locality, city, state, PIN, and country are auto-filled.");
+      setError("Please fill area, city, state, PIN, and country.");
       return;
     }
     if (!address.full_name.trim() || !address.phone.trim()) {
@@ -268,8 +303,8 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
     try {
       await onSave({
         ...composed,
-        latitude: address.latitude as number,
-        longitude: address.longitude as number,
+        latitude: address.latitude ?? null,
+        longitude: address.longitude ?? null,
         label: finalLabel,
         is_default: isDefault,
       });
@@ -279,6 +314,8 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
       setBusy(false);
     }
   }
+
+  const isIndia = countryNameToCode(address.country) === "IN";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -298,7 +335,7 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
         <button
           type="button"
           onClick={useMyLocation}
-          disabled={!mapsReady || locating}
+          disabled={locating}
           className="inline-flex h-11 items-center justify-center gap-2 self-end rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)] disabled:opacity-60"
         >
           <LocateFixed className="size-4" />
@@ -322,7 +359,7 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
         </p>
       ) : (
         <p className="text-xs text-muted-foreground">
-          Tap the map or drag the pin to your exact spot, then fine-tune the address below.
+          Tap "Use my location", search a place, drop the pin, or just type the address in below.
         </p>
       )}
 
@@ -332,15 +369,38 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
         <Field label="Flat / House no / Building name" value={parts.house_no} onChange={(v) => setParts({ ...parts, house_no: v })} required />
         <Field label="Floor (optional)" value={parts.floor} onChange={(v) => setParts({ ...parts, floor: v })} />
         <div className="sm:col-span-2">
-          <Field label="Area / Sector / Locality" value={parts.area} onChange={() => {}} required readOnly />
+          <Field label="Area / Sector / Locality" value={parts.area} onChange={(v) => setParts({ ...parts, area: v })} required />
         </div>
         <div className="sm:col-span-2">
           <Field label="Nearby landmark (optional)" value={parts.landmark} onChange={(v) => setParts({ ...parts, landmark: v })} />
         </div>
-        <Field label="City" value={address.city} onChange={() => {}} required readOnly />
-        <Field label="State" value={address.state} onChange={() => {}} required readOnly />
-        <Field label="Postal code" value={address.postal_code} onChange={() => {}} required readOnly />
-        <Field label="Country" value={address.country} onChange={() => {}} required readOnly />
+        <Field
+          label={`Postal code${pinLookup ? " (looking up…)" : ""}`}
+          value={address.postal_code}
+          onChange={(v) => setAddress({ ...address, postal_code: v })}
+          onBlur={(v) => void lookupPincode(v)}
+          required
+        />
+        <Field label="City" value={address.city} onChange={(v) => setAddress({ ...address, city: v })} required />
+        {isIndia ? (
+          <Select
+            label="State"
+            value={address.state}
+            onChange={(v) => setAddress({ ...address, state: v })}
+            options={INDIAN_STATES}
+            placeholder="Select state"
+            required
+          />
+        ) : (
+          <Field label="State / Province" value={address.state} onChange={(v) => setAddress({ ...address, state: v })} required />
+        )}
+        <Select
+          label="Country"
+          value={address.country}
+          onChange={(v) => setAddress({ ...address, country: v })}
+          options={COUNTRIES.map((c) => c.name)}
+          required
+        />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -383,7 +443,7 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Area, city, state, PIN, and country are filled from Google Maps only — this prevents unverifiable addresses. Add flat / floor / landmark manually.
+        Tip: enter your PIN code to auto-fill city & state, or hit "Use my location" to fill area, city, state, PIN and country from your GPS.
       </p>
 
       {error ? <p className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</p> : null}
@@ -411,7 +471,14 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
   );
 }
 
-function Field(props: { label: string; value: string; onChange: (v: string) => void; type?: string; required?: boolean; readOnly?: boolean }) {
+function Field(props: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  onBlur?: (v: string) => void;
+  type?: string;
+  required?: boolean;
+}) {
   return (
     <label className="block text-sm">
       <span className="mb-1 block text-xs font-medium uppercase tracking-widest text-muted-foreground">{props.label}</span>
@@ -419,10 +486,36 @@ function Field(props: { label: string; value: string; onChange: (v: string) => v
         type={props.type ?? "text"}
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
+        onBlur={(e) => props.onBlur?.(e.target.value)}
         required={props.required}
-        readOnly={props.readOnly}
-        className="w-full rounded-full bg-background px-4 py-2.5 text-sm ring-1 ring-border transition-colors focus:outline-none focus:ring-2 focus:ring-primary read-only:bg-muted/50 read-only:text-muted-foreground"
+        className="w-full rounded-full bg-background px-4 py-2.5 text-sm ring-1 ring-border transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
       />
+    </label>
+  );
+}
+
+function Select(props: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: string[];
+  placeholder?: string;
+  required?: boolean;
+}) {
+  return (
+    <label className="block text-sm">
+      <span className="mb-1 block text-xs font-medium uppercase tracking-widest text-muted-foreground">{props.label}</span>
+      <select
+        value={props.options.includes(props.value) ? props.value : ""}
+        onChange={(e) => props.onChange(e.target.value)}
+        required={props.required}
+        className="w-full rounded-full bg-background px-4 py-2.5 text-sm ring-1 ring-border focus:outline-none focus:ring-2 focus:ring-primary"
+      >
+        <option value="" disabled>{props.placeholder ?? `Select ${props.label.toLowerCase()}`}</option>
+        {props.options.map((o) => (
+          <option key={o} value={o}>{o}</option>
+        ))}
+      </select>
     </label>
   );
 }
