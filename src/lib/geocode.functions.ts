@@ -1,20 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-function getGoogleMapsServerKey() {
-  return (
-    process.env.GOOGLE_MAPS_API_KEY ||
-    process.env.GOOGLE_MAPS_API_KEY_BYO ||
-    process.env.GMAPS_KEY
-  );
-}
-
 export const reverseGeocode = createServerFn({ method: "POST" })
   .inputValidator((data) =>
     z.object({ lat: z.number(), lng: z.number() }).parse(data),
   )
   .handler(async ({ data }) => {
-    const gKey = getGoogleMapsServerKey();
+    const gKey =
+      process.env.GOOGLE_MAPS_API_KEY ||
+      process.env.GOOGLE_MAPS_API_KEY_BYO ||
+      process.env.GMAPS_KEY;
     if (!gKey) throw new Error("Google Maps not configured");
 
     const res = await fetch(
@@ -47,7 +42,10 @@ export const geocodeByPincode = createServerFn({ method: "POST" })
     z.object({ pincode: z.string().min(3).max(12), country: z.string().default("IN") }).parse(data),
   )
   .handler(async ({ data }) => {
-    const gKey = getGoogleMapsServerKey();
+    const gKey =
+      process.env.GOOGLE_MAPS_API_KEY ||
+      process.env.GOOGLE_MAPS_API_KEY_BYO ||
+      process.env.GMAPS_KEY;
     if (!gKey) throw new Error("Google Maps not configured");
     const components = `postal_code:${data.pincode}|country:${data.country}`;
     const res = await fetch(
