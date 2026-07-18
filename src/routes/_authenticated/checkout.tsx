@@ -92,9 +92,8 @@ function CheckoutPage() {
         handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
           try {
             await verifyPayment({ data: response });
-            try {
-              await persistOrder({
-                data: {
+            const persisted = await persistOrder({
+              data: {
                   razorpay_order_id: response.razorpay_order_id,
                   razorpay_payment_id: response.razorpay_payment_id,
                   razorpay_signature: response.razorpay_signature,
@@ -109,11 +108,8 @@ function CheckoutPage() {
                     postal_code: selected.postal_code,
                     country: selected.country,
                   },
-                },
-              });
-            } catch (e) {
-              console.warn("persistPaidOrder failed", e);
-            }
+              },
+            });
             try {
               saveOrder({
                 orderId: response.razorpay_order_id,
@@ -126,7 +122,13 @@ function CheckoutPage() {
               });
             } catch (e) { console.warn(e); }
             clear();
-            void navigate({ to: "/checkout/success", search: { payment_id: response.razorpay_payment_id, order_id: response.razorpay_order_id } });
+            void navigate({
+              to: "/checkout/success",
+              search: {
+                payment_id: response.razorpay_payment_id,
+                order_id: persisted.order?.id ?? response.razorpay_order_id,
+              },
+            });
           } catch (err) {
             console.error(err);
             setError("Payment verification failed. If you were charged, please contact us.");
@@ -161,7 +163,7 @@ function CheckoutPage() {
           <section className="rounded-3xl bg-card p-6 ring-1 ring-border/60 md:p-8">
             <h2 className="text-lg font-medium">Delivery address</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Each address is verified against Google Maps — city, state, PIN and country are auto-filled and can't be edited manually.
+              Use your location, search the map, or enter the address manually. PIN lookup can fill city and state automatically.
             </p>
             <div className="mt-5">
               <AddressBook
