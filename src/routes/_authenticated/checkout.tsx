@@ -207,7 +207,7 @@ function CheckoutPage() {
           </dl>
           {selected ? (
             <p className="mt-4 rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-              Shipping to <span className="font-medium text-foreground">{selected.label || "address"}</span>: {selected.full_name}, {selected.line1}, {selected.city} {selected.postal_code}
+              Shipping to <span className="font-medium text-foreground">{selected.label || "address"}</span>: {selected.full_name}, {selected.line1}{selected.line2 ? `, ${selected.line2}` : ""}, {selected.city} {selected.postal_code}
             </p>
           ) : null}
           {error ? <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</p> : null}
