@@ -17,12 +17,12 @@ export function SiteFooter() {
                 className="size-11 rounded-full object-contain"
               />
               <p className="font-serif text-xl font-semibold tracking-wide text-foreground md:text-2xl">
-                GutGood
+                Wellkynd
               </p>
             </div>
             <p className="text-sm text-muted-foreground">
-              Clean, lab-tested gut health supplements and simple coaching — so you feel good in
-              your body again.
+              Clean, lab-tested whole-body wellness essentials and simple coaching — so you feel
+              good in your body again.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
@@ -54,7 +54,7 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-border/60 pt-6 text-xs uppercase tracking-widest text-muted-foreground md:flex-row">
-          <p>© {new Date().getFullYear()} GutGood. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Wellkynd. All rights reserved.</p>
           <p>India · INR ₹</p>
         </div>
       </div>

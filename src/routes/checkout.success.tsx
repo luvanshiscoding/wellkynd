@@ -14,13 +14,13 @@ export const Route = createFileRoute("/checkout/success")({
   validateSearch: (s) => searchSchema.parse(s),
   head: () => ({
     meta: [
-      { title: "Order confirmed — GutGood" },
+      { title: "Order confirmed — Wellkynd" },
       {
         name: "description",
         content:
-          "Thank you for your GutGood order — your confirmation and payment details, plus what to expect next as we prepare your shipment.",
+          "Thank you for your Wellkynd order — your confirmation and payment details, plus what to expect next as we prepare your shipment.",
       },
-      { property: "og:title", content: "Order confirmed — GutGood" },
+      { property: "og:title", content: "Order confirmed — Wellkynd" },
       {
         property: "og:description",
         content:

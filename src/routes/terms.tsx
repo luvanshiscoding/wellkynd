@@ -5,17 +5,17 @@ import { absoluteUrl } from "@/lib/site-url";
 export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
-      { title: "Terms of Service — GutGood" },
+      { title: "Terms of Service — Wellkynd" },
       {
         name: "description",
         content:
-          "The terms that govern use of the GutGood website, orders, and product usage — please review before placing an order.",
+          "The terms that govern use of the Wellkynd website, orders, and product usage — please review before placing an order.",
       },
-      { property: "og:title", content: "Terms of Service — GutGood" },
+      { property: "og:title", content: "Terms of Service — Wellkynd" },
       {
         property: "og:description",
         content:
-          "Read the terms of service for shopping and using content from GutGood.",
+          "Read the terms of service for shopping and using content from Wellkynd.",
       },
       { property: "og:url", content: absoluteUrl("/terms") },
     ],
