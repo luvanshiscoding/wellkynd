@@ -21,8 +21,8 @@ export function SiteFooter() {
               </p>
             </div>
             <p className="text-sm text-muted-foreground">
-              Clean, lab-tested whole-body wellness essentials and simple coaching — so you feel
-              good in your body again.
+              Clean, lab-tested supplements and teas for digestion, energy, skin and immunity — so
+              you feel good in your body again.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">

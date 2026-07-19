@@ -80,7 +80,7 @@ const WELCOME: ChatMessage = {
   id: "welcome",
   role: "assistant",
   content:
-    "Hi, I'm Kynd 🌿 — your whole-body wellness coach. Ask me about food habits, healthy routines, or product picks for digestion, skin, energy, and sleep.",
+    "Hi, I'm Kynd 🌿 — your everyday wellness coach. Ask me about food habits, routines, or product picks for digestion, skin, energy and sleep.",
 };
 
 export function ChatWidget() {
@@ -168,7 +168,7 @@ export function ChatWidget() {
               </span>
               <div>
                 <p className="text-sm font-semibold text-foreground">Kynd</p>
-                <p className="text-xs font-medium text-foreground/75">Whole-body wellness coach</p>
+                <p className="text-xs font-medium text-foreground/75">Everyday wellness coach</p>
               </div>
             </div>
             <button
