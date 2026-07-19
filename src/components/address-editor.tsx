@@ -334,13 +334,13 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
           suggestions={cityOptions}
           required
         />
-        {isIndia ? (
+        {STATES_BY_COUNTRY[countryCode] ? (
           <Select
-            label="State"
+            label={STATE_LABEL_BY_COUNTRY[countryCode] ?? "State"}
             value={address.state}
             onChange={(v) => setAddress((a) => ({ ...a, state: v, city: "" }))}
-            options={INDIAN_STATES}
-            placeholder="Select state"
+            options={STATES_BY_COUNTRY[countryCode]}
+            placeholder={`Select ${(STATE_LABEL_BY_COUNTRY[countryCode] ?? "state").toLowerCase()}`}
             required
           />
         ) : (
