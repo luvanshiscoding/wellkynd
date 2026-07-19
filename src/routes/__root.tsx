@@ -126,7 +126,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           url: SITE_URL,
           logo: absoluteUrl("/favicon.png"),
           description:
-            "Clean, lab-tested gut health supplements, probiotics, digestive teas and immunity blends — from a certified gut health coach in India.",
+            "Clean, lab-tested whole-body wellness essentials — probiotics, digestive teas, magnesium, skin and immunity blends from a certified wellness coach in India.",
           sameAs: [],
         }),
       },
