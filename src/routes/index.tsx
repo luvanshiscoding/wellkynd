@@ -142,7 +142,7 @@ function Index() {
             icon={<Sparkles className="size-5" />}
             index="03"
             title="Made to work together"
-            body="Our formulas support the gut, mind and mood together — helping the cause, not just the symptom."
+            body="Our formulas support your body, mind and mood together — helping the cause, not just the symptom."
           />
         </div>
       </section>
