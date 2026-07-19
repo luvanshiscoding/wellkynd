@@ -248,3 +248,17 @@
 }
 
 
+
+/* Google Places Autocomplete (New) — force light theme + black input text */
+gmp-place-autocomplete {
+  color-scheme: light;
+  --gmpx-color-surface: #fff;
+  --gmpx-color-on-surface: #000;
+  --gmpx-color-on-surface-variant: #666;
+}
+gmp-place-autocomplete::part(input),
+gmp-place-autocomplete::part(prediction-item),
+gmp-place-autocomplete::part(prediction-item-selected) {
+  color: #000 !important;
+  background: #fff !important;
+}
