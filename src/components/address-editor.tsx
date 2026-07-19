@@ -52,40 +52,72 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
   const [mapsReady, setMapsReady] = useState(false);
   const areaAcRef = useRef<HTMLDivElement | null>(null);
 
-  const isIndia = countryNameToCode(address.country) === "IN";
+  const countryCode = countryNameToCode(address.country);
+  const isIndia = countryCode === "IN";
   const cityOptions = isIndia ? (INDIAN_CITIES_BY_STATE[address.state] ?? []) : [];
 
-  // Auto-sync PIN lookup when 6 digits entered
+  // Auto-sync PIN lookup — India uses postalpincode.in; other countries use zippopotam.us
   useEffect(() => {
     const clean = address.postal_code.trim();
-    if (!isIndia || !/^\d{6}$/.test(clean)) {
+    if (!clean) {
       setPinLookupNote("");
       return;
     }
+    // Basic per-country pattern gate to avoid firing on every keystroke
+    const patterns: Record<string, RegExp> = {
+      IN: /^\d{6}$/,
+      US: /^\d{5}$/,
+      CA: /^[A-Za-z]\d[A-Za-z] ?\d[A-Za-z]\d$/,
+      GB: /^[A-Za-z]{1,2}\d[A-Za-z\d]? ?\d[A-Za-z]{2}$/,
+      AU: /^\d{4}$/,
+      AE: /^\d{5}$/,
+      SG: /^\d{6}$/,
+    };
+    const pattern = patterns[countryCode];
+    if (pattern && !pattern.test(clean)) {
+      setPinLookupNote("");
+      return;
+    }
+
     let cancelled = false;
     setPinLoading(true);
     setPinLookupNote("");
     (async () => {
       try {
-        const res = await fetch(`https://api.postalpincode.in/pincode/${clean}`);
-        const json = await res.json();
-        if (cancelled) return;
-        const entry = Array.isArray(json) ? json[0] : null;
-        const office = entry?.PostOffice?.[0];
-        if (entry?.Status === "Success" && office) {
-          const city = office.District || office.Block || "";
-          const state = office.State || "";
-          setAddress((a) => ({
-            ...a,
-            city: a.city || city,
-            state: a.state || state,
-          }));
-          setPinLookupNote(`Detected: ${city}, ${state}. Edit if needed.`);
+        if (isIndia) {
+          const res = await fetch(`https://api.postalpincode.in/pincode/${clean}`);
+          const json = await res.json();
+          if (cancelled) return;
+          const entry = Array.isArray(json) ? json[0] : null;
+          const office = entry?.PostOffice?.[0];
+          if (entry?.Status === "Success" && office) {
+            const city = office.District || office.Block || "";
+            const state = office.State || "";
+            setAddress((a) => ({ ...a, city: a.city || city, state: a.state || state }));
+            setPinLookupNote(`Detected: ${city}, ${state}. Edit if needed.`);
+          } else {
+            setPinLookupNote("Couldn't find this PIN — enter city and state manually.");
+          }
         } else {
-          setPinLookupNote("Couldn't find this PIN — enter city and state manually.");
+          const res = await fetch(`https://api.zippopotam.us/${countryCode}/${encodeURIComponent(clean)}`);
+          if (!res.ok) {
+            if (!cancelled) setPinLookupNote("Couldn't find this postal code — enter city and state manually.");
+            return;
+          }
+          const json = await res.json();
+          if (cancelled) return;
+          const place = json?.places?.[0];
+          if (place) {
+            const city = place["place name"] || "";
+            const state = place["state"] || place["state abbreviation"] || "";
+            setAddress((a) => ({ ...a, city: a.city || city, state: a.state || state }));
+            setPinLookupNote(`Detected: ${city}${state ? ", " + state : ""}. Edit if needed.`);
+          } else {
+            setPinLookupNote("Couldn't find this postal code — enter city and state manually.");
+          }
         }
       } catch {
-        if (!cancelled) setPinLookupNote("PIN lookup unavailable — enter city and state manually.");
+        if (!cancelled) setPinLookupNote("Postal code lookup unavailable — enter city and state manually.");
       } finally {
         if (!cancelled) setPinLoading(false);
       }
@@ -93,7 +125,7 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
     return () => {
       cancelled = true;
     };
-  }, [address.postal_code, isIndia]);
+  }, [address.postal_code, countryCode, isIndia]);
 
   // Load Google Maps JS (Places library) for area autocomplete — uses your BYO browser key
   useEffect(() => {
@@ -291,7 +323,9 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
             <p className="mt-1 text-[11px] text-muted-foreground">{pinLookupNote}</p>
           ) : isIndia ? (
             <p className="mt-1 text-[11px] text-muted-foreground">We'll autofill city and state as soon as you enter a valid 6-digit PIN.</p>
-          ) : null}
+          ) : (
+            <p className="mt-1 text-[11px] text-muted-foreground">We'll autofill city and state from your postal code.</p>
+          )}
         </div>
         <Field
           label="City"
