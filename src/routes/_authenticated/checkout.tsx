@@ -167,9 +167,6 @@ function CheckoutPage() {
         <div className="space-y-8">
           <section className="rounded-3xl bg-card p-6 ring-1 ring-border/60 md:p-8">
             <h2 className="text-lg font-medium">Delivery address</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Use your location, search the map, or enter the address manually. PIN lookup can fill city and state automatically.
-            </p>
             <div className="mt-5">
               <AddressBook
                 userId={user.id}
