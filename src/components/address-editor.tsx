@@ -323,7 +323,9 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
             <p className="mt-1 text-[11px] text-muted-foreground">{pinLookupNote}</p>
           ) : isIndia ? (
             <p className="mt-1 text-[11px] text-muted-foreground">We'll autofill city and state as soon as you enter a valid 6-digit PIN.</p>
-          ) : null}
+          ) : (
+            <p className="mt-1 text-[11px] text-muted-foreground">We'll autofill city and state from your postal code.</p>
+          )}
         </div>
         <Field
           label="City"
