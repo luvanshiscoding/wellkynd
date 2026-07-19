@@ -238,7 +238,8 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
             {mapsReady ? (
               <div
                 ref={areaAcRef}
-                className="rounded-full bg-background text-foreground ring-1 ring-border [&_gmp-place-autocomplete]:w-full [&_input]:!w-full [&_input]:!rounded-full [&_input]:!border-0 [&_input]:!bg-background [&_input]:!px-4 [&_input]:!py-2.5 [&_input]:!text-sm [&_input]:!text-foreground [&_input]:!outline-none [&_input]:placeholder:!text-muted-foreground"
+                style={{ ["--gmpx-color-surface" as any]: "var(--background)", ["--gmpx-color-on-surface" as any]: "var(--foreground)", ["--gmpx-color-on-surface-variant" as any]: "var(--muted-foreground)", ["--gmpx-color-primary" as any]: "var(--primary)", ["--gmpx-font-family-base" as any]: "var(--font-sans)" }}
+                className="rounded-full bg-background text-foreground ring-1 ring-border [&_gmp-place-autocomplete]:w-full [&_gmp-place-autocomplete]:!bg-background [&_input]:!w-full [&_input]:!rounded-full [&_input]:!border-0 [&_input]:!bg-background [&_input]:!px-4 [&_input]:!py-2.5 [&_input]:!text-sm [&_input]:!text-foreground [&_input]:!outline-none [&_input]:placeholder:!text-muted-foreground"
               />
             ) : (
               <input
