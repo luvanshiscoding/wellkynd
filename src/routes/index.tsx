@@ -155,7 +155,7 @@ function Index() {
               Client stories
             </p>
             <h2 className="text-3xl font-medium tracking-tight md:text-4xl">
-              Real gut health journeys.
+              Real whole-body wellness journeys.
             </h2>
           </div>
           <ReviewsMarquee />
