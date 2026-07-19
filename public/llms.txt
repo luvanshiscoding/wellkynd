@@ -1,14 +1,14 @@
-# Wellkynd — Gut Health Apothecary
+# Wellkynd — Clean Supplements & Everyday Wellness
 
-> Science-backed gut health supplements, teas, and rituals curated by certified gut health coach Wellkynd.
+> Clean, lab-tested supplements and teas for digestion, energy, skin, sleep and immunity — designed by a certified wellness coach in India.
 
-Premium probiotics, digestive bitters, immunity elixirs, and daily rituals designed to restore your inner ecosystem. Every formula is third-party tested and made without unnecessary fillers.
+Probiotics, digestive bitters, magnesium, calming teas, and immunity blends. Every formula is third-party tested and made without unnecessary fillers.
 
 ## Pages
 
-- [Home](/): Brand overview, best sellers, and shop by health goal.
-- [Shop](/shop): Full product catalog with filters by category and health goal.
-- [About](/about): Meet Wellkynd and the philosophy behind the apothecary.
+- [Home](/): Brand overview, featured products, and shop by wellness goal.
+- [Shop](/shop): Full product catalog with filters by category and goal.
+- [About](/about): The story and philosophy behind Wellkynd.
 - [FAQ](/faq): Common questions on products, results, shipping, and coaching.
 - [Contact](/contact): Get in touch with the team.
 

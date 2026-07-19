@@ -364,7 +364,7 @@ function AuthPage() {
       return;
     }
     if (data?.url) {
-      // Google's OAuth page blocks being loaded inside an iframe (the Lovable
+      // Google's OAuth page blocks being loaded inside an iframe (the app
       // preview). Open it in a popup window; supabase-js on this same origin
       // will pick up the session from localStorage via onAuthStateChange and
       // this tab will navigate to `target` automatically.
