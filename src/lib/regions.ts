@@ -99,3 +99,56 @@ export function countryNameToCode(name: string): string {
 export function countryCodeToName(code: string): string {
   return COUNTRIES.find((c) => c.code === code)?.name ?? code;
 }
+
+export const US_STATES = [
+  "Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware",
+  "District of Columbia","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa",
+  "Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota",
+  "Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey",
+  "New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon",
+  "Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah",
+  "Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming",
+];
+
+export const CA_PROVINCES = [
+  "Alberta","British Columbia","Manitoba","New Brunswick","Newfoundland and Labrador",
+  "Nova Scotia","Ontario","Prince Edward Island","Quebec","Saskatchewan",
+  "Northwest Territories","Nunavut","Yukon",
+];
+
+export const AU_STATES = [
+  "Australian Capital Territory","New South Wales","Northern Territory","Queensland",
+  "South Australia","Tasmania","Victoria","Western Australia",
+];
+
+export const GB_REGIONS = [
+  "England","Scotland","Wales","Northern Ireland",
+];
+
+export const AE_EMIRATES = [
+  "Abu Dhabi","Ajman","Dubai","Fujairah","Ras Al Khaimah","Sharjah","Umm Al Quwain",
+];
+
+export const SG_REGIONS = [
+  "Central Region","East Region","North Region","North-East Region","West Region",
+];
+
+export const STATES_BY_COUNTRY: Record<string, string[]> = {
+  IN: INDIAN_STATES,
+  US: US_STATES,
+  CA: CA_PROVINCES,
+  AU: AU_STATES,
+  GB: GB_REGIONS,
+  AE: AE_EMIRATES,
+  SG: SG_REGIONS,
+};
+
+export const STATE_LABEL_BY_COUNTRY: Record<string, string> = {
+  IN: "State",
+  US: "State",
+  CA: "Province",
+  AU: "State / Territory",
+  GB: "Region",
+  AE: "Emirate",
+  SG: "Region",
+};

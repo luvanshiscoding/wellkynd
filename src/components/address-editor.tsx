@@ -8,7 +8,7 @@ import {
   parseAddressToParts,
   composeAddress,
 } from "@/lib/addresses";
-import { COUNTRIES, INDIAN_CITIES_BY_STATE, INDIAN_STATES, countryNameToCode, formatPhoneByCountry } from "@/lib/regions";
+import { COUNTRIES, INDIAN_CITIES_BY_STATE, STATES_BY_COUNTRY, STATE_LABEL_BY_COUNTRY, countryNameToCode, formatPhoneByCountry } from "@/lib/regions";
 
 declare global {
   interface Window {
@@ -334,13 +334,13 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
           suggestions={cityOptions}
           required
         />
-        {isIndia ? (
+        {STATES_BY_COUNTRY[countryCode] ? (
           <Select
-            label="State"
+            label={STATE_LABEL_BY_COUNTRY[countryCode] ?? "State"}
             value={address.state}
             onChange={(v) => setAddress((a) => ({ ...a, state: v, city: "" }))}
-            options={INDIAN_STATES}
-            placeholder="Select state"
+            options={STATES_BY_COUNTRY[countryCode]}
+            placeholder={`Select ${(STATE_LABEL_BY_COUNTRY[countryCode] ?? "state").toLowerCase()}`}
             required
           />
         ) : (
