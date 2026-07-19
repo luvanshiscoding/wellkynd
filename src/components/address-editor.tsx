@@ -150,11 +150,12 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
           setParts((p) => ({ ...p, area: areaText }));
           setAddress((a) => ({
             ...a,
-            city: gp.postal_town || gp.administrative_area_level_3 || gp.locality || gp.administrative_area_level_2 || a.city,
-            state: gp.administrative_area_level_1 || a.state,
-            postal_code: gp.postal_code || a.postal_code,
+            city: gp.postal_town || gp.administrative_area_level_3 || gp.locality || gp.administrative_area_level_2 || "",
+            state: gp.administrative_area_level_1 || "",
+            postal_code: gp.postal_code || "",
             country: gp.country || a.country,
           }));
+          setPinLookupNote("");
         });
       } catch (err) {
         console.warn("Places autocomplete failed", err);
@@ -238,8 +239,8 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
             {mapsReady ? (
               <div
                 ref={areaAcRef}
-                style={{ ["--gmpx-color-surface" as any]: "var(--background)", ["--gmpx-color-on-surface" as any]: "var(--foreground)", ["--gmpx-color-on-surface-variant" as any]: "var(--muted-foreground)", ["--gmpx-color-primary" as any]: "var(--primary)", ["--gmpx-font-family-base" as any]: "var(--font-sans)" }}
-                className="rounded-full bg-background text-foreground ring-1 ring-border [&_gmp-place-autocomplete]:w-full [&_gmp-place-autocomplete]:!bg-background [&_input]:!w-full [&_input]:!rounded-full [&_input]:!border-0 [&_input]:!bg-background [&_input]:!px-4 [&_input]:!py-2.5 [&_input]:!text-sm [&_input]:!text-foreground [&_input]:!outline-none [&_input]:placeholder:!text-muted-foreground"
+                style={{ ["--gmpx-color-surface" as any]: "var(--background)", ["--gmpx-color-on-surface" as any]: "#000", ["--gmpx-color-on-surface-variant" as any]: "var(--muted-foreground)", ["--gmpx-color-primary" as any]: "var(--primary)", ["--gmpx-font-family-base" as any]: "var(--font-sans)", color: "#000" }}
+                className="rounded-full bg-background text-black ring-1 ring-border [&_gmp-place-autocomplete]:w-full [&_gmp-place-autocomplete]:!bg-background [&_input]:!w-full [&_input]:!rounded-full [&_input]:!border-0 [&_input]:!bg-background [&_input]:!px-4 [&_input]:!py-2.5 [&_input]:!text-sm [&_input]:!text-black [&_input]:!outline-none [&_input]:placeholder:!text-muted-foreground"
               />
             ) : (
               <input
