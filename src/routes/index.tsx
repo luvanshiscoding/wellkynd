@@ -417,7 +417,7 @@ const reviews = [
   {
     name: "Ishita P.",
     username: "Hyderabad",
-    body: "Simple to follow, gentle on the stomach, and I actually stuck with it. My gut feels calmer.",
+    body: "Simple to follow, gentle on the stomach, and I actually stuck with it. My digestion feels calmer and I feel lighter overall.",
     img: "https://avatar.vercel.sh/ishita",
   },
   {
