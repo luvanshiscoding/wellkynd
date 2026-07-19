@@ -138,7 +138,7 @@ export function AddressBook({ userId, defaults, selectable, selectedId, onSelect
                   />
                 ) : null}
                 <div className="relative flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-primary">
                       <MapPin className="size-3" /> {a.label || "Address"}
                     </span>
