@@ -16,13 +16,13 @@ export const Route = createFileRoute("/shop")({
   validateSearch: shopSearchSchema,
   head: () => ({
     meta: [
-      { title: "Shop Whole-Body Wellness Essentials — Wellkynd" },
+      { title: "Shop Clean Supplements, Probiotics & Digestive Teas — Wellkynd" },
       {
         name: "description",
         content:
           "Shop the full range: probiotics, digestive teas, magnesium, skin and immunity blends — every batch lab-tested, clean, and free of fillers.",
       },
-      { property: "og:title", content: "Shop Whole-Body Wellness Essentials — Wellkynd" },
+      { property: "og:title", content: "Shop Clean Supplements, Probiotics & Digestive Teas — Wellkynd" },
       {
         property: "og:description",
         content: "Probiotics, digestive teas, magnesium, skin and immunity blends — lab-tested, small-batch, made in India.",
