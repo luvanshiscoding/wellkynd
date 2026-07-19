@@ -5,13 +5,13 @@ import { absoluteUrl } from "@/lib/site-url";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About the Founder — Certified Gut Health Coach | GutGood" },
+      { title: "About the Founder — Certified Gut Health Coach | Wellkynd" },
       {
         name: "description",
         content:
           "Meet Punita Tandon, a certified gut health coach with a decade of experience — combining nutrition, herbs and simple habits for real digestive relief.",
       },
-      { property: "og:title", content: "About the Founder — Certified Gut Health Coach | GutGood" },
+      { property: "og:title", content: "About the Founder — Certified Gut Health Coach | Wellkynd" },
       {
         property: "og:description",
         content: "A decade of gut health coaching, turned into a small line of supplements you can trust.",
@@ -48,7 +48,7 @@ function AboutPage() {
             habits and trusted herbs.
           </p>
           <p>
-            GutGood started from a simple frustration: most gut health products either don't
+            Wellkynd started from a simple frustration: most gut health products either don't
             work or don't tell you what's really inside. We wanted a short line of supplements
             we'd give our own clients — and use ourselves.
           </p>

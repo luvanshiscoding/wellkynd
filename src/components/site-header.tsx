@@ -20,7 +20,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/40 bg-gradient-to-b from-background/85 via-background/70 to-background/40 backdrop-blur-xl supports-[backdrop-filter]:bg-gradient-to-b">
       <div className="flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-10">
-        <Link to="/" className="flex items-center gap-2" aria-label="GutGood — home">
+        <Link to="/" className="flex items-center gap-2" aria-label="Wellkynd — home">
           <img
             src={logo}
             alt=""
@@ -29,7 +29,7 @@ export function SiteHeader() {
             className="size-10 rounded-full object-contain md:size-12"
           />
           <span className="font-serif text-xl font-semibold tracking-wide text-foreground md:text-2xl">
-            GutGood
+            Wellkynd
           </span>
         </Link>
         <nav className="hidden gap-8 text-sm font-medium text-foreground/75 md:flex">

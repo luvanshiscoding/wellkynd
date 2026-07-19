@@ -18,7 +18,7 @@ export const Route = createFileRoute("/products/$slug")({
     if (!loaderData) {
       return {
         meta: [
-          { title: "Product not found — GutGood" },
+          { title: "Product not found — Wellkynd" },
           { name: "robots", content: "noindex" },
         ],
       };
@@ -30,9 +30,9 @@ export const Route = createFileRoute("/products/$slug")({
       : absoluteUrl(product.image);
     return {
       meta: [
-        { title: `${product.name} — ${product.tagline} | GutGood` },
+        { title: `${product.name} — ${product.tagline} | Wellkynd` },
         { name: "description", content: product.description },
-        { property: "og:title", content: `${product.name} — GutGood` },
+        { property: "og:title", content: `${product.name} — Wellkynd` },
         { property: "og:description", content: product.description },
         { property: "og:image", content: image },
         { property: "og:type", content: "product" },
@@ -50,7 +50,7 @@ export const Route = createFileRoute("/products/$slug")({
             image,
             description: product.description,
             category: product.category,
-            brand: { "@type": "Brand", name: "GutGood" },
+            brand: { "@type": "Brand", name: "Wellkynd" },
             offers: {
               "@type": "Offer",
               price: product.price,

@@ -6,7 +6,7 @@ import { AddressBook } from "@/components/address-book";
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
     meta: [
-      { title: "My profile — GutGood" },
+      { title: "My profile — Wellkynd" },
       { name: "robots", content: "noindex" },
     ],
   }),
