@@ -3,7 +3,7 @@ import { ShoppingBag, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { UserMenu } from "@/components/user-menu";
-import logo from "@/assets/logo.png";
+import logo from "@/assets/logo.png?format=webp&quality=85&w=96";
 
 const navLinks = [
   { to: "/", label: "Home" },
@@ -26,6 +26,8 @@ export function SiteHeader() {
             alt=""
             width={48}
             height={48}
+            decoding="async"
+            fetchPriority="high"
             className="size-10 rounded-full object-contain md:size-12"
           />
           <span className="font-serif text-xl font-semibold tracking-wide text-foreground md:text-2xl">
