@@ -17,20 +17,20 @@ export const Route = createFileRoute("/")({
     const heroUrl = absoluteUrl(heroImage);
     return {
       meta: [
-        { title: "Wellkynd — Gut Health Supplements, Probiotics & Digestive Teas" },
+        { title: "Wellkynd — Whole-Body Wellness Essentials, Probiotics & Clean Supplements" },
         {
           name: "description",
           content:
-            "Shop clean, lab-tested probiotics, digestive bitters, teas and immunity blends from Wellkynd — small-batch gut health supplements from a certified coach in India.",
+            "Shop clean, lab-tested whole-body wellness essentials from Wellkynd — probiotics, digestive teas, magnesium, skin and immunity blends from a certified coach in India.",
         },
         {
           property: "og:title",
-          content: "Wellkynd — Gut Health Supplements, Probiotics & Digestive Teas",
+          content: "Wellkynd — Whole-Body Wellness Essentials, Probiotics & Clean Supplements",
         },
         {
           property: "og:description",
           content:
-            "Clean, lab-tested probiotics, digestive bitters, teas and immunity blends — small-batch gut health from a certified coach in India.",
+            "Clean, lab-tested whole-body wellness essentials — probiotics, digestive teas, magnesium, skin and immunity blends from a certified coach in India.",
         },
         { property: "og:type", content: "website" },
         { property: "og:url", content: homeUrl },
