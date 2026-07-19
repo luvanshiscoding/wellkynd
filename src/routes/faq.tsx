@@ -32,7 +32,7 @@ export const Route = createFileRoute("/faq")({
       { title: "Wellness FAQ — Supplements, Shipping & Coaching | Wellkynd" },
       {
         name: "description",
-        content: "Answers to common questions about our whole-body wellness essentials, shipping across India, and 1:1 coaching sessions.",
+        content: "Answers to common questions about our clean supplements, shipping across India, and 1:1 coaching sessions.",
       },
       { property: "og:title", content: "Wellness FAQ — Supplements, Shipping & Coaching | Wellkynd" },
       { property: "og:description", content: "Common wellness questions, thoughtfully answered." },
