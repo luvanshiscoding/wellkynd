@@ -187,10 +187,10 @@ function Index() {
       <section className="bg-[color-mix(in_oklab,var(--primary)_15%,transparent)]">
         <div className="mx-auto max-w-2xl px-6 py-20 text-center">
           <h2 className="text-3xl font-medium tracking-tight md:text-4xl">
-            Gut-friendly tips to your inbox.
+            Whole-body wellness tips to your inbox.
           </h2>
           <p className="mx-auto mt-4 max-w-md text-sm text-foreground/70">
-            Weekly tips for a happy gut, seasonal routines, and first looks at new drops.
+            Weekly tips for whole-body wellness, seasonal routines, and first looks at new drops.
           </p>
           <NewsletterForm />
         </div>
