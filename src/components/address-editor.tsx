@@ -130,6 +130,25 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
         }
         areaAcRef.current.innerHTML = "";
         areaAcRef.current.appendChild(el);
+
+        // Google's autocomplete input lives inside its shadow root, so page-level
+        // utility classes cannot reliably color typed text. Apply the semantic
+        // autocomplete color directly once the internal input is rendered.
+        const styleAutocompleteInput = () => {
+          const input = el.shadowRoot?.querySelector("input") as HTMLInputElement | null;
+          if (!input) return false;
+          input.style.setProperty("color", "var(--autocomplete-foreground)", "important");
+          input.style.setProperty("-webkit-text-fill-color", "var(--autocomplete-foreground)", "important");
+          input.style.setProperty("opacity", "1", "important");
+          return true;
+        };
+        if (!styleAutocompleteInput()) {
+          const observer = new MutationObserver(() => {
+            if (styleAutocompleteInput()) observer.disconnect();
+          });
+          observer.observe(el.shadowRoot ?? el, { childList: true, subtree: true });
+          window.setTimeout(() => observer.disconnect(), 5000);
+        }
         el.addEventListener("gmp-select", async (e: any) => {
           const placeRaw = e?.placePrediction?.toPlace?.() ?? e?.place;
           if (!placeRaw) return;
@@ -239,8 +258,8 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
             {mapsReady ? (
               <div
                 ref={areaAcRef}
-                style={{ ["--gmpx-color-surface" as any]: "var(--background)", ["--gmpx-color-on-surface" as any]: "#000", ["--gmpx-color-on-surface-variant" as any]: "var(--muted-foreground)", ["--gmpx-color-primary" as any]: "var(--primary)", ["--gmpx-font-family-base" as any]: "var(--font-sans)", color: "#000" }}
-                className="rounded-full bg-background text-black ring-1 ring-border [&_gmp-place-autocomplete]:w-full [&_gmp-place-autocomplete]:!bg-background [&_input]:!w-full [&_input]:!rounded-full [&_input]:!border-0 [&_input]:!bg-background [&_input]:!px-4 [&_input]:!py-2.5 [&_input]:!text-sm [&_input]:!text-black [&_input]:!outline-none [&_input]:placeholder:!text-muted-foreground"
+                style={{ ["--gmpx-color-surface" as any]: "var(--background)", ["--gmpx-color-on-surface" as any]: "var(--autocomplete-foreground)", ["--gmpx-color-on-surface-variant" as any]: "var(--muted-foreground)", ["--gmpx-color-primary" as any]: "var(--primary)", ["--gmpx-font-family-base" as any]: "var(--font-sans)", color: "var(--autocomplete-foreground)" }}
+                className="rounded-full bg-background ring-1 ring-border [&_gmp-place-autocomplete]:w-full [&_gmp-place-autocomplete]:!bg-background [&_input]:!w-full [&_input]:!rounded-full [&_input]:!border-0 [&_input]:!bg-background [&_input]:!px-4 [&_input]:!py-2.5 [&_input]:!text-sm [&_input]:!outline-none [&_input]:placeholder:!text-muted-foreground"
               />
             ) : (
               <input

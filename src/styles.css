@@ -89,6 +89,7 @@
   --border: rgba(74, 44, 42, 0.15);
   --input: rgba(74, 44, 42, 0.18);
   --ring: #7A4A2E;
+  --autocomplete-foreground: oklch(0 0 0);
   --sage: #7A4A2E;
   --earth: #A67C52;
   --bark: #9D6B4F;
@@ -252,13 +253,14 @@
 /* Google Places Autocomplete (New) — force light theme + black input text */
 gmp-place-autocomplete {
   color-scheme: light;
-  --gmpx-color-surface: #fff;
-  --gmpx-color-on-surface: #000;
-  --gmpx-color-on-surface-variant: #666;
+  --gmpx-color-surface: var(--card);
+  --gmpx-color-on-surface: var(--autocomplete-foreground);
+  --gmpx-color-on-surface-variant: var(--muted-foreground);
 }
 gmp-place-autocomplete::part(input),
 gmp-place-autocomplete::part(prediction-item),
 gmp-place-autocomplete::part(prediction-item-selected) {
-  color: #000 !important;
-  background: #fff !important;
+  color: var(--autocomplete-foreground) !important;
+  -webkit-text-fill-color: var(--autocomplete-foreground) !important;
+  background: var(--card) !important;
 }
