@@ -8,8 +8,8 @@ export const Route = createFileRoute("/_authenticated/orders")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "My orders — GutGood" },
-      { name: "description", content: "Track the status of your GutGood orders and view past purchases." },
+      { title: "My orders — Wellkynd" },
+      { name: "description", content: "Track the status of your Wellkynd orders and view past purchases." },
       { name: "robots", content: "noindex" },
     ],
   }),

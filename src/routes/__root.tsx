@@ -79,26 +79,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "GutGood — Gut Health Supplements, Probiotics & Digestive Teas" },
+      { title: "Wellkynd — Whole-Body Wellness Essentials, Probiotics & Clean Supplements" },
       {
         name: "description",
         content:
-          "Clean, lab-tested gut health supplements from India — probiotics, digestive bitters, teas and immunity blends designed by a certified gut health coach.",
+          "Clean, lab-tested whole-body wellness essentials from India — probiotics, digestive teas, magnesium, skin and immunity blends designed by a certified wellness coach.",
       },
       {
         name: "keywords",
         content:
-          "gut health supplements, probiotics India, digestive bitters, prebiotic, bloating relief, gut health coach, natural digestion, immunity blend, magnesium bisglycinate",
+          "whole-body wellness, clean supplements India, probiotics, digestive bitters, magnesium bisglycinate, bloating relief, immunity blend, natural wellness, skin supplements",
       },
-      { name: "author", content: "GutGood" },
-      { property: "og:title", content: "GutGood — Gut Health Supplements, Probiotics & Digestive Teas" },
+      { name: "author", content: "Wellkynd" },
+      { property: "og:title", content: "Wellkynd — Whole-Body Wellness Essentials, Probiotics & Clean Supplements" },
       {
         property: "og:description",
         content:
-          "Clean, lab-tested probiotics, digestive bitters, teas and immunity blends designed by a certified gut health coach.",
+          "Clean, lab-tested whole-body wellness essentials — probiotics, digestive teas, magnesium, skin and immunity blends designed by a certified wellness coach.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "GutGood" },
+      { property: "og:site_name", content: "Wellkynd" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#1a2a1e" },
     ],
@@ -122,11 +122,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Organization",
-          name: "GutGood",
+          name: "Wellkynd",
           url: SITE_URL,
           logo: absoluteUrl("/favicon.png"),
           description:
-            "Clean, lab-tested gut health supplements, probiotics, digestive teas and immunity blends — from a certified gut health coach in India.",
+            "Clean, lab-tested whole-body wellness essentials — probiotics, digestive teas, magnesium, skin and immunity blends from a certified wellness coach in India.",
           sameAs: [],
         }),
       },
@@ -135,7 +135,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "GutGood",
+          name: "Wellkynd",
           url: SITE_URL,
           potentialAction: {
             "@type": "SearchAction",

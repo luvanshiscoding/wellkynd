@@ -8,13 +8,13 @@ import { absoluteUrl } from "@/lib/site-url";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact GutGood — Gut Health Coaching & Support" },
+      { title: "Contact Wellkynd — Gut Health Coaching & Support" },
       {
         name: "description",
-        content: "Questions about gut health supplements, 1:1 coaching, or orders? Reach the GutGood team — we usually reply within one business day.",
+        content: "Questions about gut health supplements, 1:1 coaching, or orders? Reach the Wellkynd team — we usually reply within one business day.",
       },
-      { property: "og:title", content: "Contact GutGood — Gut Health Coaching & Support" },
-      { property: "og:description", content: "Reach the GutGood team about products, coaching, or your order." },
+      { property: "og:title", content: "Contact Wellkynd — Gut Health Coaching & Support" },
+      { property: "og:description", content: "Reach the Wellkynd team about products, coaching, or your order." },
       { property: "og:url", content: absoluteUrl("/contact") },
     ],
     links: [{ rel: "canonical", href: absoluteUrl("/contact") }],

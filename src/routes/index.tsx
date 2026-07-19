@@ -17,20 +17,20 @@ export const Route = createFileRoute("/")({
     const heroUrl = absoluteUrl(heroImage);
     return {
       meta: [
-        { title: "GutGood — Gut Health Supplements, Probiotics & Digestive Teas" },
+        { title: "Wellkynd — Whole-Body Wellness Essentials, Probiotics & Clean Supplements" },
         {
           name: "description",
           content:
-            "Shop clean, lab-tested probiotics, digestive bitters, teas and immunity blends from GutGood — small-batch gut health supplements from a certified coach in India.",
+            "Shop clean, lab-tested whole-body wellness essentials from Wellkynd — probiotics, digestive teas, magnesium, skin and immunity blends from a certified coach in India.",
         },
         {
           property: "og:title",
-          content: "GutGood — Gut Health Supplements, Probiotics & Digestive Teas",
+          content: "Wellkynd — Whole-Body Wellness Essentials, Probiotics & Clean Supplements",
         },
         {
           property: "og:description",
           content:
-            "Clean, lab-tested probiotics, digestive bitters, teas and immunity blends — small-batch gut health from a certified coach in India.",
+            "Clean, lab-tested whole-body wellness essentials — probiotics, digestive teas, magnesium, skin and immunity blends from a certified coach in India.",
         },
         { property: "og:type", content: "website" },
         { property: "og:url", content: homeUrl },
@@ -74,11 +74,11 @@ function Index() {
           <div className="relative z-10 mx-auto flex min-h-[45vh] w-full items-center justify-center px-4 py-6 sm:px-6 md:min-h-[32vh] md:py-8 lg:px-8">
             <div className="w-full max-w-4xl space-y-5 text-center md:max-w-3xl md:space-y-4">
               <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent md:text-base">
-                Fitness · Skin · Makeup · Gut · Everyday Wellness
+                Fitness · Skin · Beauty · Gut Health · Everyday Wellness
               </p>
               <TypewriterHeading
                 linePrefix="Better body"
-                words={["fitness", "skin", "beauty", "gut", "energy"]}
+                words={["fitness", "glowing skin", "clean beauty", "gut health", "daily energy"]}
                 lineSuffix="starts with products you can trust."
               />
               <p className="mx-auto max-w-[54ch] text-pretty text-base text-foreground/90 md:text-lg">
@@ -142,7 +142,7 @@ function Index() {
             icon={<Sparkles className="size-5" />}
             index="03"
             title="Made to work together"
-            body="Our formulas support the gut, mind and mood together — helping the cause, not just the symptom."
+            body="Our formulas support your body, mind and mood together — helping the cause, not just the symptom."
           />
         </div>
       </section>
@@ -155,7 +155,7 @@ function Index() {
               Client stories
             </p>
             <h2 className="text-3xl font-medium tracking-tight md:text-4xl">
-              Real gut health journeys.
+              Real whole-body wellness journeys.
             </h2>
           </div>
           <ReviewsMarquee />
@@ -187,10 +187,10 @@ function Index() {
       <section className="bg-[color-mix(in_oklab,var(--primary)_15%,transparent)]">
         <div className="mx-auto max-w-2xl px-6 py-20 text-center">
           <h2 className="text-3xl font-medium tracking-tight md:text-4xl">
-            Gut-friendly tips to your inbox.
+            Whole-body wellness tips to your inbox.
           </h2>
           <p className="mx-auto mt-4 max-w-md text-sm text-foreground/70">
-            Weekly tips for a happy gut, seasonal routines, and first looks at new drops.
+            Weekly tips for whole-body wellness, seasonal routines, and first looks at new drops.
           </p>
           <NewsletterForm />
         </div>
@@ -227,7 +227,7 @@ function NewsletterForm() {
       setMessage(
         error
           ? "You're already on the list — thanks for the love!"
-          : "You're in! We'll send gut-friendly tips and first looks at new drops.",
+          : "You're in! We'll send whole-body wellness tips and first looks at new drops.",
       );
       setEmail("");
       setShowPopup(true);
@@ -287,7 +287,7 @@ function NewsletterForm() {
               )}
             </div>
             <h3 className="text-lg font-medium">
-              {status === "success" ? "Welcome to GutGood" : "Couldn't subscribe"}
+              {status === "success" ? "Welcome to Wellkynd" : "Couldn't subscribe"}
             </h3>
             <p className="mt-2 text-sm text-foreground/70">{message}</p>
             <button
@@ -417,7 +417,7 @@ const reviews = [
   {
     name: "Ishita P.",
     username: "Hyderabad",
-    body: "Simple to follow, gentle on the stomach, and I actually stuck with it. My gut feels calmer.",
+    body: "Simple to follow, gentle on the stomach, and I actually stuck with it. My digestion feels calmer and I feel lighter overall.",
     img: "https://avatar.vercel.sh/ishita",
   },
   {
@@ -429,7 +429,7 @@ const reviews = [
   {
     name: "Sneha T.",
     username: "Kolkata",
-    body: "The gut-calm tea has become my nightly routine. Better sleep, better mornings.",
+    body: "The bedtime calm tea has become my nightly routine. Better sleep, better mornings.",
     img: "https://avatar.vercel.sh/sneha",
   },
   {

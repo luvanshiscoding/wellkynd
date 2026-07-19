@@ -8,13 +8,13 @@ import { absoluteUrl } from "@/lib/site-url";
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "Your Cart — GutGood" },
+      { title: "Your Cart — Wellkynd" },
       {
         name: "description",
         content:
-          "Review your GutGood picks before checkout — adjust quantities and complete your order securely.",
+          "Review your Wellkynd picks before checkout — adjust quantities and complete your order securely.",
       },
-      { property: "og:title", content: "Your Cart — GutGood" },
+      { property: "og:title", content: "Your Cart — Wellkynd" },
       {
         property: "og:description",
         content:
