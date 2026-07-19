@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import logo from "@/assets/logo.png";
+import logo from "@/assets/logo.png?format=webp&quality=85&w=96";
 
 export function SiteFooter() {
   return (
