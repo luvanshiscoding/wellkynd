@@ -1,17 +1,42 @@
-export const COUNTRIES = [
-  { code: "IN", name: "India", dial: "+91", maxDigits: 10 },
-  { code: "US", name: "United States", dial: "+1", maxDigits: 10 },
-  { code: "GB", name: "United Kingdom", dial: "+44", maxDigits: 10 },
-  { code: "CA", name: "Canada", dial: "+1", maxDigits: 10 },
-  { code: "AU", name: "Australia", dial: "+61", maxDigits: 9 },
-  { code: "AE", name: "United Arab Emirates", dial: "+971", maxDigits: 9 },
-  { code: "SG", name: "Singapore", dial: "+65", maxDigits: 8 },
+import { Country, State } from "country-state-city";
+
+type PhoneMeta = { maxDigits: number };
+
+// Per-country phone rules; anything not listed defaults to 15 digits (E.164 max).
+const PHONE_META: Record<string, PhoneMeta> = {
+  IN: { maxDigits: 10 },
+  US: { maxDigits: 10 },
+  CA: { maxDigits: 10 },
+  GB: { maxDigits: 10 },
+  AU: { maxDigits: 9 },
+  AE: { maxDigits: 9 },
+  SG: { maxDigits: 8 },
+};
+
+export type CountryEntry = { code: string; name: string; dial: string; maxDigits: number };
+
+const ALL_COUNTRIES: CountryEntry[] = Country.getAllCountries().map((c) => ({
+  code: c.isoCode,
+  name: c.name,
+  dial: c.phonecode?.startsWith("+") ? c.phonecode : `+${c.phonecode ?? ""}`,
+  maxDigits: PHONE_META[c.isoCode]?.maxDigits ?? 15,
+}));
+
+// Preferred countries first, then the rest alphabetically.
+const PREFERRED = ["IN", "US", "GB", "CA", "AU", "AE", "SG"];
+export const COUNTRIES: CountryEntry[] = [
+  ...PREFERRED.map((code) => ALL_COUNTRIES.find((c) => c.code === code)).filter(
+    (x): x is CountryEntry => Boolean(x),
+  ),
+  ...ALL_COUNTRIES.filter((c) => !PREFERRED.includes(c.code)).sort((a, b) =>
+    a.name.localeCompare(b.name),
+  ),
 ];
 
 export function formatPhoneByCountry(digits: string, countryName: string): string {
   const clean = digits.replace(/\D/g, "");
   const c = COUNTRIES.find((x) => x.name === countryName);
-  if (!c) return clean;
+  if (!c) return clean.slice(0, 15);
   const trimmed = clean.slice(0, c.maxDigits);
   if (c.code === "IN" && trimmed.length > 5) return `${trimmed.slice(0, 5)} ${trimmed.slice(5)}`;
   if (c.code === "US" || c.code === "CA") {
@@ -22,46 +47,78 @@ export function formatPhoneByCountry(digits: string, countryName: string): strin
   return trimmed;
 }
 
+export function countryNameToCode(name: string): string {
+  const hit = COUNTRIES.find(
+    (c) => c.name.toLowerCase() === (name || "").toLowerCase() || c.code.toLowerCase() === (name || "").toLowerCase(),
+  );
+  return hit?.code ?? "IN";
+}
 
-export const INDIAN_STATES = [
-  "Andhra Pradesh",
-  "Arunachal Pradesh",
-  "Assam",
-  "Bihar",
-  "Chhattisgarh",
-  "Goa",
-  "Gujarat",
-  "Haryana",
-  "Himachal Pradesh",
-  "Jharkhand",
-  "Karnataka",
-  "Kerala",
-  "Madhya Pradesh",
-  "Maharashtra",
-  "Manipur",
-  "Meghalaya",
-  "Mizoram",
-  "Nagaland",
-  "Odisha",
-  "Punjab",
-  "Rajasthan",
-  "Sikkim",
-  "Tamil Nadu",
-  "Telangana",
-  "Tripura",
-  "Uttar Pradesh",
-  "Uttarakhand",
-  "West Bengal",
-  "Andaman and Nicobar Islands",
-  "Chandigarh",
-  "Dadra and Nagar Haveli and Daman and Diu",
-  "Delhi",
-  "Jammu and Kashmir",
-  "Ladakh",
-  "Lakshadweep",
-  "Puducherry",
-];
+export function countryCodeToName(code: string): string {
+  return COUNTRIES.find((c) => c.code === code)?.name ?? code;
+}
 
+// Cache computed state lists per country to avoid rebuilding on every render.
+const stateCache: Record<string, string[]> = {};
+export function getStatesForCountry(code: string): string[] {
+  if (!code) return [];
+  if (stateCache[code]) return stateCache[code];
+  const list = (State.getStatesOfCountry(code) ?? [])
+    .map((s) => s.name)
+    .sort((a, b) => a.localeCompare(b));
+  stateCache[code] = list;
+  return list;
+}
+
+// Lazy proxy so existing `STATES_BY_COUNTRY[code]` lookups still work for every country.
+export const STATES_BY_COUNTRY: Record<string, string[]> = new Proxy(
+  {},
+  {
+    get(_t, prop: string) {
+      const list = getStatesForCountry(prop);
+      return list.length ? list : undefined;
+    },
+    has(_t, prop: string) {
+      return getStatesForCountry(String(prop)).length > 0;
+    },
+  },
+) as Record<string, string[]>;
+
+// Label overrides for regions that don't call their subdivision "State".
+const STATE_LABEL_OVERRIDES: Record<string, string> = {
+  CA: "Province",
+  GB: "Region",
+  AE: "Emirate",
+  SG: "Region",
+  AU: "State / Territory",
+  IE: "County",
+  IT: "Province",
+  ES: "Province",
+  FR: "Region",
+  DE: "State",
+  NL: "Province",
+  BE: "Province",
+  CH: "Canton",
+  ZA: "Province",
+  NZ: "Region",
+  JP: "Prefecture",
+  KR: "Province",
+  CN: "Province",
+  BR: "State",
+  MX: "State",
+  RU: "Region",
+};
+
+export const STATE_LABEL_BY_COUNTRY: Record<string, string> = new Proxy(
+  {},
+  {
+    get(_t, prop: string) {
+      return STATE_LABEL_OVERRIDES[prop] ?? "State / Province";
+    },
+  },
+) as Record<string, string>;
+
+// Kept for backward compatibility with existing India city hints.
 export const INDIAN_CITIES_BY_STATE: Record<string, string[]> = {
   "Andhra Pradesh": ["Visakhapatnam", "Vijayawada", "Guntur", "Nellore", "Tirupati"],
   Assam: ["Guwahati", "Dibrugarh", "Silchar", "Jorhat"],
@@ -87,68 +144,4 @@ export const INDIAN_CITIES_BY_STATE: Record<string, string[]> = {
   "West Bengal": ["Kolkata", "Howrah", "Durgapur", "Siliguri", "Asansol"],
   Chandigarh: ["Chandigarh"],
   Puducherry: ["Puducherry"],
-};
-
-export function countryNameToCode(name: string): string {
-  const hit = COUNTRIES.find(
-    (c) => c.name.toLowerCase() === (name || "").toLowerCase() || c.code.toLowerCase() === (name || "").toLowerCase(),
-  );
-  return hit?.code ?? "IN";
-}
-
-export function countryCodeToName(code: string): string {
-  return COUNTRIES.find((c) => c.code === code)?.name ?? code;
-}
-
-export const US_STATES = [
-  "Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware",
-  "District of Columbia","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa",
-  "Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota",
-  "Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey",
-  "New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon",
-  "Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah",
-  "Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming",
-];
-
-export const CA_PROVINCES = [
-  "Alberta","British Columbia","Manitoba","New Brunswick","Newfoundland and Labrador",
-  "Nova Scotia","Ontario","Prince Edward Island","Quebec","Saskatchewan",
-  "Northwest Territories","Nunavut","Yukon",
-];
-
-export const AU_STATES = [
-  "Australian Capital Territory","New South Wales","Northern Territory","Queensland",
-  "South Australia","Tasmania","Victoria","Western Australia",
-];
-
-export const GB_REGIONS = [
-  "England","Scotland","Wales","Northern Ireland",
-];
-
-export const AE_EMIRATES = [
-  "Abu Dhabi","Ajman","Dubai","Fujairah","Ras Al Khaimah","Sharjah","Umm Al Quwain",
-];
-
-export const SG_REGIONS = [
-  "Central Region","East Region","North Region","North-East Region","West Region",
-];
-
-export const STATES_BY_COUNTRY: Record<string, string[]> = {
-  IN: INDIAN_STATES,
-  US: US_STATES,
-  CA: CA_PROVINCES,
-  AU: AU_STATES,
-  GB: GB_REGIONS,
-  AE: AE_EMIRATES,
-  SG: SG_REGIONS,
-};
-
-export const STATE_LABEL_BY_COUNTRY: Record<string, string> = {
-  IN: "State",
-  US: "State",
-  CA: "Province",
-  AU: "State / Territory",
-  GB: "Region",
-  AE: "Emirate",
-  SG: "Region",
 };
