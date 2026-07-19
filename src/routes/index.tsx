@@ -74,11 +74,11 @@ function Index() {
           <div className="relative z-10 mx-auto flex min-h-[45vh] w-full items-center justify-center px-4 py-6 sm:px-6 md:min-h-[32vh] md:py-8 lg:px-8">
             <div className="w-full max-w-4xl space-y-5 text-center md:max-w-3xl md:space-y-4">
               <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent md:text-base">
-                Fitness · Skin · Makeup · Gut · Everyday Wellness
+                Fitness · Skin · Beauty · Gut Health · Everyday Wellness
               </p>
               <TypewriterHeading
                 linePrefix="Better body"
-                words={["fitness", "skin", "beauty", "gut", "energy"]}
+                words={["fitness", "glowing skin", "clean beauty", "gut health", "daily energy"]}
                 lineSuffix="starts with products you can trust."
               />
               <p className="mx-auto max-w-[54ch] text-pretty text-base text-foreground/90 md:text-lg">
