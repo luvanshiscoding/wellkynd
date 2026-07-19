@@ -429,7 +429,7 @@ const reviews = [
   {
     name: "Sneha T.",
     username: "Kolkata",
-    body: "The gut-calm tea has become my nightly routine. Better sleep, better mornings.",
+    body: "The bedtime calm tea has become my nightly routine. Better sleep, better mornings.",
     img: "https://avatar.vercel.sh/sneha",
   },
   {
