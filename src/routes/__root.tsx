@@ -79,23 +79,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Wellkynd — Whole-Body Wellness Essentials, Probiotics & Clean Supplements" },
+      { title: "Wellkynd — Clean Supplements, Probiotics & Everyday Wellness" },
       {
         name: "description",
         content:
-          "Clean, lab-tested whole-body wellness essentials from India — probiotics, digestive teas, magnesium, skin and immunity blends designed by a certified wellness coach.",
+          "Clean, lab-tested supplements and teas for digestion, energy, skin and immunity — designed by a certified wellness coach in India.",
       },
       {
         name: "keywords",
         content:
-          "whole-body wellness, clean supplements India, probiotics, digestive bitters, magnesium bisglycinate, bloating relief, immunity blend, natural wellness, skin supplements",
+          "probiotics, digestive bitters, magnesium bisglycinate, bloating relief, immunity blend, skin health, energy support, sleep, clean supplements India, natural wellness",
       },
       { name: "author", content: "Wellkynd" },
-      { property: "og:title", content: "Wellkynd — Whole-Body Wellness Essentials, Probiotics & Clean Supplements" },
+      { property: "og:title", content: "Wellkynd — Clean Supplements, Probiotics & Everyday Wellness" },
       {
         property: "og:description",
         content:
-          "Clean, lab-tested whole-body wellness essentials — probiotics, digestive teas, magnesium, skin and immunity blends designed by a certified wellness coach.",
+          "Clean, lab-tested supplements and teas for digestion, energy, skin and immunity — from a certified wellness coach in India.",
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Wellkynd" },
@@ -126,7 +126,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           url: SITE_URL,
           logo: absoluteUrl("/favicon.png"),
           description:
-            "Clean, lab-tested whole-body wellness essentials — probiotics, digestive teas, magnesium, skin and immunity blends from a certified wellness coach in India.",
+            "Clean, lab-tested supplements and teas for digestion, energy, skin and immunity — from a certified wellness coach in India.",
           sameAs: [],
         }),
       },

@@ -17,20 +17,20 @@ export const Route = createFileRoute("/")({
     const heroUrl = absoluteUrl(heroImage);
     return {
       meta: [
-        { title: "Wellkynd — Whole-Body Wellness Essentials, Probiotics & Clean Supplements" },
+        { title: "Wellkynd — Clean Supplements, Probiotics & Everyday Wellness" },
         {
           name: "description",
           content:
-            "Shop clean, lab-tested whole-body wellness essentials from Wellkynd — probiotics, digestive teas, magnesium, skin and immunity blends from a certified coach in India.",
+            "Shop clean, lab-tested supplements from Wellkynd — probiotics, digestive teas, magnesium, skin and immunity blends from a certified coach in India.",
         },
         {
           property: "og:title",
-          content: "Wellkynd — Whole-Body Wellness Essentials, Probiotics & Clean Supplements",
+          content: "Wellkynd — Clean Supplements, Probiotics & Everyday Wellness",
         },
         {
           property: "og:description",
           content:
-            "Clean, lab-tested whole-body wellness essentials — probiotics, digestive teas, magnesium, skin and immunity blends from a certified coach in India.",
+            "Clean, lab-tested probiotics, digestive teas, magnesium, and skin and immunity blends from a certified coach in India.",
         },
         { property: "og:type", content: "website" },
         { property: "og:url", content: homeUrl },
@@ -142,7 +142,7 @@ function Index() {
             icon={<Sparkles className="size-5" />}
             index="03"
             title="Made to work together"
-            body="Our formulas support your body, mind and mood together — helping the cause, not just the symptom."
+            body="Our formulas support digestion, mood and energy together — helping the cause, not just the symptom."
           />
         </div>
       </section>
@@ -155,7 +155,7 @@ function Index() {
               Client stories
             </p>
             <h2 className="text-3xl font-medium tracking-tight md:text-4xl">
-              Real whole-body wellness journeys.
+              Real feel-good journeys.
             </h2>
           </div>
           <ReviewsMarquee />
@@ -187,10 +187,10 @@ function Index() {
       <section className="bg-[color-mix(in_oklab,var(--primary)_15%,transparent)]">
         <div className="mx-auto max-w-2xl px-6 py-20 text-center">
           <h2 className="text-3xl font-medium tracking-tight md:text-4xl">
-            Whole-body wellness tips to your inbox.
+            Feel-good tips to your inbox.
           </h2>
           <p className="mx-auto mt-4 max-w-md text-sm text-foreground/70">
-            Weekly tips for whole-body wellness, seasonal routines, and first looks at new drops.
+            Weekly tips for digestion, energy and skin, seasonal routines, and first looks at new drops.
           </p>
           <NewsletterForm />
         </div>
@@ -227,7 +227,7 @@ function NewsletterForm() {
       setMessage(
         error
           ? "You're already on the list — thanks for the love!"
-          : "You're in! We'll send whole-body wellness tips and first looks at new drops.",
+          : "You're in! We'll send feel-good tips for digestion, skin and energy — plus first looks at new drops.",
       );
       setEmail("");
       setShowPopup(true);
