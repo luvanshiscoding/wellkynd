@@ -150,11 +150,12 @@ export function AddressEditor({ initial, defaults, onSave, onCancel, saveLabel }
           setParts((p) => ({ ...p, area: areaText }));
           setAddress((a) => ({
             ...a,
-            city: gp.postal_town || gp.administrative_area_level_3 || gp.locality || gp.administrative_area_level_2 || a.city,
-            state: gp.administrative_area_level_1 || a.state,
-            postal_code: gp.postal_code || a.postal_code,
+            city: gp.postal_town || gp.administrative_area_level_3 || gp.locality || gp.administrative_area_level_2 || "",
+            state: gp.administrative_area_level_1 || "",
+            postal_code: gp.postal_code || "",
             country: gp.country || a.country,
           }));
+          setPinLookupNote("");
         });
       } catch (err) {
         console.warn("Places autocomplete failed", err);
