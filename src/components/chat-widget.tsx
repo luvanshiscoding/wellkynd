@@ -167,8 +167,8 @@ export function ChatWidget() {
                 <MessageCircle className="size-5" />
               </span>
               <div>
-                <p className="text-sm font-semibold text-foreground">Bloom</p>
-                <p className="text-xs font-medium text-foreground/75">Fitness & gut coach</p>
+                <p className="text-sm font-semibold text-foreground">Kynd</p>
+                <p className="text-xs font-medium text-foreground/75">Whole-body wellness coach</p>
               </div>
             </div>
             <button
