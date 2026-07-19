@@ -8,7 +8,7 @@ import {
   parseAddressToParts,
   composeAddress,
 } from "@/lib/addresses";
-import { COUNTRIES, INDIAN_CITIES_BY_STATE, INDIAN_STATES, countryNameToCode, formatPhoneByCountry } from "@/lib/regions";
+import { COUNTRIES, INDIAN_CITIES_BY_STATE, STATES_BY_COUNTRY, STATE_LABEL_BY_COUNTRY, countryNameToCode, formatPhoneByCountry } from "@/lib/regions";
 
 declare global {
   interface Window {
