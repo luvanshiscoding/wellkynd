@@ -5,17 +5,17 @@ import { absoluteUrl } from "@/lib/site-url";
 export const Route = createFileRoute("/refund")({
   head: () => ({
     meta: [
-      { title: "Refund Policy — GutGood" },
+      { title: "Refund Policy — Wellkynd" },
       {
         name: "description",
         content:
           "Our returns and refund policy — eligibility windows, how to request a refund, and how we handle damaged or incorrect orders.",
       },
-      { property: "og:title", content: "Refund Policy — GutGood" },
+      { property: "og:title", content: "Refund Policy — Wellkynd" },
       {
         property: "og:description",
         content:
-          "Full details on returns, refunds, and replacements for GutGood orders.",
+          "Full details on returns, refunds, and replacements for Wellkynd orders.",
       },
       { property: "og:url", content: absoluteUrl("/refund") },
     ],

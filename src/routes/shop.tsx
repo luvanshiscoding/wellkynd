@@ -16,13 +16,13 @@ export const Route = createFileRoute("/shop")({
   validateSearch: shopSearchSchema,
   head: () => ({
     meta: [
-      { title: "Shop Gut Health Supplements, Probiotics & Teas — GutGood" },
+      { title: "Shop Gut Health Supplements, Probiotics & Teas — Wellkynd" },
       {
         name: "description",
         content:
           "Shop the full range: probiotics, digestive bitters, gut-friendly teas, magnesium, and immunity blends — every batch lab-tested and free of fillers.",
       },
-      { property: "og:title", content: "Shop Gut Health Supplements, Probiotics & Teas — GutGood" },
+      { property: "og:title", content: "Shop Gut Health Supplements, Probiotics & Teas — Wellkynd" },
       {
         property: "og:description",
         content: "Probiotics, digestive bitters, gut-friendly teas and immunity blends — lab-tested, small-batch, made in India.",

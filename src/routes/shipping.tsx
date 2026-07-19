@@ -5,13 +5,13 @@ import { absoluteUrl } from "@/lib/site-url";
 export const Route = createFileRoute("/shipping")({
   head: () => ({
     meta: [
-      { title: "Shipping — GutGood" },
+      { title: "Shipping — Wellkynd" },
       {
         name: "description",
         content:
-          "Shipping timelines, costs, and coverage across India — plus how to track your GutGood order from dispatch to delivery.",
+          "Shipping timelines, costs, and coverage across India — plus how to track your Wellkynd order from dispatch to delivery.",
       },
-      { property: "og:title", content: "Shipping — GutGood" },
+      { property: "og:title", content: "Shipping — Wellkynd" },
       {
         property: "og:description",
         content:

@@ -1,4 +1,4 @@
--- GutGood production database setup.
+-- Wellkynd production database setup.
 -- Safe to run repeatedly in the SQL editor. Replace the email in the final statement.
 
 create extension if not exists pgcrypto;

@@ -5,13 +5,13 @@ import { absoluteUrl } from "@/lib/site-url";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — GutGood" },
+      { title: "Privacy Policy — Wellkynd" },
       {
         name: "description",
         content:
-          "How GutGood collects, stores, and uses your personal data — plus the choices and rights you have as a customer.",
+          "How Wellkynd collects, stores, and uses your personal data — plus the choices and rights you have as a customer.",
       },
-      { property: "og:title", content: "Privacy Policy — GutGood" },
+      { property: "og:title", content: "Privacy Policy — Wellkynd" },
       {
         property: "og:description",
         content:

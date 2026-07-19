@@ -9,8 +9,8 @@ export const Route = createFileRoute("/_authenticated/orders/$id")({
   ssr: false,
   head: ({ params }) => ({
     meta: [
-      { title: "Order details — GutGood" },
-      { name: "description", content: "Track this GutGood order — items, payment details, and shipping status." },
+      { title: "Order details — Wellkynd" },
+      { name: "description", content: "Track this Wellkynd order — items, payment details, and shipping status." },
       { name: "robots", content: "noindex" },
     ],
   }),

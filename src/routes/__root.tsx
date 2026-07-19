@@ -79,7 +79,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "GutGood — Gut Health Supplements, Probiotics & Digestive Teas" },
+      { title: "Wellkynd — Gut Health Supplements, Probiotics & Digestive Teas" },
       {
         name: "description",
         content:
@@ -90,15 +90,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "gut health supplements, probiotics India, digestive bitters, prebiotic, bloating relief, gut health coach, natural digestion, immunity blend, magnesium bisglycinate",
       },
-      { name: "author", content: "GutGood" },
-      { property: "og:title", content: "GutGood — Gut Health Supplements, Probiotics & Digestive Teas" },
+      { name: "author", content: "Wellkynd" },
+      { property: "og:title", content: "Wellkynd — Gut Health Supplements, Probiotics & Digestive Teas" },
       {
         property: "og:description",
         content:
           "Clean, lab-tested probiotics, digestive bitters, teas and immunity blends designed by a certified gut health coach.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "GutGood" },
+      { property: "og:site_name", content: "Wellkynd" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#1a2a1e" },
     ],
@@ -122,7 +122,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Organization",
-          name: "GutGood",
+          name: "Wellkynd",
           url: SITE_URL,
           logo: absoluteUrl("/favicon.png"),
           description:
@@ -135,7 +135,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "GutGood",
+          name: "Wellkynd",
           url: SITE_URL,
           potentialAction: {
             "@type": "SearchAction",

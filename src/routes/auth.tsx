@@ -14,8 +14,8 @@ export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Sign in — GutGood" },
-      { name: "description", content: "Sign in or create an account to save your cart, addresses and orders at GutGood." },
+      { title: "Sign in — Wellkynd" },
+      { name: "description", content: "Sign in or create an account to save your cart, addresses and orders at Wellkynd." },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -404,7 +404,7 @@ function AuthPage() {
           : "Sign in to pick up your cart, addresses and orders."}
       </p>
       <p className="mt-3 text-xs text-muted-foreground">
-        {signup ? "Already have an account?" : "New to GutGood?"}{" "}
+        {signup ? "Already have an account?" : "New to Wellkynd?"}{" "}
         <button
           type="button"
           onClick={() => { setSignup((s) => !s); resetToEmail(); }}

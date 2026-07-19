@@ -17,15 +17,15 @@ export const Route = createFileRoute("/")({
     const heroUrl = absoluteUrl(heroImage);
     return {
       meta: [
-        { title: "GutGood — Gut Health Supplements, Probiotics & Digestive Teas" },
+        { title: "Wellkynd — Gut Health Supplements, Probiotics & Digestive Teas" },
         {
           name: "description",
           content:
-            "Shop clean, lab-tested probiotics, digestive bitters, teas and immunity blends from GutGood — small-batch gut health supplements from a certified coach in India.",
+            "Shop clean, lab-tested probiotics, digestive bitters, teas and immunity blends from Wellkynd — small-batch gut health supplements from a certified coach in India.",
         },
         {
           property: "og:title",
-          content: "GutGood — Gut Health Supplements, Probiotics & Digestive Teas",
+          content: "Wellkynd — Gut Health Supplements, Probiotics & Digestive Teas",
         },
         {
           property: "og:description",
@@ -287,7 +287,7 @@ function NewsletterForm() {
               )}
             </div>
             <h3 className="text-lg font-medium">
-              {status === "success" ? "Welcome to GutGood" : "Couldn't subscribe"}
+              {status === "success" ? "Welcome to Wellkynd" : "Couldn't subscribe"}
             </h3>
             <p className="mt-2 text-sm text-foreground/70">{message}</p>
             <button
