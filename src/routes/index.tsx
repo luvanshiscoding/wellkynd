@@ -227,7 +227,7 @@ function NewsletterForm() {
       setMessage(
         error
           ? "You're already on the list — thanks for the love!"
-          : "You're in! We'll send gut-friendly tips and first looks at new drops.",
+          : "You're in! We'll send whole-body wellness tips and first looks at new drops.",
       );
       setEmail("");
       setShowPopup(true);
