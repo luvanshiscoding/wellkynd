@@ -29,13 +29,13 @@ const faqs = [
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "Gut Health FAQ — Supplements, Shipping & Coaching | Wellkynd" },
+      { title: "Wellness FAQ — Supplements, Shipping & Coaching | Wellkynd" },
       {
         name: "description",
-        content: "Answers to common questions about our probiotics and gut health supplements, shipping across India, and 1:1 coaching sessions.",
+        content: "Answers to common questions about our whole-body wellness essentials, shipping across India, and 1:1 coaching sessions.",
       },
-      { property: "og:title", content: "Gut Health FAQ — Supplements, Shipping & Coaching | Wellkynd" },
-      { property: "og:description", content: "Common gut health questions, thoughtfully answered." },
+      { property: "og:title", content: "Wellness FAQ — Supplements, Shipping & Coaching | Wellkynd" },
+      { property: "og:description", content: "Common wellness questions, thoughtfully answered." },
       { property: "og:url", content: absoluteUrl("/faq") },
     ],
     links: [{ rel: "canonical", href: absoluteUrl("/faq") }],
