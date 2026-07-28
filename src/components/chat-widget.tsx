@@ -31,11 +31,15 @@ function ProductCard({ slug, onNavigate }: { slug: string; onNavigate: () => voi
 }
 
 function renderAssistantContent(text: string, onNavigate: () => void) {
-  const parts = text.split(/(\[\[product:[a-z0-9-]+\]\])/gi);
+  const parts = text.split(/(\[\[(?:product:)?[a-z0-9-]+\]\])/gi);
   return parts.map((part, i) => {
-    const match = /^\[\[product:([a-z0-9-]+)\]\]$/i.exec(part);
+    const match = /^\[\[(?:product:)?([a-z0-9-]+)\]\]$/i.exec(part);
     if (match) {
-      return <ProductCard key={i} slug={match[1]} onNavigate={onNavigate} />;
+      const slug = match[1].toLowerCase();
+      if (productBySlug.has(slug)) {
+        return <ProductCard key={i} slug={slug} onNavigate={onNavigate} />;
+      }
+      return null;
     }
     if (!part.trim()) return null;
     return (
