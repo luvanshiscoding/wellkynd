@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { markCartForAuthMerge } from "@/lib/cart";
@@ -127,7 +127,7 @@ function AuthPage() {
     try {
       sessionStorage.setItem("pt.auth.next", target);
     } catch {}
-    goTarget();
+    void navigate({ to: target, replace: true });
     setTimeout(() => {
       if (window.location.pathname === "/auth") {
         try {
