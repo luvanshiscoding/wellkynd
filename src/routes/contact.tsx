@@ -4,6 +4,7 @@ import { z } from "zod";
 import { submitFeedback } from "@/lib/feedback.functions";
 import { useSession } from "@/lib/use-session";
 import { absoluteUrl } from "@/lib/site-url";
+import { breadcrumbScript, socialImageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -16,8 +17,10 @@ export const Route = createFileRoute("/contact")({
       { property: "og:title", content: "Contact Wellkynd — Gut Health Coaching & Support" },
       { property: "og:description", content: "Reach the Wellkynd team about products, coaching, or your order." },
       { property: "og:url", content: absoluteUrl("/contact") },
+      ...socialImageMeta(),
     ],
     links: [{ rel: "canonical", href: absoluteUrl("/contact") }],
+    scripts: [breadcrumbScript([{ name: "Contact", path: "/contact" }])],
   }),
   component: ContactPage,
 });

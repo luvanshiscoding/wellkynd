@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import founder from "@/assets/founder.png?format=webp&quality=78&w=900";
 import { absoluteUrl } from "@/lib/site-url";
+import { breadcrumbScript, socialImageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -16,10 +17,11 @@ export const Route = createFileRoute("/about")({
         property: "og:description",
         content: "A decade of gut health coaching, turned into a small line of supplements you can trust.",
       },
-      { property: "og:image", content: founder },
+      ...socialImageMeta(founder),
       { property: "og:url", content: absoluteUrl("/about") },
     ],
     links: [{ rel: "canonical", href: absoluteUrl("/about") }],
+    scripts: [breadcrumbScript([{ name: "About", path: "/about" }])],
   }),
   component: AboutPage,
 });
