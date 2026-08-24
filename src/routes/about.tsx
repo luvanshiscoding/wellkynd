@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import founder from "@/assets/founder.jpg?format=webp&quality=78&w=900";
+import founder from "@/assets/founder.png?format=webp&quality=78&w=900";
 import { absoluteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/about")({
