@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
 import { formatINR, getProduct, products, type Product } from "@/lib/products";
 import { ProductCard } from "@/components/product-card";
-import { useCart } from "@/lib/cart";
+import { markCartForAuthMerge, useCart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffectiveProduct, useEffectiveProducts } from "@/lib/effective-products";
 import { absoluteUrl } from "@/lib/site-url";
@@ -173,8 +173,17 @@ function ProductPage() {
                 if (unavailable || product.stock <= 0) return;
                 add(product.slug, qty);
                 const { data } = await supabase.auth.getSession();
-                if (data.session) void navigate({ to: "/checkout" });
-                else void navigate({ to: "/auth", search: { next: "/checkout" } });
+                if (data.session) {
+                  void navigate({ to: "/checkout" });
+                } else {
+                  // Remember the buy-now destination so sign-in (including the
+                  // Google popup flow) lands straight on checkout.
+                  markCartForAuthMerge();
+                  try {
+                    sessionStorage.setItem("pt.auth.next", "/checkout");
+                  } catch {}
+                  void navigate({ to: "/auth", search: { next: "/checkout" } });
+                }
               }}
               disabled={unavailable || product.stock <= 0}
               className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-foreground ring-1 ring-border transition-colors hover:bg-muted disabled:opacity-50"
