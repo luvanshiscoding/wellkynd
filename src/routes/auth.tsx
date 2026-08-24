@@ -121,19 +121,40 @@ function AuthPage() {
 
   const target = safeNext(next);
 
+  // Navigate to the post-auth destination, with a hard-redirect fallback in
+  // case the router navigation is swallowed (e.g. a guard bounce mid-flight).
+  const goTarget = useCallback(() => {
+    try {
+      sessionStorage.setItem("pt.auth.next", target);
+    } catch {}
+    goTarget();
+    setTimeout(() => {
+      if (window.location.pathname === "/auth") {
+        try {
+          sessionStorage.removeItem("pt.auth.next");
+        } catch {}
+        window.location.replace(target);
+      } else {
+        try {
+          sessionStorage.removeItem("pt.auth.next");
+        } catch {}
+      }
+    }, 500);
+  }, [navigate, target]);
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) void navigate({ to: target, replace: true });
+      if (data.session) goTarget();
     });
     // When the Google OAuth popup completes, supabase-js broadcasts SIGNED_IN
     // to this tab via its BroadcastChannel — navigate as soon as we see it.
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_IN" && session) {
-        void navigate({ to: target, replace: true });
+        goTarget();
       }
     });
     return () => sub.subscription.unsubscribe();
-  }, [navigate, target]);
+  }, [goTarget]);
 
   function maskEmail(e: string) {
     const [local, domain] = e.split("@");
@@ -259,7 +280,7 @@ function AuthPage() {
         if (error) throw error;
         if (data.session) {
           // Email confirmation disabled — user is already signed in, continue.
-          void navigate({ to: target, replace: true });
+          goTarget();
           return;
         }
         setMessage("Check your inbox to confirm your email, then sign in.");
@@ -279,7 +300,7 @@ function AuthPage() {
           }
           throw error;
         }
-        void navigate({ to: target, replace: true });
+        goTarget();
       }
     } catch (err) {
       console.error("[auth] signup/signin failed:", err);
@@ -345,7 +366,7 @@ function AuthPage() {
       markCartForAuthMerge();
       const { error } = await supabase.auth.verifyOtp({ email, token: otp, type: "email" });
       if (error) throw error;
-      void navigate({ to: target, replace: true });
+      goTarget();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Invalid or expired code.");
     } finally {
