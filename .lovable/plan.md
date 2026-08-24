@@ -45,24 +45,26 @@
 7. **`<lastmod>` absent from sitemap** — fine to leave out (no authoritative
    per-page timestamp exists), noted so it isn't flagged later.
 
-## Implementation plan
+## Implementation plan (domain-independent — do now)
 
-1. **Fix the site URL** — change the fallback in `src/lib/site-url.ts` from
-   `http://localhost:8080` to the production domain, so canonical/og/sitemap are
-   correct even when `VITE_APP_URL` is unset. Keep the env override for local dev.
-2. **robots.txt** — make the `Sitemap:` line absolute against the production domain.
-3. **sitemap.xml** — drop the `/cart` entry (it is noindex).
-4. **`/shop`** — add JSON-LD `ItemList` of products (name, url, image, price) plus a
-   `BreadcrumbList` (Home → Shop), and an `og:image`/`twitter:image` using the hero image.
-5. **Breadcrumbs on remaining pages** — add a small shared helper in `src/lib/site-url.ts`
-   (or a new `src/lib/seo.ts`) that builds a BreadcrumbList, and wire it into
-   `/about`, `/faq`, `/contact`, `/shipping`, `/refund`, `/privacy`, `/terms`.
-6. **Social image fallback** — add `og:image` + `twitter:image` (hero image) to the
-   pages currently missing one, so shared links never render blank.
-7. Verify: build, then curl `/sitemap.xml` and check a couple of rendered heads.
+1. **sitemap.xml** — drop the `/cart` entry (it is `noindex`), so the sitemap and
+   robots signals agree.
+2. **`/shop`** — add JSON-LD `ItemList` of all products (name, url, image, price)
+   plus a `BreadcrumbList` (Home → Shop).
+3. **Breadcrumbs everywhere else** — add a small `buildBreadcrumbs()` helper in a new
+   `src/lib/seo.ts` and wire it into `/about`, `/faq`, `/contact`, `/shipping`,
+   `/refund`, `/privacy`, `/terms`.
+4. **Social image fallback** — add `og:image` + `twitter:image` (hero image) to shop,
+   FAQ, contact and the policy pages so shared links never render blank.
+5. Verify: build, then curl `/sitemap.xml` and inspect a couple of rendered heads.
 
-## Note
+All of these use the existing `absoluteUrl()` helper, so they pick up the real domain
+automatically once it's set.
 
-Which production domain should I bake in — `wellkynd.com` (the domain discussed
-earlier) or the current Lovable URL? I'll use the Lovable project URL unless you
-say otherwise.
+## Deferred until you give the domain
+
+- `src/lib/site-url.ts` fallback still points at `http://localhost:8080`; swap it for
+  the real domain (or set `VITE_APP_URL` in the deploy env) so canonical, og:url and
+  sitemap `<loc>` are correct in production.
+- `public/robots.txt` `Sitemap:` line needs to become an absolute URL on that domain.
+
