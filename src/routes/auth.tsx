@@ -247,7 +247,8 @@ function AuthPage() {
           setLoading(false);
           return;
         }
-        const { error } = await supabase.auth.signUp({
+        markCartForAuthMerge();
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -256,6 +257,11 @@ function AuthPage() {
           },
         });
         if (error) throw error;
+        if (data.session) {
+          // Email confirmation disabled — user is already signed in, continue.
+          void navigate({ to: target, replace: true });
+          return;
+        }
         setMessage("Check your inbox to confirm your email, then sign in.");
       } else {
         markCartForAuthMerge();
