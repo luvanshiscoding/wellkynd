@@ -5,6 +5,7 @@ import { ProductCard } from "@/components/product-card";
 import { healthGoals, products, categories } from "@/lib/products";
 import { useEffectiveProducts } from "@/lib/effective-products";
 import { absoluteUrl } from "@/lib/site-url";
+import { breadcrumbScript, socialImageMeta } from "@/lib/seo";
 
 const shopSearchSchema = z.object({
   goal: z.string().optional(),
@@ -28,11 +29,45 @@ export const Route = createFileRoute("/shop")({
         content: "Probiotics, digestive teas, magnesium, skin and immunity blends — lab-tested, small-batch, made in India.",
       },
       { property: "og:url", content: absoluteUrl("/shop") },
+      ...socialImageMeta(),
     ],
     links: [{ rel: "canonical", href: absoluteUrl("/shop") }],
+    scripts: [
+      breadcrumbScript([{ name: "Shop", path: "/shop" }]),
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: "Wellkynd supplements & teas",
+          numberOfItems: products.length,
+          itemListElement: products.map((p, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            item: {
+              "@type": "Product",
+              name: p.name,
+              url: absoluteUrl(`/products/${p.slug}`),
+              image: absoluteUrl(p.image),
+              category: p.category,
+              brand: { "@type": "Brand", name: "Wellkynd" },
+              offers: {
+                "@type": "Offer",
+                price: p.price,
+                priceCurrency: "INR",
+                availability:
+                  p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+                url: absoluteUrl(`/products/${p.slug}`),
+              },
+            },
+          })),
+        }),
+      },
+    ],
   }),
   component: ShopPage,
 });
+
 
 function ShopPage() {
   const search = Route.useSearch();
