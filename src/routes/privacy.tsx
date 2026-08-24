@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout } from "@/components/legal-layout";
 import { absoluteUrl } from "@/lib/site-url";
+import { breadcrumbScript, socialImageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
@@ -18,8 +19,10 @@ export const Route = createFileRoute("/privacy")({
           "Read our privacy commitments: what we collect, how we use it, and how we keep your data safe.",
       },
       { property: "og:url", content: absoluteUrl("/privacy") },
+      ...socialImageMeta(),
     ],
     links: [{ rel: "canonical", href: absoluteUrl("/privacy") }],
+    scripts: [breadcrumbScript([{ name: "Privacy Policy", path: "/privacy" }])],
   }),
   component: () => (
     <LegalLayout title="Privacy Policy" updated="Last updated: July 2026">

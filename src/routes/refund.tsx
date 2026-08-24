@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout } from "@/components/legal-layout";
 import { absoluteUrl } from "@/lib/site-url";
+import { breadcrumbScript, socialImageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/refund")({
   head: () => ({
@@ -18,8 +19,10 @@ export const Route = createFileRoute("/refund")({
           "Full details on returns, refunds, and replacements for Wellkynd orders.",
       },
       { property: "og:url", content: absoluteUrl("/refund") },
+      ...socialImageMeta(),
     ],
     links: [{ rel: "canonical", href: absoluteUrl("/refund") }],
+    scripts: [breadcrumbScript([{ name: "Refund Policy", path: "/refund" }])],
   }),
   component: () => (
     <LegalLayout title="Refund Policy" updated="Last updated: July 2026">
