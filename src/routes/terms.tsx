@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalLayout } from "@/components/legal-layout";
 import { absoluteUrl } from "@/lib/site-url";
+import { breadcrumbScript, socialImageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/terms")({
   head: () => ({
@@ -18,8 +19,10 @@ export const Route = createFileRoute("/terms")({
           "Read the terms of service for shopping and using content from Wellkynd.",
       },
       { property: "og:url", content: absoluteUrl("/terms") },
+      ...socialImageMeta(),
     ],
     links: [{ rel: "canonical", href: absoluteUrl("/terms") }],
+    scripts: [breadcrumbScript([{ name: "Terms of Service", path: "/terms" }])],
   }),
   component: () => (
     <LegalLayout title="Terms of Service" updated="Last updated: July 2026">

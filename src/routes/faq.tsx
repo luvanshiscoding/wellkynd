@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { absoluteUrl } from "@/lib/site-url";
+import { breadcrumbScript, socialImageMeta } from "@/lib/seo";
 
 const faqs = [
   {
@@ -37,9 +38,11 @@ export const Route = createFileRoute("/faq")({
       { property: "og:title", content: "Wellness FAQ — Supplements, Shipping & Coaching | Wellkynd" },
       { property: "og:description", content: "Common wellness questions, thoughtfully answered." },
       { property: "og:url", content: absoluteUrl("/faq") },
+      ...socialImageMeta(),
     ],
     links: [{ rel: "canonical", href: absoluteUrl("/faq") }],
     scripts: [
+      breadcrumbScript([{ name: "FAQ", path: "/faq" }]),
       {
         type: "application/ld+json",
         children: JSON.stringify({
