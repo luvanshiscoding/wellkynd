@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
 import { formatINR, getProduct, products, type Product } from "@/lib/products";
 import { ProductCard } from "@/components/product-card";
-import { useCart } from "@/lib/cart";
+import { markCartForAuthMerge, useCart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffectiveProduct, useEffectiveProducts } from "@/lib/effective-products";
 import { absoluteUrl } from "@/lib/site-url";
