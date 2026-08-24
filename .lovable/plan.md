@@ -1,46 +1,68 @@
-## Goal
-Stop repeating "whole-body wellness" everywhere. Vary the phrasing with natural body-health keywords (digestion, energy, skin, immunity, sleep, mood, gut, everyday health, feel-good rituals, clean nutrition, etc.) so the copy reads human, not templated.
+# SEO checklist audit — Wellkynd
 
-## Where "whole-body wellness" currently repeats & what to swap to
+## Already in place (verified)
 
-### `src/routes/__root.tsx` (global SEO)
-- Title: keep "Wellkynd — Clean Supplements, Probiotics & Everyday Wellness" (drop "whole-body wellness").
-- Description: "Clean, lab-tested supplements and teas for digestion, energy, skin and immunity — from a certified coach in India."
-- Keywords: mix — `probiotics, digestive bitters, magnesium bisglycinate, immunity blend, bloating relief, skin health, energy support, clean supplements India`.
-- JSON-LD org description: same natural mix.
+| Item | Status |
+| --- | --- |
+| Title | Unique title on every public route (home, shop, product, about, contact, FAQ, all policy pages) |
+| Meta description | Present on every public route |
+| Canonical URL | `rel="canonical"` on each leaf route via `absoluteUrl()`, self-referencing |
+| robots.txt | Exists, allows all, has a `Sitemap:` line |
+| sitemap.xml | Server route at `/sitemap.xml`, static pages + all product pages |
+| Open Graph | og:title / og:description / og:url everywhere; og:type + og:site_name at root; og:image on home, about, product |
+| Twitter/X | `twitter:card = summary_large_image` at root; `twitter:image` on home and product |
+| JSON-LD | Organization + WebSite (root), Product (product pages), FAQPage (FAQ), BreadcrumbList (product pages) |
+| Clean URLs | `/shop`, `/about`, `/products/<slug>` — no hashes or query-driven pages |
+| Headings | One `h1` per page |
+| Alt text | Decorative images use `alt=""`; content images (product, hero, founder) have descriptive alt |
+| Fast loading | `vite-imagetools` WebP conversion, lazy loading, optimized logo |
+| Mobile responsive | Tailwind responsive layout throughout |
 
-### `src/routes/index.tsx`
-- Home meta title: "Wellkynd — Clean Supplements, Probiotics & Everyday Wellness"
-- Home meta description: rewrite to "probiotics, digestive teas, magnesium, skin and immunity blends" (already close — remove the second "whole-body wellness").
-- Hero body copy (line 84): "A curated store for digestion, energy, skin and everyday feel-good." (currently "A curated store for your whole body." — fine to keep, but vary if it repeats nearby.)
-- Pillar #3 body (line 145): "Our formulas support digestion, mood and energy together — helping the cause, not just the symptom."
-- Testimonials H2 (line 158): "Real feel-good journeys." (instead of "Real whole-body wellness journeys.")
-- Newsletter H2 (line 190): "Feel-good tips to your inbox."
-- Newsletter subcopy (line 193): "Weekly tips for digestion, energy and skin, seasonal routines, and first looks at new drops."
-- Newsletter success toast (line 230): "You're in! We'll send feel-good tips and first looks at new drops."
-- Success popup body: same tone — "digestion, skin and energy tips".
+## What's missing / broken
 
-### `src/components/site-footer.tsx`
-- Tagline (line 23): "Clean, lab-tested supplements and teas for digestion, energy, skin and immunity — so you feel good in your body again."
+1. **Canonical + og:url point at `localhost:8080` in production.**
+   `src/lib/site-url.ts` falls back to `http://localhost:8080` and `.env` sets
+   `VITE_APP_URL="http://localhost:8080"`. Every canonical, og:url and sitemap
+   `<loc>` will be a localhost URL unless the deploy env sets `VITE_APP_URL`.
+   This is the single most damaging item — Google would drop the whole site.
 
-### `src/components/chat-widget.tsx`
-- Intro (line 83): "Hi, I'm Kynd 🌿 — your everyday wellness coach. Ask me about food habits, routines, or product picks for digestion, skin, energy and sleep."
-- Subtitle (line 171): "Everyday wellness coach"
+2. **robots.txt has a relative `Sitemap: /sitemap.xml`.** The sitemap directive
+   must be an absolute URL or crawlers ignore it.
 
-### `src/routes/api/chat.ts`
-- System prompt persona: "Kynd, an everyday wellness coach who helps with digestion, skin, energy, sleep and clean nutrition."
+3. **`/cart` is both `noindex` and listed in sitemap.xml.** Conflicting signal;
+   remove it from the sitemap.
 
-### `src/routes/shop.tsx`
-- Title: "Shop Clean Supplements, Probiotics & Digestive Teas — Wellkynd"
-- Description: keep the SEO keyword mix (probiotics, digestive teas, magnesium, immunity, skin) — drop the "whole-body wellness" phrase.
+4. **No Product schema on the shop listing page.** An `ItemList` of products on
+   `/shop` helps Google understand the catalogue.
 
-### `src/routes/faq.tsx`
-- Keep "Wellness FAQ" (already varied).
+5. **No BreadcrumbList outside product pages.** `/shop`, `/about`, `/faq`,
+   `/contact` and the policy pages have none.
 
-## Left as-is
-- Category label `Gut Health` and product/knowledge-base copy — intentional.
-- Any single remaining "whole-body wellness" mention is fine; the goal is variety, not banning the phrase.
+6. **No `og:image` / `twitter:image` on shop, FAQ, contact and policy pages,**
+   and no `twitter:title` / `twitter:description` anywhere (Twitter falls back
+   to OG, so this is optional polish).
 
-## Verification
-- `rg -n "whole-body wellness" src/` returns at most 1 occurrence.
-- Skim home, footer, chat widget, shop head, and root head — each uses a different natural phrasing.
+7. **`<lastmod>` absent from sitemap** — fine to leave out (no authoritative
+   per-page timestamp exists), noted so it isn't flagged later.
+
+## Implementation plan
+
+1. **Fix the site URL** — change the fallback in `src/lib/site-url.ts` from
+   `http://localhost:8080` to the production domain, so canonical/og/sitemap are
+   correct even when `VITE_APP_URL` is unset. Keep the env override for local dev.
+2. **robots.txt** — make the `Sitemap:` line absolute against the production domain.
+3. **sitemap.xml** — drop the `/cart` entry (it is noindex).
+4. **`/shop`** — add JSON-LD `ItemList` of products (name, url, image, price) plus a
+   `BreadcrumbList` (Home → Shop), and an `og:image`/`twitter:image` using the hero image.
+5. **Breadcrumbs on remaining pages** — add a small shared helper in `src/lib/site-url.ts`
+   (or a new `src/lib/seo.ts`) that builds a BreadcrumbList, and wire it into
+   `/about`, `/faq`, `/contact`, `/shipping`, `/refund`, `/privacy`, `/terms`.
+6. **Social image fallback** — add `og:image` + `twitter:image` (hero image) to the
+   pages currently missing one, so shared links never render blank.
+7. Verify: build, then curl `/sitemap.xml` and check a couple of rendered heads.
+
+## Note
+
+Which production domain should I bake in — `wellkynd.com` (the domain discussed
+earlier) or the current Lovable URL? I'll use the Lovable project URL unless you
+say otherwise.
