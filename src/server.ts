@@ -50,8 +50,17 @@ function withSecurityHeaders(response: Response): Response {
   const headers = new Headers(response.headers);
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  headers.set("X-Frame-Options", "SAMEORIGIN");
-  headers.set("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
+  // Clickjacking protection via CSP so the editor/preview embedding still works.
+  // X-Frame-Options SAMEORIGIN would break the preview iframe, and
+  // Cross-Origin-Opener-Policy breaks the Google sign-in redirect back to the
+  // app in Safari ("Navigation was blocked by Cross-Origin-Opener-Policy"),
+  // so neither header is set.
+  headers.delete("X-Frame-Options");
+  headers.delete("Cross-Origin-Opener-Policy");
+  headers.set(
+    "Content-Security-Policy",
+    "frame-ancestors 'self' https://*.lovable.app https://lovable.app https://*.lovable.dev https://lovableproject.com https://*.lovableproject.com",
+  );
   headers.set(
     "Permissions-Policy",
     "geolocation=(self), camera=(), microphone=(), payment=(self), interest-cohort=()",
