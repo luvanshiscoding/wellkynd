@@ -68,7 +68,21 @@ function CheckoutPage() {
       }
       if (!window.Razorpay) throw new Error("Payment SDK failed to load. Please refresh and try again.");
 
-      const order = await createOrder({ data: { items } });
+      const order = await createOrder({
+        data: {
+          items,
+          address: {
+            full_name: selected.full_name,
+            phone: selected.phone,
+            line1: selected.line1,
+            line2: selected.line2 ?? null,
+            city: selected.city,
+            state: selected.state,
+            postal_code: selected.postal_code,
+            country: selected.country,
+          },
+        },
+      });
 
       const rz = new window.Razorpay({
         // Use the key ID from the same server-side key pair that created the
@@ -78,37 +92,18 @@ function CheckoutPage() {
         currency: order.currency,
         order_id: order.orderId,
         name: "Wellkynd",
-        description: "Gut Health Supplements",
+        description: "Wellkynd order",
         prefill: {
           name: selected.full_name,
           email: user.email ?? "",
           contact: selected.phone,
         },
-        notes: {
-          address: `${selected.line1}, ${selected.city}, ${selected.state} ${selected.postal_code}`,
-        },
         theme: { color: "#3d2f1f" },
         handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
           try {
-            await verifyPayment({ data: response });
-            const persisted = await persistOrder({
-              data: {
-                  razorpay_order_id: response.razorpay_order_id,
-                  razorpay_payment_id: response.razorpay_payment_id,
-                  razorpay_signature: response.razorpay_signature,
-                  items,
-                  address: {
-                    full_name: selected.full_name,
-                    phone: selected.phone,
-                    line1: selected.line1,
-                    line2: selected.line2,
-                    city: selected.city,
-                    state: selected.state,
-                    postal_code: selected.postal_code,
-                    country: selected.country,
-                  },
-              },
-            });
+            // The server verifies the signature and creates the order from the
+            // price it recorded when the payment was started.
+            const confirmed = await confirmOrder({ data: response });
             try {
               saveOrder({
                 orderId: response.razorpay_order_id,
@@ -125,14 +120,14 @@ function CheckoutPage() {
               to: "/checkout/success",
               search: {
                 payment_id: response.razorpay_payment_id,
-                order_id: persisted.order?.id ?? response.razorpay_order_id,
+                order_id: confirmed.order?.id ?? response.razorpay_order_id,
               },
             });
           } catch (err) {
-            console.error("payment verify/persist failed", err);
+            console.error("payment confirmation failed", err);
             const msg = err instanceof Error ? err.message : String(err);
             setError(
-              `Payment verification failed: ${msg}. Your payment ID is ${response.razorpay_payment_id}. If you were charged, please contact us with this ID.`,
+              `${msg} Your payment ID is ${response.razorpay_payment_id}. If you were charged, please contact us with this ID.`,
             );
             setLoading(false);
           }
