@@ -200,6 +200,7 @@ function Index() {
 }
 
 function NewsletterForm() {
+  const subscribe = useServerFn(subscribeToNewsletter);
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState<string | null>(null);
