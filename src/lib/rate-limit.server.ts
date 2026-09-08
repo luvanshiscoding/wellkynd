@@ -10,16 +10,39 @@ export class RateLimitError extends Error {
   }
 }
 
-/** Best-effort caller identity: authenticated user id, else client IP. */
+/**
+ * Best-effort caller identity: authenticated user id, else client IP.
+ *
+ * Header trust hierarchy (most trustworthy first):
+ *  1. cf-connecting-ip  — injected by Cloudflare; cannot be set by end-users.
+ *  2. x-real-ip         — set by trusted reverse proxies (nginx, Caddy).
+ *  3. x-forwarded-for   — CAN be spoofed when there is no reverse proxy that
+ *     strips/overrides the header. We take the *last* value (the one appended
+ *     by the most recent trusted hop) rather than the first, which a client
+ *     can freely set.
+ *
+ * If you deploy behind Cloudflare, (1) is authoritative and (3) is ignored.
+ * If you deploy bare (e.g. `wrangler dev`), there is no reliable IP header,
+ * but rate limiting still works because authenticated requests use user id.
+ */
 export function identityFromRequest(request: Request | null | undefined, userId?: string | null): string {
   if (userId) return `user:${userId}`;
   const h = request?.headers;
-  const ip =
-    h?.get("cf-connecting-ip") ||
-    h?.get("x-real-ip") ||
-    h?.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    "unknown";
-  return `ip:${ip}`;
+  // Cloudflare always sets this; cannot be forged by the client.
+  const cfIp = h?.get("cf-connecting-ip");
+  if (cfIp) return `ip:${cfIp}`;
+  // Trusted reverse-proxy header (nginx proxy_set_header X-Real-IP $remote_addr).
+  const realIp = h?.get("x-real-ip");
+  if (realIp) return `ip:${realIp}`;
+  // Fallback: take the rightmost (most-recently-appended) x-forwarded-for entry,
+  // which is the one added by the last network hop we actually trust.
+  const xff = h?.get("x-forwarded-for");
+  if (xff) {
+    const parts = xff.split(",").map((s) => s.trim()).filter(Boolean);
+    const ip = parts[parts.length - 1]; // rightmost = most trusted hop
+    if (ip) return `ip:${ip}`;
+  }
+  return "ip:unknown";
 }
 
 /** Returns true when the request is within the limit. Fails open on infra errors. */

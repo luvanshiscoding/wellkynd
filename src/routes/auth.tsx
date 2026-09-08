@@ -296,12 +296,8 @@ function AuthPage() {
         if (error) {
           const msg = error.message.toLowerCase();
           if (msg.includes("invalid login") || msg.includes("invalid credentials") || msg.includes("user not found")) {
-            setError("No account found for this email, or the password is wrong. Redirecting you to create an account…");
-            setTimeout(() => {
-              setSignup(true);
-              setError(null);
-              setMessage("No account yet — fill in your details to create one.");
-            }, 1500);
+            // Generic message — never reveal whether the account exists.
+            setError("Invalid email or password. Please check your credentials and try again.");
             return;
           }
           throw error;

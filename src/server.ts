@@ -59,7 +59,18 @@ function withSecurityHeaders(response: Response): Response {
   headers.delete("Cross-Origin-Opener-Policy");
   headers.set(
     "Content-Security-Policy",
-    "frame-ancestors 'self' https://*.lovable.app https://lovable.app https://*.lovable.dev https://lovableproject.com https://*.lovableproject.com",
+    [
+      "default-src 'self' https://*.supabase.co",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://maps.googleapis.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "img-src 'self' data: blob: https://*.supabase.co https://images.unsplash.com https://maps.gstatic.com https://*.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com data:",
+      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.razorpay.com https://maps.googleapis.com https://api.groq.com",
+      "frame-src 'self' https://api.razorpay.com https://*.lovable.app https://lovable.app https://*.lovable.dev https://*.lovableproject.com",
+      "frame-ancestors 'self' https://*.lovable.app https://lovable.app https://*.lovable.dev https://lovableproject.com https://*.lovableproject.com",
+      "object-src 'none'",
+      "base-uri 'self'",
+    ].join("; "),
   );
   headers.set(
     "Permissions-Policy",
