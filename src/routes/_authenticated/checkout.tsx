@@ -30,8 +30,7 @@ function CheckoutPage() {
   const { detailedItems, items, subtotal, count, clear } = useCart();
   const navigate = useNavigate();
   const createOrder = useServerFn(createRazorpayOrder);
-  const verifyPayment = useServerFn(verifyRazorpayPayment);
-  const persistOrder = useServerFn(persistPaidOrder);
+  const confirmOrder = useServerFn(confirmPaidOrder);
 
   const [selected, setSelected] = useState<AddressBookEntry | null>(null);
   const [profileDefaults, setProfileDefaults] = useState<{ full_name: string; phone: string }>({ full_name: "", phone: "" });
