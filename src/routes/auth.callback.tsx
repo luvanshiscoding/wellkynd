@@ -13,10 +13,22 @@ export const Route = createFileRoute("/auth/callback")({
   component: CallbackPage,
 });
 
+// Only ever redirect to a same-origin path. Anything protocol-relative,
+// absolute, backslash-escaped or control-character laden goes to "/".
 function safeNext(next: string | undefined): string {
   if (!next) return "/";
-  if (!next.startsWith("/") || next.startsWith("//")) return "/";
-  return next;
+  const value = next.trim();
+  if (!value.startsWith("/")) return "/";
+  if (value.startsWith("//") || value.startsWith("/\\")) return "/";
+  if (/[\u0000-\u001f\u007f]/.test(value)) return "/";
+  if (/^\/+[a-z][a-z0-9+.-]*:/i.test(value)) return "/";
+  try {
+    const url = new URL(value, window.location.origin);
+    if (url.origin !== window.location.origin) return "/";
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return "/";
+  }
 }
 
 function CallbackPage() {
@@ -28,7 +40,10 @@ function CallbackPage() {
     let target = safeNext(next);
     try {
       const saved = sessionStorage.getItem("pt.auth.next");
-      if (saved && saved.startsWith("/") && !saved.startsWith("//")) target = saved;
+      if (saved) {
+        const safeSaved = safeNext(saved);
+        if (safeSaved !== "/") target = safeSaved;
+      }
       sessionStorage.removeItem("pt.auth.next");
     } catch {}
 

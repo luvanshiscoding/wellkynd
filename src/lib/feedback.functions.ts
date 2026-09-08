@@ -1,17 +1,32 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { currentRequest, enforceRateLimit, identityFromRequest } from "./rate-limit.server";
 
 const feedbackSchema = z.object({
   name: z.string().trim().min(1).max(100),
   email: z.string().trim().email().max(255),
   phone: z.string().trim().max(20).optional().nullable(),
   message: z.string().trim().min(1).max(2000),
+  // Honeypot — bots fill hidden fields, humans don't.
+  company: z.string().max(200).optional(),
 });
 
-// Public: anyone (signed in or not) can submit feedback.
+// Public: anyone (signed in or not) can submit feedback, but only a few times
+// per hour per caller.
 export const submitFeedback = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => feedbackSchema.parse(data))
   .handler(async ({ data }) => {
+    if (data.company && data.company.trim().length > 0) return { ok: true };
+
+    const request = await currentRequest();
+    await enforceRateLimit(
+      "feedback",
+      identityFromRequest(request),
+      5,
+      3600,
+      "You've sent a few messages already. Please try again in a little while.",
+    );
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const phone = data.phone && data.phone.trim() ? data.phone.trim() : null;
     const { error } = await supabaseAdmin.from("feedback").insert({
@@ -20,7 +35,10 @@ export const submitFeedback = createServerFn({ method: "POST" })
       phone,
       message: data.message,
     });
-    if (error) throw new Error(error.message);
+    if (error) {
+      console.error("feedback insert failed", error);
+      throw new Error("Could not send your message. Please try again.");
+    }
     return { ok: true };
   });
 

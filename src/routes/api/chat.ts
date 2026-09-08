@@ -71,9 +71,20 @@ export const Route = createFileRoute("/api/chat")({
           return new Response("Payload too large", { status: 413 });
         }
 
+        // Server-side rate limit: the AI call costs money, so cap it per caller.
+        const { checkRateLimit, identityFromRequest } = await import("@/lib/rate-limit.server");
+        const identity = identityFromRequest(request);
+        if (!(await checkRateLimit("chat", identity, 20, 300))) {
+          return new Response("You're sending messages a bit fast. Please wait a moment.", {
+            status: 429,
+            headers: { "retry-after": "60" },
+          });
+        }
+
         const key = process.env.GROQ_API_KEY;
         if (!key) {
-          return new Response("Missing GROQ_API_KEY", { status: 500 });
+          console.error("GROQ_API_KEY is not set");
+          return new Response("Chat is unavailable right now.", { status: 503 });
         }
 
         const gateway = createGroqProvider(key);
