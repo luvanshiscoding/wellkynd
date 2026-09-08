@@ -162,8 +162,26 @@ function AuthPage() {
         goTarget();
       }
     });
-    return () => sub.subscription.unsubscribe();
+    // Safari (and the editor preview iframe) can give the OAuth popup a
+    // separate storage partition, so the session never reaches this tab.
+    // The popup posts its tokens back here; adopt them directly.
+    const onMessage = (ev: MessageEvent) => {
+      if (ev.origin !== window.location.origin) return;
+      const d = ev.data as { type?: string; access_token?: string; refresh_token?: string } | null;
+      if (!d || d.type !== "wk-oauth-session" || !d.access_token || !d.refresh_token) return;
+      void supabase.auth
+        .setSession({ access_token: d.access_token, refresh_token: d.refresh_token })
+        .then(({ data }) => {
+          if (data.session) goTarget();
+        });
+    };
+    window.addEventListener("message", onMessage);
+    return () => {
+      sub.subscription.unsubscribe();
+      window.removeEventListener("message", onMessage);
+    };
   }, [goTarget]);
+
 
   function maskEmail(e: string) {
     const [local, domain] = e.split("@");
