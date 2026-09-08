@@ -19,10 +19,7 @@ export const reverseGeocode = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     await limitGeocoding("geocode_reverse");
-    const gKey =
-      process.env.GOOGLE_MAPS_API_KEY ||
-      process.env.GOOGLE_MAPS_API_KEY_BYO ||
-      process.env.GMAPS_KEY;
+    const gKey = process.env.GOOGLE_MAPS_BROWSER_KEY;
     if (!gKey) throw new Error("Address lookup is not configured.");
 
     const res = await fetch(
@@ -63,10 +60,7 @@ export const geocodeByPincode = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     await limitGeocoding("geocode_pincode");
-    const gKey =
-      process.env.GOOGLE_MAPS_API_KEY ||
-      process.env.GOOGLE_MAPS_API_KEY_BYO ||
-      process.env.GMAPS_KEY;
+    const gKey = process.env.GOOGLE_MAPS_BROWSER_KEY;
     if (!gKey) throw new Error("Address lookup is not configured.");
     const components = `postal_code:${data.pincode}|country:${data.country}`;
     const res = await fetch(
