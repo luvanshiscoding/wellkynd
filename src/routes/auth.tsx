@@ -24,6 +24,16 @@ export const Route = createFileRoute("/auth")({
 function safeNext(next: string | undefined): string {
   if (!next) return "/";
   if (!next.startsWith("/") || next.startsWith("//")) return "/";
+  // Never redirect back to the sign-in page itself (this is what produced the
+  // long /auth?next=%2Fauth?next=... chains). Unwrap one nested target if the
+  // link carries one, otherwise fall back to the homepage.
+  if (next.startsWith("/auth")) {
+    const nested = new URLSearchParams(next.split("?")[1] ?? "").get("next");
+    if (nested && nested.startsWith("/") && !nested.startsWith("//") && !nested.startsWith("/auth")) {
+      return nested;
+    }
+    return "/";
+  }
   // Never bounce a successful sign-in into the admin bootstrap page — regular
   // customers should land on the site, and existing admins reach it from the menu.
   if (next === "/admin/bootstrap" || next.startsWith("/admin/bootstrap")) return "/";
