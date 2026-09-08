@@ -40,7 +40,10 @@ function CallbackPage() {
     let target = safeNext(next);
     try {
       const saved = sessionStorage.getItem("pt.auth.next");
-      if (saved && saved.startsWith("/") && !saved.startsWith("//")) target = saved;
+      if (saved) {
+        const safeSaved = safeNext(saved);
+        if (safeSaved !== "/") target = safeSaved;
+      }
       sessionStorage.removeItem("pt.auth.next");
     } catch {}
 
