@@ -70,32 +70,26 @@ export const getMyOrder = createServerFn({ method: "GET" })
 export const cancelMyOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) =>
-    z.object({ id: z.string().uuid() }).parse(data),
+    z
+      .object({ id: z.string().uuid(), reason: z.string().max(500).optional() })
+      .parse(data),
   )
   .handler(async ({ data, context }) => {
-    // Ensure order belongs to caller and is still cancellable
-    const { data: rows, error: readErr } = await context.supabase
-      .from("orders")
-      .select("id, status, user_id")
-      .eq("id", data.id)
-      .eq("user_id", context.userId)
-      .limit(1);
-    if (readErr) throw new Error(readErr.message);
-    const order = (rows ?? [])[0];
-    if (!order) throw new Error("Order not found.");
-    if (!["paid", "packed"].includes(order.status)) {
+    const { data: result, error } = await (context.supabase as unknown as {
+      rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
+    }).rpc("request_order_cancellation", {
+      _order_id: data.id,
+      _reason: data.reason ?? null,
+    });
+    if (error) throw new Error((error as { message?: string }).message ?? "Could not submit the request.");
+    const r = (result ?? {}) as { ok?: boolean; error?: string };
+    if (!r.ok) {
+      if (r.error === "not_found") throw new Error("Order not found.");
       throw new Error("This order can no longer be cancelled — it has already shipped.");
     }
-    // Users can't UPDATE via RLS; use admin client for the status change only.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin
-      .from("orders")
-      .update({ status: "cancelled" })
-      .eq("id", data.id)
-      .eq("user_id", context.userId);
-    if (error) throw new Error(error.message);
     return { ok: true };
   });
+
 
 export function formatOrderNumber(n: number | null | undefined): string {
   if (!n && n !== 0) return "#—";
