@@ -54,19 +54,28 @@ export const reverseGeocode = createServerFn({ method: "POST" })
 
 export const geocodeByPincode = createServerFn({ method: "POST" })
   .inputValidator((data) =>
-    z.object({ pincode: z.string().min(3).max(12), country: z.string().default("IN") }).parse(data),
+    z
+      .object({
+        pincode: z.string().trim().min(3).max(12).regex(/^[A-Za-z0-9 -]+$/),
+        country: z.string().trim().max(3).default("IN"),
+      })
+      .parse(data),
   )
   .handler(async ({ data }) => {
+    await limitGeocoding("geocode_pincode");
     const gKey =
       process.env.GOOGLE_MAPS_API_KEY ||
       process.env.GOOGLE_MAPS_API_KEY_BYO ||
       process.env.GMAPS_KEY;
-    if (!gKey) throw new Error("Google Maps not configured");
+    if (!gKey) throw new Error("Address lookup is not configured.");
     const components = `postal_code:${data.pincode}|country:${data.country}`;
     const res = await fetch(
       `https://maps.googleapis.com/maps/api/geocode/json?components=${encodeURIComponent(components)}&key=${encodeURIComponent(gKey)}`,
     );
-    if (!res.ok) throw new Error(`Geocoding failed [${res.status}]`);
+    if (!res.ok) {
+      console.error("pincode geocode failed", res.status);
+      throw new Error("Could not look up that postcode. Please enter the address manually.");
+    }
     const json = (await res.json()) as {
       status: string;
       results?: Array<{
