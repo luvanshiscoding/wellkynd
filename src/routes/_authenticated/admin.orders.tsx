@@ -1,6 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { adminListOrders, adminUpdateOrderStatus } from "@/lib/admin.functions";
+import { useState } from "react";
+import {
+  adminDeclineCancellation,
+  adminListOrders,
+  adminRefundOrder,
+  adminUpdateOrderStatus,
+} from "@/lib/admin.functions";
 import { formatINR } from "@/lib/products";
 
 export const Route = createFileRoute("/_authenticated/admin/orders")({
@@ -8,18 +14,54 @@ export const Route = createFileRoute("/_authenticated/admin/orders")({
   component: AdminOrders,
 });
 
-const STATUSES = ["paid", "packed", "shipped", "delivered", "refunded", "cancelled"] as const;
+const STATUSES = [
+  "paid",
+  "packed",
+  "shipped",
+  "delivered",
+  "cancellation_requested",
+  "refund_initiated",
+  "refunded",
+  "cancelled",
+] as const;
 
 function AdminOrders() {
   const qc = useQueryClient();
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const { data, isLoading, error } = useQuery({
     queryKey: ["admin", "orders"],
     queryFn: () => adminListOrders(),
   });
+  const refresh = () => qc.invalidateQueries({ queryKey: ["admin", "orders"] });
   const setStatus = useMutation({
     mutationFn: (v: { id: string; status: typeof STATUSES[number] }) =>
       adminUpdateOrderStatus({ data: v }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "orders"] }),
+    onSuccess: () => refresh(),
+  });
+  const refund = useMutation({
+    mutationFn: (id: string) => adminRefundOrder({ data: { id } }),
+    onMutate: (id: string) => {
+      setActionError(null);
+      setBusyId(id);
+    },
+    onError: (e: unknown) => setActionError((e as Error).message),
+    onSettled: () => {
+      setBusyId(null);
+      refresh();
+    },
+  });
+  const decline = useMutation({
+    mutationFn: (id: string) => adminDeclineCancellation({ data: { id } }),
+    onMutate: (id: string) => {
+      setActionError(null);
+      setBusyId(id);
+    },
+    onError: (e: unknown) => setActionError((e as Error).message),
+    onSettled: () => {
+      setBusyId(null);
+      refresh();
+    },
   });
 
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
@@ -27,6 +69,7 @@ function AdminOrders() {
 
   const orders = data?.orders ?? [];
   if (orders.length === 0) return <p className="text-sm text-muted-foreground">No orders yet.</p>;
+
 
   return (
     <div className="overflow-x-auto rounded-2xl ring-1 ring-border/60">
