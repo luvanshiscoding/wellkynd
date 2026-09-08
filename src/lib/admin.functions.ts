@@ -95,7 +95,16 @@ export const adminUpdateOrderStatus = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) =>
     z.object({
       id: z.string().uuid(),
-      status: z.enum(["paid", "packed", "shipped", "delivered", "refunded", "cancelled"]),
+      status: z.enum([
+        "paid",
+        "packed",
+        "shipped",
+        "delivered",
+        "cancellation_requested",
+        "refund_initiated",
+        "refunded",
+        "cancelled",
+      ]),
     }).parse(data),
   )
   .handler(async ({ data, context }) => {
@@ -104,6 +113,114 @@ export const adminUpdateOrderStatus = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+/**
+ * Approves a cancellation/refund: calls Razorpay's refund API for the captured
+ * payment and marks the order as refund_initiated. The order only becomes
+ * "refunded" when Razorpay confirms via the refund.processed webhook.
+ */
+export const adminRefundOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z
+      .object({ id: z.string().uuid(), amountInr: z.number().int().min(1).optional() })
+      .parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+
+    const keyId = process.env.RAZORPAY_KEY_ID;
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (!keyId || !keySecret) throw new Error("Payments are not configured.");
+
+    const { data: rows, error: readErr } = await context.supabase
+      .from("orders")
+      .select("id, razorpay_order_id, razorpay_payment_id, total_inr, status, refund_id")
+      .eq("id", data.id)
+      .limit(1);
+    if (readErr) throw new Error(readErr.message);
+    const order = (rows ?? [])[0] as
+      | { id: string; razorpay_order_id: string; razorpay_payment_id: string | null; total_inr: number; status: string; refund_id: string | null }
+      | undefined;
+    if (!order) throw new Error("Order not found.");
+    if (order.refund_id) throw new Error("A refund has already been started for this order.");
+    if (["refunded", "refund_initiated"].includes(order.status)) {
+      throw new Error("This order is already being refunded.");
+    }
+    if (!order.razorpay_payment_id) throw new Error("No captured payment to refund.");
+
+    const amountInr = Math.min(data.amountInr ?? order.total_inr, order.total_inr);
+    const auth = "Basic " + Buffer.from(`${keyId}:${keySecret}`).toString("base64");
+    const res = await fetch(
+      `https://api.razorpay.com/v1/payments/${encodeURIComponent(order.razorpay_payment_id)}/refund`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: auth,
+          "X-Payment-Idempotency": `refund_${order.id}`,
+        },
+        body: JSON.stringify({
+          amount: amountInr * 100,
+          speed: "normal",
+          notes: { order_id: order.id, approved_by: context.userId },
+        }),
+      },
+    );
+
+    const payload = (await res.json().catch(() => ({}))) as {
+      id?: string;
+      status?: string;
+      error?: { description?: string };
+    };
+    if (!res.ok || !payload.id) {
+      console.error("Razorpay refund failed", res.status, payload?.error?.description);
+      throw new Error(payload?.error?.description ?? "Razorpay could not process this refund.");
+    }
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: rpcErr } = await (supabaseAdmin as unknown as {
+      rpc: (fn: string, args: Record<string, unknown>) => Promise<{ error: unknown }>;
+    }).rpc("apply_order_refund", {
+      _razorpay_order_id: order.razorpay_order_id,
+      _refund_id: payload.id,
+      _refund_status: payload.status === "processed" ? "processed" : "initiated",
+      _amount_inr: amountInr,
+    });
+    if (rpcErr) console.error("refund status write failed", rpcErr);
+
+    return { ok: true, refundId: payload.id, amountInr };
+  });
+
+/** Declines a cancellation request and puts the order back where it was. */
+export const adminDeclineCancellation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z.object({ id: z.string().uuid(), note: z.string().max(500).optional() }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { data: rows, error: readErr } = await context.supabase
+      .from("orders")
+      .select("id, status, previous_status")
+      .eq("id", data.id)
+      .limit(1);
+    if (readErr) throw new Error(readErr.message);
+    const order = (rows ?? [])[0] as { id: string; status: string; previous_status: string | null } | undefined;
+    if (!order) throw new Error("Order not found.");
+    if (order.status !== "cancellation_requested") throw new Error("There's no pending request on this order.");
+
+    const { error } = await context.supabase
+      .from("orders")
+      .update({
+        status: order.previous_status || "paid",
+        cancellation_note: data.note ?? null,
+      })
+      .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 
 export const adminListAdmins = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
