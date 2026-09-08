@@ -148,12 +148,13 @@ create table if not exists public.feedback (
   name text not null, email text not null, phone text, message text not null, is_read boolean not null default false,
   created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
-grant insert on public.feedback to anon, authenticated;
+-- Public form submissions go through a rate-limited server function, not
+-- direct client inserts.
+revoke insert on public.feedback from anon, authenticated;
 grant select, update, delete on public.feedback to authenticated;
 grant all on public.feedback to service_role;
 alter table public.feedback enable row level security;
 drop policy if exists "Anyone can submit feedback" on public.feedback;
-create policy "Anyone can submit feedback" on public.feedback for insert to anon, authenticated with check (user_id is null or user_id = auth.uid());
 drop policy if exists "Admins can view feedback" on public.feedback;
 create policy "Admins can view feedback" on public.feedback for select to authenticated using (public.has_role(auth.uid(), 'admin'));
 drop policy if exists "Admins can update feedback" on public.feedback;
