@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { markCartForAuthMerge } from "@/lib/cart";
-import { checkEmailExists } from "@/lib/auth-check.functions";
+import { verifyEmailDeliverable } from "@/lib/email-verify.functions";
 import { verifyEmailDeliverable } from "@/lib/email-verify.functions";
 
 const searchSchema = z.object({
@@ -212,31 +212,10 @@ function AuthPage() {
       }
       return;
     }
-    setLoading(true);
-    try {
-      const { exists } = await checkEmailExists({ data: { email: trimmed } });
-      if (!exists) {
-        if (!isTrustedEmailDomain(trimmed)) {
-          setError("No account found, and that email domain isn't supported for new sign-ups. Please use Gmail, Outlook, Yahoo, iCloud, Proton, Zoho, or a similar trusted provider.");
-          return;
-        }
-        const v = await verifyEmailDeliverable({ data: { email: trimmed } });
-        if (!v.deliverable) {
-          setError("That email address doesn't appear to exist. Please double-check and try again.");
-          return;
-        }
-        setSignup(true);
-        setStep("password");
-        setMessage("No account found for this email — create one below.");
-        return;
-      }
-      setStep("password");
-    } catch {
-      // On check failure, fall back to letting the user try the password step.
-      setStep("password");
-    } finally {
-      setLoading(false);
-    }
+    // We deliberately do NOT tell the browser whether an account exists for
+    // this email — that would let anyone enumerate our customers. Continue to
+    // the password step either way; sign-in failures stay generic.
+    setStep("password");
   }
 
   function resetToEmail() {
