@@ -4,9 +4,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCart } from "@/lib/cart";
 import { formatINR } from "@/lib/products";
-import { createRazorpayOrder, verifyRazorpayPayment } from "@/lib/razorpay.functions";
+import { createRazorpayOrder, confirmPaidOrder } from "@/lib/razorpay.functions";
 import { buildOrderLines, saveOrder } from "@/lib/orders";
-import { persistPaidOrder } from "@/lib/admin.functions";
 import { AddressBook } from "@/components/address-book";
 import { type AddressBookEntry } from "@/lib/addresses";
 
