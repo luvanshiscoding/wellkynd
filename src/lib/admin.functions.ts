@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { timingSafeEqual } from "node:crypto";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { products } from "./products";
+import { enforceRateLimit } from "./rate-limit.server";
 
 async function assertAdmin(supabase: any, userId: string) {
   const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -21,123 +21,58 @@ export const isCurrentUserAdmin = createServerFn({ method: "GET" })
     return { admin: Boolean(data) };
   });
 
-// Public: does any admin already exist? Used to gate the bootstrap flow.
-export const adminExists = createServerFn({ method: "GET" }).handler(async () => {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { count, error } = await supabaseAdmin
-    .from("user_roles")
-    .select("id", { count: "exact", head: true })
-    .eq("role", "admin");
-  if (error) throw new Error(error.message);
-  return { exists: (count ?? 0) > 0 };
-});
-
-// First-user-becomes-admin bootstrap: only works when zero admins exist yet.
-export const bootstrapFirstAdmin = createServerFn({ method: "POST" })
+// Whether the one-time bootstrap has already been consumed. Signed-in only and
+// leaks nothing beyond "setup is done".
+export const adminExists = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .handler(async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { count, error } = await supabaseAdmin
-      .from("user_roles")
-      .select("id", { count: "exact", head: true })
-      .eq("role", "admin");
-    if (error) throw new Error(error.message);
-    if ((count ?? 0) > 0) throw new Error("An admin already exists. Ask an existing admin to grant you access.");
-    const { error: insErr } = await supabaseAdmin
-      .from("user_roles")
-      .insert({ user_id: context.userId, role: "admin" });
-    if (insErr) throw new Error(insErr.message);
-    return { ok: true };
+    const { count, error } = await (supabaseAdmin as never as {
+      from: (t: string) => {
+        select: (c: string, o: unknown) => Promise<{ count: number | null; error: unknown }>;
+      };
+    })
+      .from("app_bootstrap")
+      .select("id", { count: "exact", head: true });
+    if (error) return { exists: true };
+    return { exists: (count ?? 0) > 0 };
   });
 
-// Persist a paid order (called after client-side Razorpay verify)
-export const persistPaidOrder = createServerFn({ method: "POST" })
+function constantTimeEquals(a: string, b: string) {
+  const ba = Buffer.from(a);
+  const bb = Buffer.from(b);
+  return ba.length === bb.length && timingSafeEqual(ba, bb);
+}
+
+/**
+ * One-time first-admin bootstrap.
+ *
+ * Requires the server-only ADMIN_BOOTSTRAP_SECRET (never exposed to the
+ * client) AND succeeds at most once: public.claim_first_admin inserts a single
+ * primary-key row, so concurrent callers race on the database and exactly one
+ * wins. Simply being the first registered user grants nothing.
+ */
+export const bootstrapFirstAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) =>
-    z.object({
-      razorpay_order_id: z.string().min(1).max(200),
-      razorpay_payment_id: z.string().min(1).max(200),
-      razorpay_signature: z.string().min(1).max(500),
-      items: z.array(z.object({ slug: z.string().max(120), qty: z.number().int().min(1).max(50) })).max(50),
-      address: z.object({
-        full_name: z.string().max(200),
-        phone: z.string().max(30),
-        line1: z.string().max(300),
-        line2: z.string().max(300).nullable().optional(),
-        city: z.string().max(120),
-        state: z.string().max(120),
-        postal_code: z.string().max(20),
-        country: z.string().max(120),
-      }),
-    }).parse(data),
-  )
+  .inputValidator((data: unknown) => z.object({ secret: z.string().min(1).max(300) }).parse(data))
   .handler(async ({ data, context }) => {
-    // Server-side signature verification — never trust client-supplied payment IDs alone
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
-    if (!keySecret) throw new Error("Razorpay not configured");
-    const expected = createHmac("sha256", keySecret)
-      .update(`${data.razorpay_order_id}|${data.razorpay_payment_id}`)
-      .digest("hex");
-    const a = Buffer.from(expected);
-    const b = Buffer.from(data.razorpay_signature);
-    if (a.length !== b.length || !timingSafeEqual(a, b)) {
-      throw new Error("Invalid payment signature");
+    await enforceRateLimit("admin_bootstrap", `user:${context.userId}`, 5, 3600);
+
+    const expected = process.env.ADMIN_BOOTSTRAP_SECRET;
+    if (!expected || expected.length < 16) {
+      throw new Error("Admin bootstrap is disabled. Set ADMIN_BOOTSTRAP_SECRET on the server first.");
+    }
+    if (!constantTimeEquals(data.secret, expected)) {
+      throw new Error("Invalid bootstrap secret.");
     }
 
-    // Recompute totals server-side from trusted product catalog
-    let subtotal = 0;
-    for (const line of data.items) {
-      const p = products.find((x) => x.slug === line.slug);
-      if (!p) continue;
-      subtotal += p.price * line.qty;
-    }
-    const shipping = subtotal >= 1500 || subtotal === 0 ? 0 : 99;
-    const total = subtotal + shipping;
-
-    const { supabase, userId, claims } = context;
-    const { data: savedOrder, error } = await supabase.from("orders").insert({
-      user_id: userId,
-      razorpay_order_id: data.razorpay_order_id,
-      razorpay_payment_id: data.razorpay_payment_id,
-      subtotal_inr: subtotal,
-      shipping_inr: shipping,
-      total_inr: total,
-      currency: "INR",
-      status: "paid",
-      items: data.items,
-      address: data.address,
-      customer_email: (claims as { email?: string } | null)?.email ?? null,
-    }).select("id, order_number").single();
-    const isDuplicate = error && error.message.includes("duplicate");
-    if (error && !isDuplicate) throw new Error(error.message);
-
-    // Decrement stock for each purchased item. Only runs on the first
-    // successful insert (duplicate = already processed, don't double-decrement).
-    if (!isDuplicate) {
-      try {
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        for (const line of data.items) {
-          const { error: decErr } = await (supabaseAdmin as any).rpc(
-            "decrement_product_stock",
-            { _slug: line.slug, _qty: line.qty },
-          );
-          if (decErr) console.error("decrement_product_stock failed", line.slug, decErr);
-        }
-      } catch (e) {
-        console.error("stock decrement error", e);
-      }
-    }
-    if (isDuplicate) {
-      const { data: existing, error: existingError } = await supabase
-        .from("orders")
-        .select("id, order_number")
-        .eq("razorpay_order_id", data.razorpay_order_id)
-        .eq("user_id", userId)
-        .single();
-      if (existingError) throw new Error(existingError.message);
-      return { ok: true, order: existing };
-    }
-    return { ok: true, order: savedOrder };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: won, error } = await (supabaseAdmin as unknown as {
+      rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
+    }).rpc("claim_first_admin", { _user_id: context.userId });
+    if (error) throw new Error("Bootstrap failed.");
+    if (won !== true) throw new Error("Admin access has already been initialised. Ask an existing admin to grant you access.");
+    return { ok: true };
   });
 
 // --- Admin only ---
