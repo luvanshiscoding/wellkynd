@@ -29,8 +29,8 @@ export const reverseGeocode = createServerFn({ method: "POST" })
       `https://maps.googleapis.com/maps/api/geocode/json?latlng=${encodeURIComponent(`${data.lat},${data.lng}`)}&key=${encodeURIComponent(gKey)}`,
     );
     if (!res.ok) {
-      const body = await res.text();
-      throw new Error(`Geocoding failed [${res.status}]: ${body}`);
+      console.error("reverse geocode failed", res.status, await res.text());
+      throw new Error("Could not look up that location. Please enter the address manually.");
     }
     const json = (await res.json()) as {
       status: string;
@@ -41,9 +41,8 @@ export const reverseGeocode = createServerFn({ method: "POST" })
       }>;
     };
     if (json.status !== "OK" || !json.results?.length) {
-      throw new Error(
-        `Geocoding status ${json.status}${json.error_message ? ": " + json.error_message : ""}`,
-      );
+      console.error("reverse geocode status", json.status, json.error_message);
+      throw new Error("Could not look up that location. Please enter the address manually.");
     }
     const top = json.results[0];
     const parts: Record<string, string> = {};
