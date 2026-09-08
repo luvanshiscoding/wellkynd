@@ -71,8 +71,18 @@ function AdminOrders() {
   if (orders.length === 0) return <p className="text-sm text-muted-foreground">No orders yet.</p>;
 
 
+  const pending = orders.filter((o: any) => o.status === "cancellation_requested").length;
+
   return (
-    <div className="overflow-x-auto rounded-2xl ring-1 ring-border/60">
+    <div className="space-y-4">
+      {pending > 0 ? (
+        <p className="rounded-2xl bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
+          {pending} order{pending > 1 ? "s" : ""} waiting for a cancellation decision.
+        </p>
+      ) : null}
+      {actionError ? <p className="text-sm text-destructive">{actionError}</p> : null}
+
+      <div className="overflow-x-auto rounded-2xl ring-1 ring-border/60">
       <table className="w-full text-sm">
         <thead className="bg-muted/50 text-left text-xs uppercase tracking-widest">
           <tr>
@@ -83,11 +93,19 @@ function AdminOrders() {
             <th className="p-3">Payment</th>
             <th className="p-3">Total</th>
             <th className="p-3">Status</th>
+            <th className="p-3">Refund</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border/50">
-          {orders.map((o: any) => (
-            <tr key={o.id}>
+          {orders.map((o: any) => {
+            const awaiting = o.status === "cancellation_requested";
+            const busy = busyId === o.id;
+            const refundable =
+              Boolean(o.razorpay_payment_id) &&
+              !o.refund_id &&
+              !["refunded", "refund_initiated", "cancelled"].includes(o.status);
+            return (
+            <tr key={o.id} className={awaiting ? "bg-amber-500/5" : undefined}>
               <td className="p-3 font-mono text-xs">{o.order_number != null ? "#" + String(o.order_number).padStart(5, "0") : "—"}</td>
               <td className="p-3 text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString()}</td>
               <td className="p-3">
@@ -112,11 +130,53 @@ function AdminOrders() {
                 >
                   {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
+                {awaiting && o.cancellation_reason ? (
+                  <div className="mt-1 max-w-48 text-xs text-muted-foreground">“{o.cancellation_reason}”</div>
+                ) : null}
+              </td>
+              <td className="p-3">
+                {o.refund_id ? (
+                  <div className="text-xs">
+                    <div className="font-mono">{o.refund_id}</div>
+                    <div className="text-muted-foreground">
+                      {o.refund_status ?? "initiated"}
+                      {o.refund_amount_inr != null ? ` · ${formatINR(o.refund_amount_inr)}` : ""}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {refundable ? (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => {
+                          if (window.confirm(`Refund ${formatINR(o.total_inr)} to this customer?`)) refund.mutate(o.id);
+                        }}
+                        className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground disabled:opacity-60"
+                      >
+                        {busy ? "Working…" : awaiting ? "Approve refund" : "Refund"}
+                      </button>
+                    ) : null}
+                    {awaiting ? (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => decline.mutate(o.id)}
+                        className="rounded-full border border-border px-3 py-1 text-xs font-semibold disabled:opacity-60"
+                      >
+                        Decline
+                      </button>
+                    ) : null}
+                  </div>
+                )}
               </td>
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
+      </div>
     </div>
+
   );
 }
