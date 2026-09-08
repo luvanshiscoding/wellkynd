@@ -1,14 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { currentRequest, enforceRateLimit, identityFromRequest } from "./rate-limit.server";
 
 // Verify an email address is plausibly deliverable by checking the domain
 // has MX records (or a fallback A/AAAA) via DNS-over-HTTPS. This catches
 // typo domains and non-existent domains without any paid service. It does
-// NOT prove the specific mailbox exists — Supabase's confirmation email
-// closes that loop.
+// NOT prove the specific mailbox exists — the confirmation email closes
+// that loop — and it never reveals whether an account exists.
 export const verifyEmailDeliverable = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({ email: z.string().email().max(254) }).parse(data))
   .handler(async ({ data }) => {
+    const request = await currentRequest();
+    await enforceRateLimit("email_verify", identityFromRequest(request), 30, 3600);
+
     const domain = data.email.trim().toLowerCase().split("@")[1];
     if (!domain) return { deliverable: false, reason: "invalid" as const };
 

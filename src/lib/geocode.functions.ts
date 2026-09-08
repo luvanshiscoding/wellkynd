@@ -1,16 +1,29 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { currentRequest, enforceRateLimit, identityFromRequest } from "./rate-limit.server";
+
+async function limitGeocoding(bucket: string) {
+  const request = await currentRequest();
+  await enforceRateLimit(
+    bucket,
+    identityFromRequest(request),
+    60,
+    3600,
+    "Too many address lookups. Please try again shortly.",
+  );
+}
 
 export const reverseGeocode = createServerFn({ method: "POST" })
   .inputValidator((data) =>
-    z.object({ lat: z.number(), lng: z.number() }).parse(data),
+    z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }).parse(data),
   )
   .handler(async ({ data }) => {
+    await limitGeocoding("geocode_reverse");
     const gKey =
       process.env.GOOGLE_MAPS_API_KEY ||
       process.env.GOOGLE_MAPS_API_KEY_BYO ||
       process.env.GMAPS_KEY;
-    if (!gKey) throw new Error("Google Maps not configured");
+    if (!gKey) throw new Error("Address lookup is not configured.");
 
     const res = await fetch(
       `https://maps.googleapis.com/maps/api/geocode/json?latlng=${encodeURIComponent(`${data.lat},${data.lng}`)}&key=${encodeURIComponent(gKey)}`,
