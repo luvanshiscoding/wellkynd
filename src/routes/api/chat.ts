@@ -109,7 +109,7 @@ export const Route = createFileRoute("/api/chat")({
         ];
 
         const result = streamText({
-          model: gateway("llama-3.1-8b-instant"),
+          model: gateway("openai/gpt-oss-20b"),
           system: SYSTEM_PROMPT,
           messages: modelMessages,
         });
