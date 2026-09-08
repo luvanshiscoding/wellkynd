@@ -49,16 +49,26 @@ function CallbackPage() {
 
     const finish = (session: unknown) => {
       // If this page is running inside the Google-OAuth popup opened from
-      // /auth, the opener already receives the SIGNED_IN broadcast from
-      // supabase-js — just close the popup and let the opener navigate.
+      // /auth, hand the tokens back to the opener (Safari and the editor
+      // preview can isolate the popup's storage), then close.
       try {
         if (session && window.opener && window.opener !== window) {
-          window.close();
+          const s = session as { access_token?: string; refresh_token?: string };
+          window.opener.postMessage(
+            {
+              type: "wk-oauth-session",
+              access_token: s.access_token,
+              refresh_token: s.refresh_token,
+            },
+            window.location.origin,
+          );
+          setTimeout(() => window.close(), 150);
           return;
         }
       } catch {}
       void navigate({ to: target, replace: true });
     };
+
 
     let cancelled = false;
     const check = async () => {
