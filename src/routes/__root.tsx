@@ -155,7 +155,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   const supaUrl = (typeof process !== "undefined" ? process.env.APP_SUPABASE_URL || process.env.SUPABASE_URL : "") || "";
   const supaKey = (typeof process !== "undefined" ? process.env.APP_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY : "") || "";
-  const cfg = JSON.stringify({ url: supaUrl, key: supaKey });
+  // Escape characters that could break out of the <script> block.
+  const cfg = JSON.stringify({ url: supaUrl, key: supaKey })
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
   return (
     <html lang="en">
       <head>
