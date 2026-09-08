@@ -6,7 +6,11 @@ export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ location }) => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) {
-      throw redirect({ to: "/auth", search: { next: location.href } });
+      // Only ever pass a plain in-app path, never a URL that already points at
+      // /auth — otherwise the `next` value nests on itself on repeat bounces.
+      const raw = `${location.pathname}${location.searchStr ?? ""}`;
+      const next = raw.startsWith("/auth") ? "/" : raw;
+      throw redirect({ to: "/auth", search: { next } });
     }
     return { user: data.user };
   },
