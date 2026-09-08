@@ -166,12 +166,11 @@ create table if not exists public.newsletter_subscribers (
   id uuid primary key default gen_random_uuid(), email text not null unique, source text,
   subscribed_at timestamptz not null default now(), unsubscribed_at timestamptz, created_at timestamptz not null default now()
 );
-grant insert on public.newsletter_subscribers to anon, authenticated;
+revoke insert on public.newsletter_subscribers from anon, authenticated;
 grant select, update, delete on public.newsletter_subscribers to authenticated;
 grant all on public.newsletter_subscribers to service_role;
 alter table public.newsletter_subscribers enable row level security;
 drop policy if exists "Anyone can subscribe" on public.newsletter_subscribers;
-create policy "Anyone can subscribe" on public.newsletter_subscribers for insert to anon, authenticated with check (true);
 drop policy if exists "Admins can view subscribers" on public.newsletter_subscribers;
 create policy "Admins can view subscribers" on public.newsletter_subscribers for select to authenticated using (public.has_role(auth.uid(), 'admin'));
 drop policy if exists "Admins can update subscribers" on public.newsletter_subscribers;
