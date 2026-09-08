@@ -88,13 +88,15 @@ alter table public.orders add column if not exists order_number bigserial;
 alter table public.orders add column if not exists status_history jsonb not null default '[]'::jsonb;
 create unique index if not exists orders_order_number_key on public.orders(order_number);
 create index if not exists orders_user_id_created_at_idx on public.orders(user_id, created_at desc);
-grant select, insert, update on public.orders to authenticated;
+-- Customers may READ their orders but never create or edit them. Orders are
+-- written only by the trusted server-side payment flow (service_role).
+grant select on public.orders to authenticated;
+revoke insert, update on public.orders from authenticated;
 grant all on public.orders to service_role;
 alter table public.orders enable row level security;
 drop policy if exists "Users read own orders" on public.orders;
 create policy "Users read own orders" on public.orders for select to authenticated using (auth.uid() = user_id);
 drop policy if exists "Users insert own orders" on public.orders;
-create policy "Users insert own orders" on public.orders for insert to authenticated with check (auth.uid() = user_id);
 drop policy if exists "Admins read all orders" on public.orders;
 create policy "Admins read all orders" on public.orders for select to authenticated using (public.has_role(auth.uid(), 'admin'));
 drop policy if exists "Admins update orders" on public.orders;
