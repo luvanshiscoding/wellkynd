@@ -9,7 +9,8 @@ import { useEffectiveProducts } from "@/lib/effective-products";
 import { Marquee } from "@/components/magicui/marquee";
 import { absoluteUrl } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { subscribeToNewsletter } from "@/lib/newsletter.functions";
 
 export const Route = createFileRoute("/")({
   head: () => {
