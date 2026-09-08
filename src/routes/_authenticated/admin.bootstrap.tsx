@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { adminExists, bootstrapFirstAdmin, isCurrentUserAdmin } from "@/lib/admin.functions";
 
@@ -19,6 +19,7 @@ export const Route = createFileRoute("/_authenticated/admin/bootstrap")({
 
 function BootstrapPage() {
   const navigate = useNavigate();
+  const [secret, setSecret] = useState("");
   const { data, refetch, isLoading, error } = useQuery({
     queryKey: ["is-admin"],
     queryFn: () => isCurrentUserAdmin(),
@@ -30,7 +31,7 @@ function BootstrapPage() {
     retry: false,
   });
   const mut = useMutation({
-    mutationFn: () => bootstrapFirstAdmin(),
+    mutationFn: () => bootstrapFirstAdmin({ data: { secret } }),
     onSuccess: async () => {
       await refetch();
       void navigate({ to: "/admin" });
@@ -66,7 +67,8 @@ function BootstrapPage() {
         {checking ? "Checking your access…" : data?.admin ? "Redirecting to admin…" : "Set up the first admin"}
       </h1>
       <p className="mt-4 text-sm text-muted-foreground">
-        No admin exists yet on this site. Claim the first admin role to open the dashboard. After that, only existing admins can grant access to others.
+        Enter the one-time setup key configured on the server to claim admin access. This works only
+        once — afterwards, only existing admins can grant access to others.
       </p>
       {error ? (
         <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -78,13 +80,21 @@ function BootstrapPage() {
           {(mut.error as Error).message}
         </p>
       ) : null}
+      <input
+        type="password"
+        value={secret}
+        onChange={(e) => setSecret(e.target.value)}
+        autoComplete="off"
+        placeholder="One-time setup key"
+        className="mt-6 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm"
+      />
       <button
         type="button"
         onClick={() => mut.mutate(undefined)}
-        disabled={mut.isPending || checking || Boolean(data?.admin) || hasAdmin}
-        className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+        disabled={mut.isPending || checking || secret.trim().length === 0 || Boolean(data?.admin) || hasAdmin}
+        className="mt-4 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
       >
-        {mut.isPending ? "Claiming…" : "Claim first admin role"}
+        {mut.isPending ? "Claiming…" : "Claim admin access"}
       </button>
       <p className="mt-6 text-xs text-muted-foreground">
         Already an admin? <Link to="/admin" className="underline">Open admin dashboard</Link>

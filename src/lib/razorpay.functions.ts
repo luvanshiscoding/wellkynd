@@ -1,39 +1,53 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { products } from "./products";
+import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { enforceRateLimit } from "./rate-limit.server";
 
-type CartLine = { slug: string; qty: number };
+const cartSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        slug: z.string().min(1).max(120),
+        qty: z.number().int().min(1).max(50),
+      }),
+    )
+    .min(1)
+    .max(50),
+  address: z
+    .object({
+      full_name: z.string().max(200),
+      phone: z.string().max(30),
+      line1: z.string().max(300),
+      line2: z.string().max(300).nullable().optional(),
+      city: z.string().max(120),
+      state: z.string().max(120),
+      postal_code: z.string().max(20),
+      country: z.string().max(120),
+    })
+    .optional()
+    .nullable(),
+});
 
-function computeAmountPaise(items: CartLine[]): { subtotal: number; shipping: number; total: number } {
-  let subtotal = 0;
-  for (const line of items) {
-    const p = products.find((x) => x.slug === line.slug);
-    if (!p) continue;
-    const qty = Math.max(1, Math.min(50, Math.floor(line.qty)));
-    subtotal += p.price * qty;
-  }
-  const shipping = subtotal >= 1500 || subtotal === 0 ? 0 : 99;
-  const total = subtotal + shipping;
-  return { subtotal, shipping, total };
-}
-
+/**
+ * Creates a Razorpay order using ONLY server-side authoritative pricing.
+ * The client sends slugs + quantities; price, active state and stock all come
+ * from the live database. The priced cart is persisted as a checkout intent so
+ * the webhook can fulfil the order without the browser.
+ */
 export const createRazorpayOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { items: CartLine[] }) => {
-    if (!data || !Array.isArray(data.items)) throw new Error("Invalid cart");
-    const items = data.items.slice(0, 50).map((i) => ({
-      slug: String(i.slug).slice(0, 120),
-      qty: Math.max(1, Math.min(50, Math.floor(Number(i.qty) || 0))),
-    }));
-    return { items };
-  })
-  .handler(async ({ data }) => {
+  .inputValidator((data: unknown) => cartSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    await enforceRateLimit("checkout_create", `user:${context.userId}`, 20, 60);
+
     const keyId = process.env.RAZORPAY_KEY_ID;
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
-    if (!keyId || !keySecret) throw new Error("Razorpay keys not configured");
+    if (!keyId || !keySecret) throw new Error("Payments are not configured. Please contact support.");
 
-    const { subtotal, shipping, total } = computeAmountPaise(data.items);
+    const { loadAuthoritativeProducts, priceCart } = await import("./products.server");
+    const catalogue = await loadAuthoritativeProducts();
+    const { lines, subtotal, shipping, total } = priceCart(catalogue, data.items);
     if (total <= 0) throw new Error("Cart is empty");
 
     const receipt = `rcpt_${Date.now().toString(36)}`;
@@ -46,21 +60,44 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
         amount: total * 100, // paise
         currency: "INR",
         receipt,
-        notes: {
-          subtotal: String(subtotal),
-          shipping: String(shipping),
-          items: data.items.map((i) => `${i.slug}x${i.qty}`).join(","),
-        },
+        notes: { user_id: context.userId, items: lines.map((l) => `${l.slug}x${l.qty}`).join(",") },
       }),
     });
 
     if (!res.ok) {
-      const text = await res.text();
-      console.error("Razorpay order failed", res.status, text);
-      throw new Error("Could not create order");
+      console.error("Razorpay order failed", res.status);
+      throw new Error("Could not start payment. Please try again.");
     }
 
     const order = (await res.json()) as { id: string; amount: number; currency: string };
+
+    // Persist the server-priced intent. This is what the webhook fulfils.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: intentErr } = await (supabaseAdmin as never as {
+      from: (t: string) => {
+        upsert: (v: unknown, o: unknown) => Promise<{ error: unknown }>;
+      };
+    })
+      .from("checkout_intents")
+      .upsert(
+        {
+          razorpay_order_id: order.id,
+          user_id: context.userId,
+          items: lines.map((l) => ({ slug: l.slug, qty: l.qty, price: l.price, name: l.name })),
+          address: data.address ?? null,
+          subtotal_inr: subtotal,
+          shipping_inr: shipping,
+          total_inr: total,
+          customer_email: (context.claims as { email?: string } | null)?.email ?? null,
+          status: "created",
+        },
+        { onConflict: "razorpay_order_id" },
+      );
+    if (intentErr) {
+      console.error("checkout intent persist failed", intentErr);
+      throw new Error("Could not start payment. Please try again.");
+    }
+
     return {
       keyId,
       orderId: order.id,
@@ -72,34 +109,69 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
     };
   });
 
+function signatureIsValid(orderId: string, paymentId: string, signature: string, secret: string) {
+  const expected = createHmac("sha256", secret).update(`${orderId}|${paymentId}`).digest("hex");
+  const a = Buffer.from(expected);
+  const b = Buffer.from(signature);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+const confirmSchema = z.object({
+  razorpay_order_id: z.string().min(1).max(200),
+  razorpay_payment_id: z.string().min(1).max(200),
+  razorpay_signature: z.string().min(1).max(500),
+});
+
+/**
+ * Fast-path confirmation used by the browser right after Razorpay's checkout
+ * closes, so the customer sees their order immediately. It is NOT the source
+ * of truth — the webhook performs the same idempotent operation, and whichever
+ * arrives first wins. Both call the same atomic DB function.
+ */
+export const confirmPaidOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => confirmSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    await enforceRateLimit("checkout_confirm", `user:${context.userId}`, 30, 60);
+
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (!keySecret) throw new Error("Payments are not configured.");
+    if (!signatureIsValid(data.razorpay_order_id, data.razorpay_payment_id, data.razorpay_signature, keySecret)) {
+      throw new Error("Invalid payment signature");
+    }
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: result, error } = await (supabaseAdmin as unknown as {
+      rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
+    }).rpc("fulfill_paid_order", {
+      _razorpay_order_id: data.razorpay_order_id,
+      _razorpay_payment_id: data.razorpay_payment_id,
+      _source: "client_confirm",
+    });
+    if (error) {
+      console.error("fulfill_paid_order failed", error);
+      throw new Error("We received your payment but couldn't finish the order yet. It will be completed automatically — please check your orders shortly.");
+    }
+
+    const r = (result ?? {}) as { ok?: boolean; id?: string; order_number?: number; needs_review?: boolean; error?: string };
+    if (!r.ok) throw new Error("We couldn't match that payment to a checkout. Please contact support with your payment ID.");
+
+    return {
+      ok: true,
+      order: { id: r.id ?? null, order_number: r.order_number ?? null },
+      needsReview: Boolean(r.needs_review),
+    };
+  });
+
+/** Kept for backwards compatibility with the existing checkout UI. */
 export const verifyRazorpayPayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
-    (data: {
-      razorpay_order_id: string;
-      razorpay_payment_id: string;
-      razorpay_signature: string;
-    }) => {
-      const s = (v: unknown) => String(v ?? "").slice(0, 200);
-      return {
-        razorpay_order_id: s(data.razorpay_order_id),
-        razorpay_payment_id: s(data.razorpay_payment_id),
-        razorpay_signature: s(data.razorpay_signature),
-      };
-    },
-  )
+  .inputValidator((data: unknown) => confirmSchema.parse(data))
   .handler(async ({ data }) => {
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
-    if (!keySecret) throw new Error("Razorpay not configured");
-
-    const expected = createHmac("sha256", keySecret)
-      .update(`${data.razorpay_order_id}|${data.razorpay_payment_id}`)
-      .digest("hex");
-
-    const a = Buffer.from(expected);
-    const b = Buffer.from(data.razorpay_signature);
-    const valid = a.length === b.length && timingSafeEqual(a, b);
-
-    if (!valid) throw new Error("Invalid payment signature");
+    if (!keySecret) throw new Error("Payments are not configured.");
+    if (!signatureIsValid(data.razorpay_order_id, data.razorpay_payment_id, data.razorpay_signature, keySecret)) {
+      throw new Error("Invalid payment signature");
+    }
     return { verified: true, paymentId: data.razorpay_payment_id };
   });

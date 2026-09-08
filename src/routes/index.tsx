@@ -9,7 +9,8 @@ import { useEffectiveProducts } from "@/lib/effective-products";
 import { Marquee } from "@/components/magicui/marquee";
 import { absoluteUrl } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { subscribeToNewsletter } from "@/lib/newsletter.functions";
 
 export const Route = createFileRoute("/")({
   head: () => {
@@ -200,6 +201,7 @@ function Index() {
 }
 
 function NewsletterForm() {
+  const subscribe = useServerFn(subscribeToNewsletter);
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState<string | null>(null);
@@ -217,15 +219,10 @@ function NewsletterForm() {
     setStatus("loading");
     setMessage(null);
     try {
-      const { error } = await supabase
-        .from("newsletter_subscribers" as never)
-        .insert({ email: trimmed, source: "homepage" } as never);
-      if (error && (error as { code?: string }).code !== "23505") {
-        throw error;
-      }
+      const res = await subscribe({ data: { email: trimmed, source: "homepage" } });
       setStatus("success");
       setMessage(
-        error
+        res.alreadySubscribed
           ? "You're already on the list — thanks for the love!"
           : "You're in! We'll send feel-good tips for digestion, skin and energy — plus first looks at new drops.",
       );
