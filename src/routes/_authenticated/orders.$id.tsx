@@ -26,12 +26,16 @@ function formatDateTime(ts: string | number) {
 }
 function formatDate(d: Date) { return d.toLocaleDateString("en-IN", { dateStyle: "medium" }); }
 
-type StageKey = "paid" | "packed" | "shipped" | "delivered" | "refunded" | "cancelled";
+type StageKey =
+  | "paid" | "packed" | "shipped" | "delivered"
+  | "cancellation_requested" | "refund_initiated" | "refunded" | "cancelled";
 const STAGE_META: Record<StageKey, { label: string; description: string }> = {
   paid: { label: "Order placed", description: "We've received your order and payment is confirmed." },
   packed: { label: "Packed", description: "Your items are carefully packed." },
   shipped: { label: "Shipped", description: "Handed to the courier partner." },
   delivered: { label: "Delivered", description: "Start feeling better." },
+  cancellation_requested: { label: "Cancellation requested", description: "We're reviewing your request." },
+  refund_initiated: { label: "Refund in progress", description: "Your refund is on its way back to you." },
   refunded: { label: "Refunded", description: "Your payment has been refunded." },
   cancelled: { label: "Cancelled", description: "This order was cancelled." },
 };
@@ -44,6 +48,8 @@ const STATUS_BADGE: Record<string, { label: string; className: string }> = {
   packed: { label: "Packed", className: "bg-amber-500/10 text-amber-700 dark:text-amber-300" },
   shipped: { label: "Shipped", className: "bg-blue-500/10 text-blue-700 dark:text-blue-300" },
   delivered: { label: "Delivered", className: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" },
+  cancellation_requested: { label: "Cancellation requested", className: "bg-amber-500/10 text-amber-700 dark:text-amber-300" },
+  refund_initiated: { label: "Refund in progress", className: "bg-blue-500/10 text-blue-700 dark:text-blue-300" },
   refunded: { label: "Refunded", className: "bg-muted text-muted-foreground" },
   cancelled: { label: "Cancelled", className: "bg-destructive/10 text-destructive" },
 };
@@ -87,8 +93,10 @@ function OrderDetailPage() {
     queryFn: () => getMyOrder({ data: { ref: id } }),
   });
   const [confirmingCancel, setConfirmingCancel] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
   const cancel = useMutation({
-    mutationFn: (orderId: string) => cancelMyOrder({ data: { id: orderId } }),
+    mutationFn: (orderId: string) =>
+      cancelMyOrder({ data: { id: orderId, reason: cancelReason.trim() || undefined } }),
     onSuccess: () => {
       setConfirmingCancel(false);
       qc.invalidateQueries({ queryKey: ["my", "order", id] });
@@ -103,6 +111,8 @@ function OrderDetailPage() {
 
   const isCancelled = order.status === "cancelled";
   const isRefunded = order.status === "refunded";
+  const isRefundInProgress = order.status === "refund_initiated";
+  const cancellationPending = order.status === "cancellation_requested";
   const canCancel = order.status === "paid" || order.status === "packed";
   const badge = STATUS_BADGE[order.status] ?? { label: order.status, className: "bg-primary/10 text-primary" };
   const eta = new Date(new Date(order.created_at).getTime() + 6 * 24 * 60 * 60 * 1000);
@@ -113,7 +123,7 @@ function OrderDetailPage() {
   const history = (order.status_history ?? []).slice().sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
   const reachedAt = new Map<string, string>();
   for (const h of history) if (!reachedAt.has(h.status)) reachedAt.set(h.status, h.at);
-  const terminated = isCancelled || isRefunded;
+  const terminated = isCancelled || isRefunded || isRefundInProgress;
   const currentIdx = HAPPY_PATH.indexOf(order.status as StageKey);
   const timeline = HAPPY_PATH.map((k, i) => {
     const at = reachedAt.get(k);
@@ -287,11 +297,31 @@ function OrderDetailPage() {
         </dl>
       </section>
 
+      {cancellationPending ? (
+        <section className="mt-8 rounded-3xl bg-amber-500/5 p-6 ring-1 ring-amber-500/30 md:p-8">
+          <h2 className="text-lg font-medium tracking-tight">Cancellation requested</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            We've received your request and our team is reviewing it. Once approved, your refund is sent back to
+            the original payment method and this page updates automatically.
+          </p>
+        </section>
+      ) : null}
+
+      {isRefundInProgress ? (
+        <section className="mt-8 rounded-3xl bg-card p-6 ring-1 ring-border/60 md:p-8">
+          <h2 className="text-lg font-medium tracking-tight">Refund in progress</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Your refund has been approved and sent to your bank. It usually lands within 5–7 working days.
+          </p>
+        </section>
+      ) : null}
+
       {canCancel ? (
         <section className="mt-8 rounded-3xl bg-card p-6 ring-1 ring-border/60 md:p-8">
           <h2 className="text-lg font-medium tracking-tight">Need to cancel?</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            You can cancel this order until it's handed to the courier. Once shipped, cancellation isn't available — you'll need to request a return after delivery.
+            You can request a cancellation until this order is handed to the courier. Once we approve it, your money
+            is refunded to the original payment method.
           </p>
           {cancel.error ? (
             <p className="mt-3 text-sm text-destructive">{(cancel.error as Error).message}</p>
@@ -305,15 +335,24 @@ function OrderDetailPage() {
               Request cancellation
             </button>
           ) : (
-            <div className="mt-4 flex flex-wrap items-center gap-3">
+            <div className="mt-4 space-y-3">
               <p className="text-sm font-medium">Cancel this order?</p>
+              <textarea
+                value={cancelReason}
+                onChange={(e) => setCancelReason(e.target.value)}
+                maxLength={500}
+                rows={3}
+                placeholder="Reason (optional) — it helps us improve"
+                className="w-full rounded-2xl border border-border bg-background p-3 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+              />
+              <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 disabled={cancel.isPending}
                 onClick={() => cancel.mutate(order.id)}
                 className="inline-flex rounded-full bg-destructive px-5 py-2.5 text-sm font-semibold text-destructive-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
               >
-                {cancel.isPending ? "Cancelling…" : "Yes, cancel"}
+                {cancel.isPending ? "Sending…" : "Send request"}
               </button>
               <button
                 type="button"
@@ -323,6 +362,7 @@ function OrderDetailPage() {
               >
                 Keep order
               </button>
+              </div>
             </div>
           )}
         </section>

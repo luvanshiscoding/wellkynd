@@ -6,8 +6,10 @@ type RazorpayEvent = {
   payload?: {
     payment?: { entity?: { id?: string; order_id?: string; status?: string } };
     order?: { entity?: { id?: string; status?: string } };
+    refund?: { entity?: { id?: string; order_id?: string; payment_id?: string; amount?: number; status?: string } };
   };
 };
+
 
 /**
  * Authoritative payment fulfilment.
@@ -51,6 +53,38 @@ export const Route = createFileRoute("/api/public/razorpay-webhook")({
         const name = event.event ?? "";
         const payment = event.payload?.payment?.entity;
         const orderEntity = event.payload?.order?.entity;
+        const refund = event.payload?.refund?.entity;
+
+        // Refund lifecycle: keep the order status in sync with Razorpay.
+        if (name.startsWith("refund.")) {
+          const refundOrderId = refund?.order_id ?? payment?.order_id ?? "";
+          if (!refundOrderId) return new Response("ignored", { status: 200 });
+          const refundStatus =
+            name === "refund.processed"
+              ? "processed"
+              : name === "refund.failed"
+                ? "failed"
+                : "initiated";
+          try {
+            const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+            const { error } = await (supabaseAdmin as unknown as {
+              rpc: (fn: string, args: Record<string, unknown>) => Promise<{ error: unknown }>;
+            }).rpc("apply_order_refund", {
+              _razorpay_order_id: refundOrderId,
+              _refund_id: refund?.id ?? null,
+              _refund_status: refundStatus,
+              _amount_inr: refund?.amount != null ? Math.round(refund.amount / 100) : null,
+            });
+            if (error) {
+              console.error("[razorpay-webhook] refund sync failed", error);
+              return new Response("Refund sync failed", { status: 500 });
+            }
+          } catch (err) {
+            console.error("[razorpay-webhook] refund sync error", err);
+            return new Response("Refund sync failed", { status: 500 });
+          }
+          return new Response("ok", { status: 200 });
+        }
 
         // Only successful-payment events fulfil an order.
         const isSuccess =
@@ -62,6 +96,7 @@ export const Route = createFileRoute("/api/public/razorpay-webhook")({
           // Acknowledge everything else so Razorpay stops retrying.
           return new Response("ignored", { status: 200 });
         }
+
 
         const razorpayOrderId = payment?.order_id ?? orderEntity?.id ?? "";
         const razorpayPaymentId = payment?.id ?? "";
