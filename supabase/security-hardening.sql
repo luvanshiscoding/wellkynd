@@ -228,3 +228,106 @@ revoke insert on public.newsletter_subscribers from authenticated;
 -- Newsletter needs a dedupe-friendly unique index on lowercased email.
 create unique index if not exists newsletter_subscribers_email_lower_idx
   on public.newsletter_subscribers ((lower(email)));
+
+-- ---------------------------------------------------------------------------
+-- 8. Cancellation requests + Razorpay refunds.
+--    Customers request; admins approve; Razorpay confirms via webhook.
+-- ---------------------------------------------------------------------------
+alter table public.orders add column if not exists refund_id text;
+alter table public.orders add column if not exists refund_amount_inr integer;
+alter table public.orders add column if not exists refund_status text;
+alter table public.orders add column if not exists cancellation_reason text;
+alter table public.orders add column if not exists cancellation_requested_at timestamptz;
+alter table public.orders add column if not exists cancellation_note text;
+alter table public.orders add column if not exists previous_status text;
+alter table public.orders add column if not exists stock_restored boolean not null default false;
+
+-- Customer-initiated cancellation request. Never touches money.
+create or replace function public.request_order_cancellation(
+  _order_id uuid,
+  _reason text default null
+) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare _o public.orders;
+begin
+  select * into _o from public.orders
+   where id = _order_id and user_id = auth.uid() for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'not_found');
+  end if;
+  if _o.status = 'cancellation_requested' then
+    return jsonb_build_object('ok', true, 'duplicate', true);
+  end if;
+  if _o.status not in ('paid', 'packed') then
+    return jsonb_build_object('ok', false, 'error', 'not_cancellable');
+  end if;
+
+  update public.orders
+     set previous_status = _o.status,
+         status = 'cancellation_requested',
+         cancellation_reason = nullif(left(coalesce(_reason, ''), 500), ''),
+         cancellation_requested_at = now(),
+         cancellation_note = null,
+         updated_at = now()
+   where id = _o.id;
+
+  return jsonb_build_object('ok', true);
+end $$;
+revoke all on function public.request_order_cancellation(uuid, text) from public, anon;
+grant execute on function public.request_order_cancellation(uuid, text) to authenticated, service_role;
+
+-- Applied by the trusted server after Razorpay accepts/settles/fails a refund.
+-- Idempotent: stock is restored at most once per order.
+create or replace function public.apply_order_refund(
+  _razorpay_order_id text,
+  _refund_id text default null,
+  _refund_status text default 'processed',
+  _amount_inr integer default null
+) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  _o public.orders;
+  _line jsonb;
+  _slug text;
+  _qty integer;
+  _new_status text;
+begin
+  perform pg_advisory_xact_lock(hashtext('refund:' || _razorpay_order_id));
+
+  select * into _o from public.orders
+   where razorpay_order_id = _razorpay_order_id for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'unknown_order');
+  end if;
+
+  _new_status := case
+    when _refund_status = 'processed' then 'refunded'
+    when _refund_status = 'failed' then coalesce(nullif(_o.previous_status, ''), 'paid')
+    else 'refund_initiated'
+  end;
+
+  -- Return stock exactly once, when the refund actually settles.
+  if _refund_status = 'processed' and _o.stock_applied and not _o.stock_restored then
+    for _line in select value from jsonb_array_elements(coalesce(_o.items, '[]'::jsonb)) loop
+      _slug := _line->>'slug';
+      _qty := greatest(1, coalesce((_line->>'qty')::int, 1));
+      update public.product_overrides
+         set stock = stock + _qty, updated_at = now()
+       where slug = _slug and stock is not null;
+    end loop;
+  end if;
+
+  update public.orders
+     set status = _new_status,
+         refund_id = coalesce(nullif(_refund_id, ''), _o.refund_id),
+         refund_status = _refund_status,
+         refund_amount_inr = coalesce(_amount_inr, _o.refund_amount_inr),
+         needs_review = case when _refund_status = 'failed' then true else _o.needs_review end,
+         stock_restored = _o.stock_restored or (_refund_status = 'processed' and _o.stock_applied),
+         updated_at = now()
+   where id = _o.id;
+
+  return jsonb_build_object('ok', true, 'id', _o.id, 'status', _new_status);
+end $$;
+revoke all on function public.apply_order_refund(text, text, text, integer) from public, anon, authenticated;
+grant execute on function public.apply_order_refund(text, text, text, integer) to service_role;
