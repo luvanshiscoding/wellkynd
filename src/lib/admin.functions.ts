@@ -133,7 +133,7 @@ export const adminRefundOrder = createServerFn({ method: "POST" })
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
     if (!keyId || !keySecret) throw new Error("Payments are not configured.");
 
-    const { data: rows, error: readErr } = await context.supabase
+    const { data: rows, error: readErr } = await (context.supabase as any)
       .from("orders")
       .select("id, razorpay_order_id, razorpay_payment_id, total_inr, status, refund_id")
       .eq("id", data.id)
@@ -200,7 +200,7 @@ export const adminDeclineCancellation = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
-    const { data: rows, error: readErr } = await context.supabase
+    const { data: rows, error: readErr } = await (context.supabase as any)
       .from("orders")
       .select("id, status, previous_status")
       .eq("id", data.id)
@@ -210,7 +210,7 @@ export const adminDeclineCancellation = createServerFn({ method: "POST" })
     if (!order) throw new Error("Order not found.");
     if (order.status !== "cancellation_requested") throw new Error("There's no pending request on this order.");
 
-    const { error } = await context.supabase
+    const { error } = await (context.supabase as any)
       .from("orders")
       .update({
         status: order.previous_status || "paid",
