@@ -53,11 +53,15 @@ function emailHtml(kind: "invoice" | "credit-note", d: InvoiceData) {
     )
     .join("");
   const heading =
-    kind === "invoice" ? "Thank you for your order" : "Your refund has been processed";
+    kind === "invoice" ? "Your order is confirmed" : "Your refund has been processed";
   const intro =
     kind === "invoice"
-      ? "Your payment has been confirmed. Your invoice is attached as a PDF."
-      : "We've processed the refund for this order. A credit note is attached as a PDF.";
+      ? `Dear ${esc(d.customerName || "Customer")},<br/><br/>Thank you for shopping with ${esc(BUSINESS.name)}. We are pleased to confirm that your payment has been received and your order is now being prepared for dispatch. A tax invoice for this purchase is attached to this email as a PDF for your records.`
+      : `Dear ${esc(d.customerName || "Customer")},<br/><br/>We have processed the refund for the order referenced below. The amount will be credited to your original payment method, typically within 5-7 working days depending on your bank. A credit note is attached to this email as a PDF for your records.`;
+  const closing =
+    kind === "invoice"
+      ? "You will receive a further update as soon as your order is dispatched. Please retain this email and the attached invoice for warranty, returns and accounting purposes."
+      : "Should the amount not appear in your account after 7 working days, please reply to this email with your order number and we will follow it up with the payment provider on your behalf.";
   return `<!doctype html><html><body style="margin:0;background:#f6f7f5;font-family:Helvetica,Arial,sans-serif">
   <div style="max-width:560px;margin:0 auto;padding:32px 20px">
     <div style="background:#ffffff;border:1px solid #e4e8e4;border-radius:16px;padding:28px">
@@ -78,7 +82,10 @@ function emailHtml(kind: "invoice" | "credit-note", d: InvoiceData) {
       <p style="margin:0;color:#6b7a70;font-size:12px;line-height:1.6">
         ${esc(d.customerName)}<br/>${d.addressLines.map(esc).join("<br/>")}
       </p>
-      <p style="margin:18px 0 0;color:#6b7a70;font-size:12px">Questions? Write to ${esc(BUSINESS.supportEmail)}.</p>
+      <p style="margin:16px 0 0;color:#54615a;font-size:12.5px;line-height:1.6">${closing}</p>
+      <p style="margin:16px 0 0;color:#54615a;font-size:12.5px;line-height:1.6">For any assistance, please write to <a href="mailto:${esc(BUSINESS.supportEmail)}" style="color:#2b5340">${esc(BUSINESS.supportEmail)}</a> quoting your order number. Our team will respond within one business day.</p>
+      <p style="margin:16px 0 0;color:#54615a;font-size:12.5px;line-height:1.6">Warm regards,<br/><strong style="color:#15201a">Customer Care Team</strong><br/>${esc(BUSINESS.name)}</p>
+      <p style="margin:18px 0 0;color:#93a099;font-size:11px;line-height:1.6">This is an automated message sent in connection with your order. Amounts are shown in INR and are inclusive of applicable taxes.</p>
     </div>
   </div></body></html>`;
 }
@@ -182,8 +189,8 @@ export async function sendOrderDocumentEmail(
       to: [to],
       subject:
         kind === "invoice"
-          ? `Your ${BUSINESS.name} invoice ${invoice.orderNumber}`
-          : `Refund processed - ${BUSINESS.name} ${invoice.orderNumber}`,
+          ? `Order confirmed - Tax invoice ${invoice.orderNumber} | ${BUSINESS.name}`
+          : `Refund processed - Credit note ${invoice.orderNumber} | ${BUSINESS.name}`,
       html: emailHtml(kind, invoice),
       attachments: [{ filename, content: toBase64(pdf) }],
     }),
