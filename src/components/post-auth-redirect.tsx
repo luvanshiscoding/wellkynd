@@ -8,6 +8,8 @@ import { clearPostAuthTarget, peekPostAuthTarget } from "@/lib/post-auth";
  * magic link, a guard bounce) lands the visitor on the homepage or the
  * sign-in page while a remembered destination exists, take them there.
  */
+let handled = false;
+
 export function PostAuthRedirect() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
