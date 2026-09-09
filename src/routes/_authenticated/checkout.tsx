@@ -240,8 +240,51 @@ function CheckoutPage() {
               </li>
             ))}
           </ul>
+          <div className="mt-4 border-t border-border/60 pt-4">
+            {applied ? (
+              <div className="flex items-center justify-between rounded-xl bg-primary/5 px-3 py-2 text-xs">
+                <span className="font-semibold text-primary">{applied.code} applied</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setApplied(null);
+                    setCouponInput("");
+                    setCouponError(null);
+                  }}
+                  className="text-muted-foreground underline underline-offset-2"
+                >
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                <label htmlFor="coupon" className="sr-only">
+                  Coupon code
+                </label>
+                <input
+                  id="coupon"
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                  placeholder="Coupon code"
+                  maxLength={40}
+                  autoCapitalize="characters"
+                  className="min-w-0 flex-1 rounded-xl border border-border bg-background px-3 py-2 text-sm uppercase tracking-wider outline-none focus:ring-2 focus:ring-primary/40"
+                />
+                <button
+                  type="button"
+                  onClick={(e) => void applyCoupon(e)}
+                  disabled={couponBusy || couponInput.trim().length === 0}
+                  className="shrink-0 rounded-xl px-4 py-2 text-xs font-semibold ring-1 ring-border transition-colors hover:bg-muted disabled:opacity-50"
+                >
+                  {couponBusy ? "Checking…" : "Apply"}
+                </button>
+              </div>
+            )}
+            {couponError ? <p className="mt-2 text-xs text-destructive">{couponError}</p> : null}
+          </div>
           <dl className="mt-4 space-y-2 border-t border-border/60 pt-4 text-sm">
             <Row label="Subtotal" value={formatINR(subtotal)} />
+            {discount > 0 ? <Row label={`Discount (${applied?.code})`} value={`- ${formatINR(discount)}`} /> : null}
             <Row label="Shipping" value={shipping === 0 ? "Free" : formatINR(shipping)} />
             <div className="border-t border-border/60 pt-3"><Row label="Total" value={formatINR(total)} bold /></div>
           </dl>
