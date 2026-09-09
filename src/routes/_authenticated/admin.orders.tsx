@@ -15,6 +15,7 @@ export const Route = createFileRoute("/_authenticated/admin/orders")({
 });
 
 const STATUSES = [
+  "cod_pending",
   "paid",
   "packed",
   "shipped",
