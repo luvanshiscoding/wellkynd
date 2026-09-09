@@ -135,18 +135,32 @@ export const adminRefundOrder = createServerFn({ method: "POST" })
 
     const { data: rows, error: readErr } = await (context.supabase as any)
       .from("orders")
-      .select("id, razorpay_order_id, razorpay_payment_id, total_inr, status, refund_id")
+      .select("id, razorpay_order_id, razorpay_payment_id, total_inr, status, refund_id, payment_method")
       .eq("id", data.id)
       .limit(1);
     if (readErr) throw new Error(readErr.message);
     const order = (rows ?? [])[0] as
-      | { id: string; razorpay_order_id: string; razorpay_payment_id: string | null; total_inr: number; status: string; refund_id: string | null }
+      | { id: string; razorpay_order_id: string; razorpay_payment_id: string | null; total_inr: number; status: string; refund_id: string | null; payment_method?: string | null }
       | undefined;
     if (!order) throw new Error("Order not found.");
     if (order.refund_id) throw new Error("A refund has already been started for this order.");
     if (["refunded", "refund_initiated"].includes(order.status)) {
       throw new Error("This order is already being refunded.");
     }
+    // Cash-on-delivery orders were never charged, so there is nothing to refund
+    // through Razorpay — approving simply cancels them and returns the stock.
+    if ((order.payment_method ?? "razorpay") === "cod") {
+      const { supabaseAdmin: adminForCod } = await import("@/integrations/supabase/client.server");
+      const { error: codErr } = await (adminForCod as unknown as {
+        rpc: (fn: string, args: Record<string, unknown>) => Promise<{ error: unknown }>;
+      }).rpc("cancel_cod_order", { _order_id: order.id });
+      if (codErr) {
+        console.error("cancel_cod_order failed", codErr);
+        throw new Error("Could not cancel this cash-on-delivery order.");
+      }
+      return { ok: true, refundId: null, amountInr: 0, cod: true };
+    }
+
     if (!order.razorpay_payment_id) throw new Error("No captured payment to refund.");
 
     const amountInr = Math.min(data.amountInr ?? order.total_inr, order.total_inr);

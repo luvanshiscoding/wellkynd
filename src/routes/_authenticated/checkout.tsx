@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCart } from "@/lib/cart";
 import { formatINR } from "@/lib/products";
 import { createRazorpayOrder, confirmPaidOrder } from "@/lib/razorpay.functions";
+import { placeCodOrder, COD_FEE_INR, COD_MAX_ORDER_INR } from "@/lib/cod.functions";
 import { previewCoupon } from "@/lib/coupons.functions";
 import { buildOrderLines, saveOrder } from "@/lib/orders";
 import { AddressBook } from "@/components/address-book";
@@ -32,7 +33,9 @@ function CheckoutPage() {
   const navigate = useNavigate();
   const createOrder = useServerFn(createRazorpayOrder);
   const confirmOrder = useServerFn(confirmPaidOrder);
+  const placeCod = useServerFn(placeCodOrder);
   const checkCoupon = useServerFn(previewCoupon);
+  const [method, setMethod] = useState<"online" | "cod">("online");
 
   const [selected, setSelected] = useState<AddressBookEntry | null>(null);
   const [profileDefaults, setProfileDefaults] = useState<{ full_name: string; phone: string }>({ full_name: "", phone: "" });
@@ -46,7 +49,15 @@ function CheckoutPage() {
 
   const shipping = subtotal >= 1500 || subtotal === 0 ? 0 : 99;
   const discount = Math.min(applied?.discount ?? 0, subtotal);
-  const total = subtotal - discount + shipping;
+  const payable = subtotal - discount + shipping;
+  const codEligible = payable > 0 && payable <= COD_MAX_ORDER_INR;
+  const codSelected = method === "cod" && codEligible;
+  const codFee = codSelected ? COD_FEE_INR : 0;
+  const total = payable + codFee;
+
+  useEffect(() => {
+    if (!codEligible && method === "cod") setMethod("online");
+  }, [codEligible, method]);
 
   // Preview only. The real discount is recalculated on the server when the
   // Razorpay order is created, so a tampered client cannot change the price.
@@ -87,6 +98,43 @@ function CheckoutPage() {
       return;
     }
 
+    const address = {
+      full_name: selected.full_name,
+      phone: selected.phone,
+      line1: selected.line1,
+      line2: selected.line2 ?? null,
+      city: selected.city,
+      state: selected.state,
+      postal_code: selected.postal_code,
+      country: selected.country,
+    };
+
+    if (codSelected) {
+      setLoading(true);
+      try {
+        const placed = await placeCod({
+          data: { items, couponCode: applied?.code ?? null, address },
+        });
+        try {
+          saveOrder({
+            orderId: placed.reference,
+            paymentId: "",
+            createdAt: Date.now(),
+            subtotal: placed.subtotal,
+            shipping: placed.shipping + placed.codFee,
+            total: placed.total,
+            items: buildOrderLines(items),
+          });
+        } catch (err) { console.warn(err); }
+        clear();
+        void navigate({ to: "/checkout/success", search: { order_id: placed.orderId } });
+      } catch (err) {
+        console.error(err);
+        setError(err instanceof Error ? err.message : "Could not place your order.");
+        setLoading(false);
+      }
+      return;
+    }
 
     setLoading(true);
     try {
@@ -99,16 +147,7 @@ function CheckoutPage() {
         data: {
           items,
           couponCode: applied?.code ?? null,
-          address: {
-            full_name: selected.full_name,
-            phone: selected.phone,
-            line1: selected.line1,
-            line2: selected.line2 ?? null,
-            city: selected.city,
-            state: selected.state,
-            postal_code: selected.postal_code,
-            country: selected.country,
-          },
+          address,
         },
       });
 
@@ -218,6 +257,48 @@ function CheckoutPage() {
             </div>
           </section>
 
+          <section className="rounded-3xl bg-card p-6 ring-1 ring-border/60 md:p-8">
+            <h2 className="text-lg font-medium">Payment method</h2>
+            <div className="mt-5 space-y-3">
+              <label className={`flex cursor-pointer items-start gap-3 rounded-2xl px-4 py-4 ring-1 transition-colors ${method === "online" ? "bg-primary/5 ring-primary/40" : "ring-border/60 hover:bg-muted/50"}`}>
+                <input
+                  type="radio"
+                  name="payment-method"
+                  value="online"
+                  checked={method === "online"}
+                  onChange={() => setMethod("online")}
+                  className="mt-1 accent-[var(--bark,currentColor)]"
+                />
+                <span>
+                  <span className="block text-sm font-medium">Pay online</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">
+                    UPI, cards, net banking and wallets — secured by Razorpay.
+                  </span>
+                </span>
+              </label>
+
+              <label className={`flex items-start gap-3 rounded-2xl px-4 py-4 ring-1 transition-colors ${!codEligible ? "cursor-not-allowed opacity-60 ring-border/60" : method === "cod" ? "cursor-pointer bg-primary/5 ring-primary/40" : "cursor-pointer ring-border/60 hover:bg-muted/50"}`}>
+                <input
+                  type="radio"
+                  name="payment-method"
+                  value="cod"
+                  checked={method === "cod"}
+                  disabled={!codEligible}
+                  onChange={() => setMethod("cod")}
+                  className="mt-1 accent-[var(--bark,currentColor)]"
+                />
+                <span>
+                  <span className="block text-sm font-medium">Cash on delivery</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">
+                    {codEligible
+                      ? `Pay the courier when your order arrives. A ${formatINR(COD_FEE_INR)} handling fee applies.`
+                      : `Available on orders up to ${formatINR(COD_MAX_ORDER_INR)}. Please pay online for this order.`}
+                  </span>
+                </span>
+              </label>
+            </div>
+          </section>
+
           <section className="grid gap-4 sm:grid-cols-2">
             <InfoCard title="Estimated delivery" body="3–7 business days across India. You'll get tracking updates once your order ships." />
             <InfoCard title="Free shipping" body="Orders over ₹1,500 ship free. Standard shipping is ₹99." />
@@ -286,6 +367,7 @@ function CheckoutPage() {
             <Row label="Subtotal" value={formatINR(subtotal)} />
             {discount > 0 ? <Row label={`Discount (${applied?.code})`} value={`- ${formatINR(discount)}`} /> : null}
             <Row label="Shipping" value={shipping === 0 ? "Free" : formatINR(shipping)} />
+            {codFee > 0 ? <Row label="Cash on delivery fee" value={formatINR(codFee)} /> : null}
             <div className="border-t border-border/60 pt-3"><Row label="Total" value={formatINR(total)} bold /></div>
           </dl>
           {selected ? (
@@ -300,9 +382,11 @@ function CheckoutPage() {
             disabled={loading || !selected}
             className="mt-5 inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)] disabled:opacity-60"
           >
-            {loading ? "Processing…" : "Continue to payment"}
+            {loading ? "Processing…" : codSelected ? "Place order (pay on delivery)" : "Continue to payment"}
           </button>
-          <p className="mt-3 text-center text-[10px] uppercase tracking-widest text-muted-foreground">Secured by Razorpay</p>
+          <p className="mt-3 text-center text-[10px] uppercase tracking-widest text-muted-foreground">
+            {codSelected ? `Pay ${formatINR(total)} to the courier on delivery` : "Secured by Razorpay"}
+          </p>
         </aside>
       </div>
     </div>
