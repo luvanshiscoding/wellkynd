@@ -191,10 +191,9 @@ begin
          cancellation_reason = _clean_reason,
          cancellation_attachments = _clean,
          cancellation_requested_at = now(),
-         status_history = coalesce(status_history, '[]'::jsonb)
-           || jsonb_build_array(jsonb_build_object('status', 'cancellation_requested', 'at', now())),
+         cancellation_note = null,
          updated_at = now()
-   where id = _order_id;
+   where id = _o.id;
 
   return jsonb_build_object('ok', true);
 end;
