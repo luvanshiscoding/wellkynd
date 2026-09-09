@@ -14,6 +14,9 @@ import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 import { ChatWidget } from "../components/chat-widget";
 import { CartProvider } from "../lib/cart";
+import { MarketingProvider } from "../lib/marketing";
+import { CookieConsent } from "../components/cookie-consent";
+import { FirstPurchaseModal } from "../components/first-purchase-modal";
 import { supabase } from "../integrations/supabase/client";
 import { SITE_URL, absoluteUrl } from "../lib/site-url";
 
@@ -181,18 +184,22 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <CartProvider>
-        <div className="flex min-h-screen flex-col bg-background text-foreground">
-          <SiteHeader />
-          <main className="flex-1">
-            {/* Required: nested routes render here. */}
-            <Outlet />
-          </main>
-          <SiteFooter />
-          <ChatWidget />
-          <AuthStateSync />
-        </div>
-      </CartProvider>
+      <MarketingProvider>
+        <CartProvider>
+          <div className="flex min-h-screen flex-col bg-background text-foreground">
+            <SiteHeader />
+            <main className="flex-1">
+              {/* Required: nested routes render here. */}
+              <Outlet />
+            </main>
+            <SiteFooter />
+            <ChatWidget />
+            <CookieConsent />
+            <FirstPurchaseModal />
+            <AuthStateSync />
+          </div>
+        </CartProvider>
+      </MarketingProvider>
     </QueryClientProvider>
   );
 }
