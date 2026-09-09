@@ -19,10 +19,10 @@ export type ImageSources = { avif: string; webp: string };
 export const productImageSources: Record<string, ImageSources> = {
   "advanced-biome-support": { avif: biomeAvif, webp: biomeWebp },
   "digestive-bitters": { avif: bittersAvif, webp: bittersWebp },
-  "gentle-clay-cleanse": { avif: clayAvif, webp: clayWebp },
-  "magnesium-calm": { avif: magnesiumAvif, webp: magnesiumWebp },
-  "everyday-gut-tea": { avif: teaAvif, webp: teaWebp },
-  "immunity-shield": { avif: immunityAvif, webp: immunityWebp },
+  "vital-cleanse-clay": { avif: clayAvif, webp: clayWebp },
+  "nightly-bloom-magnesium": { avif: magnesiumAvif, webp: magnesiumWebp },
+  "soothe-flow-tea": { avif: teaAvif, webp: teaWebp },
+  "immunity-elixir": { avif: immunityAvif, webp: immunityWebp },
 };
 
 export function getProductImageSources(slug: string): ImageSources | undefined {
