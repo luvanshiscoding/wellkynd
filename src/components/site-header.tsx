@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, Menu, X } from "lucide-react";
+import { ShoppingBag, Menu, X, Heart } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { UserMenu } from "@/components/user-menu";
+import { useWishlistSlugs } from "@/components/wishlist-button";
 import logo from "@/assets/logo.png?format=webp&quality=85&w=96";
 
 const navLinks = [
@@ -15,6 +16,8 @@ const navLinks = [
 
 export function SiteHeader() {
   const { count } = useCart();
+  const { data: wishlistSlugs } = useWishlistSlugs();
+  const wishlistCount = wishlistSlugs?.length ?? 0;
   const [open, setOpen] = useState(false);
 
   return (
