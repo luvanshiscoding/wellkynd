@@ -51,6 +51,7 @@ export function WishlistButton({
     e.stopPropagation();
     const { data } = await supabase.auth.getSession();
     if (!data.session) {
+      setPostAuthTarget(`/products/${slug}`);
       try {
         sessionStorage.setItem("pt.auth.next", `/products/${slug}`);
       } catch {}

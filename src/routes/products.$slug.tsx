@@ -208,6 +208,7 @@ function ProductPage() {
                   // Remember the buy-now destination so sign-in (including the
                   // Google popup flow) lands straight on checkout.
                   markCartForAuthMerge();
+                  setPostAuthTarget("/checkout");
                   try {
                     sessionStorage.setItem("pt.auth.next", "/checkout");
                   } catch {}
