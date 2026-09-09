@@ -7,3 +7,4 @@
 - [ ] RESEND_API_KEY secret — blocker: waiting on user (form was interrupted; Supabase SMTP path cannot send attachments)
 - [ ] INVOICE_FROM_EMAIL (optional) — needed only once a sending domain is verified in Resend
 - [ ] User fills real business address/support email in src/lib/business.ts (placeholders now)
+- [x] Dark mode with saved preference, system default, and header toggle
