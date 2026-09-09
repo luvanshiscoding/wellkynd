@@ -49,7 +49,15 @@ function CheckoutPage() {
 
   const shipping = subtotal >= 1500 || subtotal === 0 ? 0 : 99;
   const discount = Math.min(applied?.discount ?? 0, subtotal);
-  const total = subtotal - discount + shipping;
+  const payable = subtotal - discount + shipping;
+  const codEligible = payable > 0 && payable <= COD_MAX_ORDER_INR;
+  const codSelected = method === "cod" && codEligible;
+  const codFee = codSelected ? COD_FEE_INR : 0;
+  const total = payable + codFee;
+
+  useEffect(() => {
+    if (!codEligible && method === "cod") setMethod("online");
+  }, [codEligible, method]);
 
   // Preview only. The real discount is recalculated on the server when the
   // Razorpay order is created, so a tampered client cannot change the price.
