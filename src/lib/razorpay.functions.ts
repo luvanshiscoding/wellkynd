@@ -14,6 +14,7 @@ const cartSchema = z.object({
     )
     .min(1)
     .max(50),
+  couponCode: z.string().trim().max(40).nullable().optional(),
   address: z
     .object({
       full_name: z.string().max(200),
