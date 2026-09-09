@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCart } from "@/lib/cart";
 import { formatINR } from "@/lib/products";
 import { createRazorpayOrder, confirmPaidOrder } from "@/lib/razorpay.functions";
+import { previewCoupon } from "@/lib/coupons.functions";
 import { buildOrderLines, saveOrder } from "@/lib/orders";
 import { AddressBook } from "@/components/address-book";
 import { type AddressBookEntry } from "@/lib/addresses";
@@ -31,14 +32,40 @@ function CheckoutPage() {
   const navigate = useNavigate();
   const createOrder = useServerFn(createRazorpayOrder);
   const confirmOrder = useServerFn(confirmPaidOrder);
+  const checkCoupon = useServerFn(previewCoupon);
 
   const [selected, setSelected] = useState<AddressBookEntry | null>(null);
   const [profileDefaults, setProfileDefaults] = useState<{ full_name: string; phone: string }>({ full_name: "", phone: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [couponInput, setCouponInput] = useState("");
+  const [applied, setApplied] = useState<{ code: string; discount: number } | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [couponBusy, setCouponBusy] = useState(false);
+
   const shipping = subtotal >= 1500 || subtotal === 0 ? 0 : 99;
-  const total = subtotal + shipping;
+  const discount = Math.min(applied?.discount ?? 0, subtotal);
+  const total = subtotal - discount + shipping;
+
+  // Preview only. The real discount is recalculated on the server when the
+  // Razorpay order is created, so a tampered client cannot change the price.
+  async function applyCoupon(e: React.FormEvent) {
+    e.preventDefault();
+    const code = couponInput.trim().toUpperCase();
+    if (!code || couponBusy) return;
+    setCouponBusy(true);
+    setCouponError(null);
+    try {
+      const res = await checkCoupon({ data: { code, items } });
+      setApplied({ code: res.code, discount: res.discount });
+    } catch (err) {
+      setApplied(null);
+      setCouponError(err instanceof Error ? err.message : "This coupon code is not valid.");
+    } finally {
+      setCouponBusy(false);
+    }
+  }
 
   useEffect(() => {
     void (async () => {
