@@ -98,6 +98,7 @@ function CheckoutPage() {
       const order = await createOrder({
         data: {
           items,
+          couponCode: applied?.code ?? null,
           address: {
             full_name: selected.full_name,
             phone: selected.phone,
@@ -110,6 +111,11 @@ function CheckoutPage() {
           },
         },
       });
+
+      // Keep the summary honest if the server priced the coupon differently.
+      if (applied && order.discount !== applied.discount) {
+        setApplied(order.couponCode ? { code: order.couponCode, discount: order.discount } : null);
+      }
 
       const rz = new window.Razorpay({
         // Use the key ID from the same server-side key pair that created the
@@ -152,14 +158,28 @@ function CheckoutPage() {
             });
           } catch (err) {
             console.error("payment confirmation failed", err);
-            const msg = err instanceof Error ? err.message : String(err);
-            setError(
-              `${msg} Your payment ID is ${response.razorpay_payment_id}. If you were charged, please contact us with this ID.`,
-            );
+            // The payment may still be captured — the webhook completes the
+            // order — so send the customer to the pending screen, not an error.
             setLoading(false);
+            void navigate({ to: "/checkout/pending" });
           }
         },
         modal: { ondismiss: () => setLoading(false) },
+      });
+      const rzWithEvents = rz as unknown as {
+        on?: (event: string, cb: (payload: unknown) => void) => void;
+        open: () => void;
+      };
+      rzWithEvents.on?.("payment.failed", (payload: unknown) => {
+        const err = (payload as { error?: { description?: string; metadata?: { payment_id?: string } } })?.error;
+        setLoading(false);
+        void navigate({
+          to: "/checkout/failed",
+          search: {
+            reason: err?.description ?? undefined,
+            payment_id: err?.metadata?.payment_id ?? undefined,
+          },
+        });
       });
       rz.open();
     } catch (err) {
