@@ -17,6 +17,7 @@ import { CartProvider } from "../lib/cart";
 import { MarketingProvider } from "../lib/marketing";
 import { CookieConsent } from "../components/cookie-consent";
 import { FirstPurchaseModal } from "../components/first-purchase-modal";
+import { PostAuthRedirect } from "../components/post-auth-redirect";
 import { supabase } from "../integrations/supabase/client";
 import { SITE_URL, absoluteUrl } from "../lib/site-url";
 
@@ -196,6 +197,7 @@ function RootComponent() {
             <ChatWidget />
             <CookieConsent />
             <FirstPurchaseModal />
+            <PostAuthRedirect />
             <AuthStateSync />
           </div>
         </CartProvider>
