@@ -42,6 +42,10 @@ export async function buildInvoicePdf(data: InvoiceData): Promise<Uint8Array> {
 
   const page = pdf.addPage([595.28, 841.89]); // A4
   const { width, height } = page.getSize();
+
+  // Colored accent strip across the top of the page
+  page.drawRectangle({ x: 0, y: height - 8, width, height: 8, color: ACCENT });
+
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
 
@@ -74,14 +78,16 @@ export async function buildInvoicePdf(data: InvoiceData): Promise<Uint8Array> {
     /* logo optional */
   }
 
-  text(BUSINESS.name, M + 56, y - 16, 18, bold);
-  right(data.kind === "invoice" ? "TAX INVOICE" : "CREDIT NOTE", width - M, y - 10, 14, bold, ACCENT);
-  right(`No. ${data.orderNumber}`, width - M, y - 26, 10, font, MUTED);
-  right(data.orderDate, width - M, y - 40, 10, font, MUTED);
+  // Brand name: big, bold, green, vertically centered against the logo
+  text(BUSINESS.name, M + 56, y - 30, 26, bold, ACCENT);
+  right(data.kind === "invoice" ? "TAX INVOICE" : "CREDIT NOTE", width - M, y - 14, 15, bold, ACCENT);
+  right(`No. ${data.orderNumber}`, width - M, y - 30, 10, font, MUTED);
+  right(data.orderDate, width - M, y - 44, 10, font, MUTED);
 
   y -= 68;
-  page.drawLine({ start: { x: M, y }, end: { x: width - M, y }, thickness: 1, color: LINE });
+  page.drawLine({ start: { x: M, y }, end: { x: width - M, y }, thickness: 1.2, color: ACCENT });
   y -= 24;
+
 
   // From / Bill to
   const colR = width / 2 + 10;
@@ -129,7 +135,8 @@ export async function buildInvoicePdf(data: InvoiceData): Promise<Uint8Array> {
   const priceX = width - M - 110;
   const totalX = width - M;
 
-  text("Item", M, y, 8, bold, MUTED);
+  text("No.", M, y, 8, bold, MUTED);
+  text("Item", M + 22, y, 8, bold, MUTED);
   right("Qty", qtyX + 20, y, 8, bold, MUTED);
   right("Unit price", priceX + 40, y, 8, bold, MUTED);
   right("Amount", totalX, y, 8, bold, MUTED);
@@ -137,14 +144,16 @@ export async function buildInvoicePdf(data: InvoiceData): Promise<Uint8Array> {
   page.drawLine({ start: { x: M, y }, end: { x: width - M, y }, thickness: 0.8, color: LINE });
   y -= 18;
 
-  for (const it of data.items) {
-    text(it.name, M, y, 10);
+  for (const [idx, it] of data.items.entries()) {
+    text(String(idx + 1), M, y, 10, font, MUTED);
+    text(it.name, M + 22, y, 10);
     right(String(it.qty), qtyX + 20, y, 10);
     right(money(it.price), priceX + 40, y, 10);
     right(money(it.price * it.qty), totalX, y, 10);
     y -= 20;
     if (y < 200) break;
   }
+
 
   page.drawLine({ start: { x: M, y: y + 6 }, end: { x: width - M, y: y + 6 }, thickness: 0.8, color: LINE });
   y -= 8;
