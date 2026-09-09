@@ -51,6 +51,20 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-2">
           <Link
+            to="/wishlist"
+            aria-label="Wishlist"
+            title="Wishlist"
+            className="relative inline-flex size-9 items-center justify-center rounded-full ring-1 ring-border transition-colors hover:bg-muted"
+            activeProps={{ className: "text-primary" }}
+          >
+            <Heart className="size-4" aria-hidden />
+            {wishlistCount > 0 ? (
+              <span className="absolute -right-1 -top-1 inline-flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-4 text-primary-foreground">
+                {wishlistCount}
+              </span>
+            ) : null}
+          </Link>
+          <Link
             to="/cart"
             className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium ring-1 ring-border transition-colors hover:bg-muted"
           >
