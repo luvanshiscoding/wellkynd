@@ -124,7 +124,8 @@ create table if not exists public.product_overrides (
   featured boolean not null default false, deleted boolean not null default false, best_seller boolean default false,
   updated_at timestamptz not null default now()
 );
-grant select on public.product_overrides to anon, authenticated;
+grant select on public.product_overrides to anon;
+grant select, insert, update, delete on public.product_overrides to authenticated;
 grant all on public.product_overrides to service_role;
 alter table public.product_overrides enable row level security;
 drop policy if exists "Anyone can read product overrides" on public.product_overrides;
