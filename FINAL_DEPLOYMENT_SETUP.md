@@ -2,7 +2,7 @@
 
 This document covers the end-to-end process of taking the current Wellkynd app from the Lovable preview to a live Vercel deployment with your own custom domain, plus every place you must swap `lovable.app` / `onboarding@resend.dev` values for your production domain.
 
-> **Read this first:** The project currently builds for **Cloudflare Workers** through the `@lovable.dev/vite-tanstack-config` wrapper. If you deploy the current `vite.config.ts` to Vercel as-is, the build will emit Cloudflare/Wrangler artifacts and the site will not run. The steps below include the small config switch required for Vercel.
+> **Read this first:** Build with `bun run build:standalone`, which uses `vite.config.standalone.ts` — a plain TanStack Start + Nitro config with no editor-specific dependencies. The default `vite.config.ts` exists only for the in-editor preview and is not used for your deployment.
 
 ---
 
@@ -290,7 +290,7 @@ Supabase Resend SMTP only handles authentication emails (magic links, confirmati
 
 | File | What to change |
 |------|----------------|
-| `vite.vercel.config.ts` (create) | Standard TanStack Start + Nitro `vercel` preset |
+| `vite.config.standalone.ts` (already in repo) | Standard TanStack Start + Nitro build, no editor dependencies |
 | `server/plugins/security.ts` (create) | Security headers for Vercel |
 | `src/lib/business.ts` | Real business name, address, email, phone |
 | `src/routes/privacy.tsx` | Real privacy policy |
