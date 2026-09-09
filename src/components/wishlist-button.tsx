@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { addToWishlist, listWishlist, removeFromWishlist } from "@/lib/wishlist.functions";
 import { useMarketing } from "@/lib/marketing";
 import { cn } from "@/lib/utils";
+import { setPostAuthTarget } from "@/lib/post-auth";
 
 export function useWishlistSlugs() {
   return useQuery({
