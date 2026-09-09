@@ -98,6 +98,13 @@ export function SiteHeader() {
                 {l.label}
               </Link>
             ))}
+            <Link
+              to="/wishlist"
+              className="rounded-md px-2 py-2 text-sm font-medium text-foreground/80 hover:bg-muted"
+              onClick={() => setOpen(false)}
+            >
+              Wishlist
+            </Link>
           </nav>
         </div>
       ) : null}
