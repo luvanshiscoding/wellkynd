@@ -18,6 +18,7 @@ import { MarketingProvider } from "../lib/marketing";
 import { CookieConsent } from "../components/cookie-consent";
 import { FirstPurchaseModal } from "../components/first-purchase-modal";
 import { PostAuthRedirect } from "../components/post-auth-redirect";
+import { ThemeProvider } from "../components/theme-provider";
 import { supabase } from "../integrations/supabase/client";
 import { SITE_URL, absoluteUrl } from "../lib/site-url";
 
@@ -104,7 +105,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Wellkynd" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#1a2a1e" },
+      { name: "theme-color", content: "#fdf8f3" },
     ],
     links: [
       {
@@ -170,6 +171,11 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('wellkynd-theme');var d=t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#18211b':'#fdf8f3')}catch(e){}})();`,
+          }}
+        />
         <script dangerouslySetInnerHTML={{ __html: `window.__SUPABASE_CONFIG__=${cfg};` }} />
       </head>
       <body>
@@ -185,23 +191,25 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <MarketingProvider>
-        <CartProvider>
-          <div className="flex min-h-screen flex-col bg-background text-foreground">
-            <SiteHeader />
-            <main className="flex-1">
-              {/* Required: nested routes render here. */}
-              <Outlet />
-            </main>
-            <SiteFooter />
-            <ChatWidget />
-            <CookieConsent />
-            <FirstPurchaseModal />
-            <PostAuthRedirect />
-            <AuthStateSync />
-          </div>
-        </CartProvider>
-      </MarketingProvider>
+      <ThemeProvider>
+        <MarketingProvider>
+          <CartProvider>
+            <div className="flex min-h-screen flex-col bg-background text-foreground">
+              <SiteHeader />
+              <main className="flex-1">
+                {/* Required: nested routes render here. */}
+                <Outlet />
+              </main>
+              <SiteFooter />
+              <ChatWidget />
+              <CookieConsent />
+              <FirstPurchaseModal />
+              <PostAuthRedirect />
+              <AuthStateSync />
+            </div>
+          </CartProvider>
+        </MarketingProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

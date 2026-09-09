@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { UserMenu } from "@/components/user-menu";
 import { useWishlistSlugs } from "@/components/wishlist-button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import logo from "@/assets/logo.png?format=webp&quality=85&w=96";
 
 const navLinks = [
@@ -50,6 +51,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <Link
             to="/wishlist"
             aria-label="Wishlist"
