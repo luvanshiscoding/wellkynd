@@ -29,10 +29,12 @@ No code will be written until you approve.
 ## Step 1 — Data foundation and tracking
 
 Database (new migration):
+
 - `profiles`: add `email` (text) and `email_marketing_consent` (boolean, default false), backfilled from auth users; owner-only read/update.
 - `tracking_events`: `id`, `user_id` (nullable), `guest_session_id`, `event_type` (`add_to_cart` / `add_to_wishlist`), `email`, `product_slug`, `template_id` (1–5, randomised server-side), `consent_granted`, `created_at`. Inserts only through a server function; no direct client writes.
 
 App:
+
 - `src/lib/tracking.functions.ts` — server functions `trackAddToCart` and `trackAddToWishlist`.
 - `src/lib/tracking.ts` — client helper holding the guest session id in localStorage and refusing to fire unless cookie consent is "Accept All".
 - Merge step: on sign-in and at checkout, attach prior guest events to the new user id (reusing the existing guest-cart merge point in `src/routes/auth.tsx`).
@@ -40,12 +42,14 @@ App:
 ## Step 2 — Wishlist and star reviews
 
 Database:
+
 - `wishlists`: `id`, `user_id`, `product_slug`, `created_at`, unique per user+product, RLS owner-only, grants for `authenticated`.
 - `reviews`: `id`, `user_id`, `product_slug`, `rating` (1–5 check), `title`, `body`, `created_at`, `updated_at`, unique `user_id + product_slug`. Public read; insert/update/delete only by the author. Optional verified-purchase flag derived from the user's orders.
 
 App:
+
 - `src/lib/wishlist.functions.ts`, `src/lib/reviews.functions.ts` (authenticated server functions).
-- `src/components/wishlist-button.tsx` — heart toggle on product cards and product detail.
+- `src/components/wishlist-button.tsx` — heart toggle on product cards and product  detail.
 - New route `src/routes/_authenticated/wishlist.tsx` — grid with "Move to cart" and "Remove".
 - `src/components/review-form.tsx` and `src/components/review-list.tsx` — interactive 5-star input, average rating and count shown on `src/routes/products.$slug.tsx`, plus aggregate rating added to the existing product JSON-LD.
 
@@ -57,16 +61,19 @@ App:
 ## Step 4 — Coupon engine
 
 Database:
+
 - `coupons`: `code` (unique, upper-case), `type` (`percent` / `fixed`), `value`, `min_subtotal_inr`, `max_discount_inr`, `starts_at`, `expires_at`, `usage_limit`, `used_count`, `per_user_limit`, `first_order_only`, `active`.
 - `coupon_redemptions`: coupon id, user id, order id, unique per user+coupon when limited.
 - Both tables: no client access; read/write only through security-definer functions and the service role. Seeded with `FIRST10` (10%).
 
 Server:
+
 - `validateCoupon` server function returns only the discount preview.
 - The existing Razorpay order creation is extended to re-validate the code, recompute subtotal/discount/shipping/total from database prices, and store the coupon on the intent — the client-sent amount is still never trusted.
 - Redemption is recorded atomically at payment confirmation, and released if the order is refunded.
 
 App:
+
 - "Apply coupon" input in the checkout summary showing the discount line; invoice PDF and order records gain a discount row.
 
 ## Step 5 — Conversion controls and legal pages
@@ -96,3 +103,7 @@ App:
 ## I need from you before Step 5
 
 Registered business name, physical address, support email, support phone, and grievance officer name/email/phone. Everything else can proceed without them.
+
+&nbsp;
+
+I will tell step 5 later but the reviews should only be able to give by the buyers who are verified that they bought the product and also ensure not to make privacy policy tos and other routes if their shorter routes exist already basically it should have that page meant for that specified thing ni need for multiple page

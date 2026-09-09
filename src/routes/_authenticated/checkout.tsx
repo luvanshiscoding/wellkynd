@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCart } from "@/lib/cart";
 import { formatINR } from "@/lib/products";
 import { createRazorpayOrder, confirmPaidOrder } from "@/lib/razorpay.functions";
+import { previewCoupon } from "@/lib/coupons.functions";
 import { buildOrderLines, saveOrder } from "@/lib/orders";
 import { AddressBook } from "@/components/address-book";
 import { type AddressBookEntry } from "@/lib/addresses";
@@ -31,14 +32,40 @@ function CheckoutPage() {
   const navigate = useNavigate();
   const createOrder = useServerFn(createRazorpayOrder);
   const confirmOrder = useServerFn(confirmPaidOrder);
+  const checkCoupon = useServerFn(previewCoupon);
 
   const [selected, setSelected] = useState<AddressBookEntry | null>(null);
   const [profileDefaults, setProfileDefaults] = useState<{ full_name: string; phone: string }>({ full_name: "", phone: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [couponInput, setCouponInput] = useState("");
+  const [applied, setApplied] = useState<{ code: string; discount: number } | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [couponBusy, setCouponBusy] = useState(false);
+
   const shipping = subtotal >= 1500 || subtotal === 0 ? 0 : 99;
-  const total = subtotal + shipping;
+  const discount = Math.min(applied?.discount ?? 0, subtotal);
+  const total = subtotal - discount + shipping;
+
+  // Preview only. The real discount is recalculated on the server when the
+  // Razorpay order is created, so a tampered client cannot change the price.
+  async function applyCoupon(e?: { preventDefault?: () => void }) {
+    e?.preventDefault?.();
+    const code = couponInput.trim().toUpperCase();
+    if (!code || couponBusy) return;
+    setCouponBusy(true);
+    setCouponError(null);
+    try {
+      const res = await checkCoupon({ data: { code, items } });
+      setApplied({ code: res.code, discount: res.discount });
+    } catch (err) {
+      setApplied(null);
+      setCouponError(err instanceof Error ? err.message : "This coupon code is not valid.");
+    } finally {
+      setCouponBusy(false);
+    }
+  }
 
   useEffect(() => {
     void (async () => {
@@ -71,6 +98,7 @@ function CheckoutPage() {
       const order = await createOrder({
         data: {
           items,
+          couponCode: applied?.code ?? null,
           address: {
             full_name: selected.full_name,
             phone: selected.phone,
@@ -83,6 +111,11 @@ function CheckoutPage() {
           },
         },
       });
+
+      // Keep the summary honest if the server priced the coupon differently.
+      if (applied && order.discount !== applied.discount) {
+        setApplied(order.couponCode ? { code: order.couponCode, discount: order.discount } : null);
+      }
 
       const rz = new window.Razorpay({
         // Use the key ID from the same server-side key pair that created the
@@ -125,14 +158,28 @@ function CheckoutPage() {
             });
           } catch (err) {
             console.error("payment confirmation failed", err);
-            const msg = err instanceof Error ? err.message : String(err);
-            setError(
-              `${msg} Your payment ID is ${response.razorpay_payment_id}. If you were charged, please contact us with this ID.`,
-            );
+            // The payment may still be captured — the webhook completes the
+            // order — so send the customer to the pending screen, not an error.
             setLoading(false);
+            void navigate({ to: "/checkout/pending" });
           }
         },
         modal: { ondismiss: () => setLoading(false) },
+      });
+      const rzWithEvents = rz as unknown as {
+        on?: (event: string, cb: (payload: unknown) => void) => void;
+        open: () => void;
+      };
+      rzWithEvents.on?.("payment.failed", (payload: unknown) => {
+        const err = (payload as { error?: { description?: string; metadata?: { payment_id?: string } } })?.error;
+        setLoading(false);
+        void navigate({
+          to: "/checkout/failed",
+          search: {
+            reason: err?.description ?? undefined,
+            payment_id: err?.metadata?.payment_id ?? undefined,
+          },
+        });
       });
       rz.open();
     } catch (err) {
@@ -193,8 +240,51 @@ function CheckoutPage() {
               </li>
             ))}
           </ul>
+          <div className="mt-4 border-t border-border/60 pt-4">
+            {applied ? (
+              <div className="flex items-center justify-between rounded-xl bg-primary/5 px-3 py-2 text-xs">
+                <span className="font-semibold text-primary">{applied.code} applied</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setApplied(null);
+                    setCouponInput("");
+                    setCouponError(null);
+                  }}
+                  className="text-muted-foreground underline underline-offset-2"
+                >
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                <label htmlFor="coupon" className="sr-only">
+                  Coupon code
+                </label>
+                <input
+                  id="coupon"
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                  placeholder="Coupon code"
+                  maxLength={40}
+                  autoCapitalize="characters"
+                  className="min-w-0 flex-1 rounded-xl border border-border bg-background px-3 py-2 text-sm uppercase tracking-wider outline-none focus:ring-2 focus:ring-primary/40"
+                />
+                <button
+                  type="button"
+                  onClick={(e) => void applyCoupon(e)}
+                  disabled={couponBusy || couponInput.trim().length === 0}
+                  className="shrink-0 rounded-xl px-4 py-2 text-xs font-semibold ring-1 ring-border transition-colors hover:bg-muted disabled:opacity-50"
+                >
+                  {couponBusy ? "Checking…" : "Apply"}
+                </button>
+              </div>
+            )}
+            {couponError ? <p className="mt-2 text-xs text-destructive">{couponError}</p> : null}
+          </div>
           <dl className="mt-4 space-y-2 border-t border-border/60 pt-4 text-sm">
             <Row label="Subtotal" value={formatINR(subtotal)} />
+            {discount > 0 ? <Row label={`Discount (${applied?.code})`} value={`- ${formatINR(discount)}`} /> : null}
             <Row label="Shipping" value={shipping === 0 ? "Free" : formatINR(shipping)} />
             <div className="border-t border-border/60 pt-3"><Row label="Total" value={formatINR(total)} bold /></div>
           </dl>

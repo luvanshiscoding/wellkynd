@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Star } from "lucide-react";
 import { formatINR, type Product } from "@/lib/products";
 import { getProductImageSources } from "@/lib/product-images";
+import { WishlistButton } from "@/components/wishlist-button";
 import { useReveal } from "@/hooks/use-reveal";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +27,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
             Bestseller
           </span>
         ) : null}
+        <WishlistButton slug={product.slug} className="absolute bottom-1.5 right-1.5 z-10 shadow-sm" />
         <picture>
           {sources ? <source type="image/avif" srcSet={sources.avif} sizes={SIZES} /> : null}
           {sources ? <source type="image/webp" srcSet={sources.webp} sizes={SIZES} /> : null}

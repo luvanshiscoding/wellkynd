@@ -14,6 +14,7 @@ const cartSchema = z.object({
     )
     .min(1)
     .max(50),
+  couponCode: z.string().trim().max(40).nullable().optional(),
   address: z
     .object({
       full_name: z.string().max(200),
@@ -47,8 +48,24 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
 
     const { loadAuthoritativeProducts, priceCart } = await import("./products.server");
     const catalogue = await loadAuthoritativeProducts();
-    const { lines, subtotal, shipping, total } = priceCart(catalogue, data.items);
-    if (total <= 0) throw new Error("Cart is empty");
+    const { lines, subtotal, shipping } = priceCart(catalogue, data.items);
+    if (subtotal <= 0) throw new Error("Cart is empty");
+
+    // Coupons are re-validated here against database records. The browser can
+    // send a code, never a price or a discount.
+    let discount = 0;
+    let couponId: string | null = null;
+    let couponCode: string | null = null;
+    if (data.couponCode && data.couponCode.trim()) {
+      const { resolveCoupon } = await import("./coupons.functions");
+      const coupon = await resolveCoupon(data.couponCode, context.userId, subtotal);
+      discount = coupon.discount;
+      couponId = coupon.couponId;
+      couponCode = coupon.code;
+    }
+
+    const total = Math.max(0, subtotal - discount) + shipping;
+    if (total <= 0) throw new Error("Order total must be greater than zero.");
 
     const receipt = `rcpt_${Date.now().toString(36)}`;
     const auth = "Basic " + Buffer.from(`${keyId}:${keySecret}`).toString("base64");
@@ -57,10 +74,14 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: auth },
       body: JSON.stringify({
-        amount: total * 100, // paise
+        amount: total * 100, // paise — computed entirely server-side
         currency: "INR",
         receipt,
-        notes: { user_id: context.userId, items: lines.map((l) => `${l.slug}x${l.qty}`).join(",") },
+        notes: {
+          user_id: context.userId,
+          items: lines.map((l) => `${l.slug}x${l.qty}`).join(","),
+          coupon: couponCode ?? "",
+        },
       }),
     });
 
@@ -87,6 +108,9 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
           address: data.address ?? null,
           subtotal_inr: subtotal,
           shipping_inr: shipping,
+          discount_inr: discount,
+          coupon_id: couponId,
+          coupon_code: couponCode,
           total_inr: total,
           customer_email: (context.claims as { email?: string } | null)?.email ?? null,
           status: "created",
@@ -105,6 +129,8 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
       currency: order.currency,
       subtotal,
       shipping,
+      discount,
+      couponCode,
       total,
     };
   });
