@@ -8,6 +8,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useEffectiveProduct, useEffectiveProducts } from "@/lib/effective-products";
 import { absoluteUrl } from "@/lib/site-url";
 import { getProductImageSources } from "@/lib/product-images";
+import { useMarketing } from "@/lib/marketing";
+import { WishlistButton } from "@/components/wishlist-button";
+import { ProductReviews } from "@/components/product-reviews";
 
 export const Route = createFileRoute("/products/$slug")({
   loader: ({ params }) => {
@@ -97,6 +100,7 @@ function ProductPage() {
     .filter((p) => p.slug !== product.slug)
     .slice(0, 4);
   const heroSources = getProductImageSources(product.slug);
+  const { guard, track } = useMarketing();
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-12">
@@ -109,7 +113,8 @@ function ProductPage() {
       </nav>
 
       <div className="grid gap-12 md:grid-cols-2">
-        <div className="overflow-hidden rounded-3xl bg-card ring-1 ring-border/60">
+        <div className="relative overflow-hidden rounded-3xl bg-card ring-1 ring-border/60">
+          <WishlistButton slug={product.slug} className="absolute right-4 top-4 z-10 shadow-sm" />
           <picture>
             {heroSources ? (
               <source
@@ -169,9 +174,12 @@ function ProductPage() {
               type="button"
               onClick={() => {
                 if (unavailable || product.stock <= 0) return;
-                add(product.slug, qty);
-                setAdded(true);
-                setTimeout(() => setAdded(false), 1600);
+                guard(() => {
+                  add(product.slug, qty);
+                  track("add_to_cart", product.slug, qty);
+                  setAdded(true);
+                  setTimeout(() => setAdded(false), 1600);
+                });
               }}
               disabled={unavailable || product.stock <= 0}
               className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)] disabled:opacity-50"
@@ -192,6 +200,7 @@ function ProductPage() {
               onClick={async () => {
                 if (unavailable || product.stock <= 0) return;
                 add(product.slug, qty);
+                track("add_to_cart", product.slug, qty);
                 const { data } = await supabase.auth.getSession();
                 if (data.session) {
                   void navigate({ to: "/checkout" });
