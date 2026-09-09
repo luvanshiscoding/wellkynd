@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCart } from "@/lib/cart";
 import { formatINR } from "@/lib/products";
 import { createRazorpayOrder, confirmPaidOrder } from "@/lib/razorpay.functions";
+import { placeCodOrder, COD_FEE_INR, COD_MAX_ORDER_INR } from "@/lib/cod.functions";
 import { previewCoupon } from "@/lib/coupons.functions";
 import { buildOrderLines, saveOrder } from "@/lib/orders";
 import { AddressBook } from "@/components/address-book";
@@ -32,7 +33,9 @@ function CheckoutPage() {
   const navigate = useNavigate();
   const createOrder = useServerFn(createRazorpayOrder);
   const confirmOrder = useServerFn(confirmPaidOrder);
+  const placeCod = useServerFn(placeCodOrder);
   const checkCoupon = useServerFn(previewCoupon);
+  const [method, setMethod] = useState<"online" | "cod">("online");
 
   const [selected, setSelected] = useState<AddressBookEntry | null>(null);
   const [profileDefaults, setProfileDefaults] = useState<{ full_name: string; phone: string }>({ full_name: "", phone: "" });
