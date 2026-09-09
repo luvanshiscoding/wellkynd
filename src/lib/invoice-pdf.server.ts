@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
-import logoDataUrl from "@/assets/invoice-logo.png?inline";
+import { INVOICE_LOGO_PNG_BASE64 } from "./invoice-logo.data";
 import { BUSINESS } from "./business";
 
 export type InvoiceLine = { name: string; slug: string; qty: number; price: number };
@@ -67,19 +67,22 @@ export async function buildInvoicePdf(data: InvoiceData): Promise<Uint8Array> {
   };
 
   // Header: logo + business name
+  let brandX = M;
   try {
-    const b64 = logoDataUrl.split(",")[1] ?? "";
-    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const bin = atob(INVOICE_LOGO_PNG_BASE64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     const img = await pdf.embedPng(bytes);
     const h = 44;
     const w = (img.width / img.height) * h;
     page.drawImage(img, { x: M, y: y - h, width: w, height: h });
-  } catch {
-    /* logo optional */
+    brandX = M + w + 12;
+  } catch (err) {
+    console.error("[invoice-pdf] logo embed failed", err);
   }
 
   // Brand name: big, bold, green, vertically centered against the logo
-  text(BUSINESS.name, M + 56, y - 30, 26, bold, ACCENT);
+  text(BUSINESS.name, brandX, y - 30, 26, bold, ACCENT);
   right(data.kind === "invoice" ? "TAX INVOICE" : "CREDIT NOTE", width - M, y - 14, 15, bold, ACCENT);
   right(`No. ${data.orderNumber}`, width - M, y - 30, 10, font, MUTED);
   right(data.orderDate, width - M, y - 44, 10, font, MUTED);
@@ -181,15 +184,22 @@ export async function buildInvoicePdf(data: InvoiceData): Promise<Uint8Array> {
   page.drawLine({ start: { x: M, y: footY + 34 }, end: { x: width - M, y: footY + 34 }, thickness: 0.8, color: LINE });
   text(
     data.kind === "invoice"
-      ? "Prices are inclusive of GST. This is a computer-generated invoice and does not require a signature."
-      : "This credit note confirms a refund against the order above. Bank credit may take 5-7 working days.",
+      ? "All amounts are in INR and inclusive of applicable GST. This is a computer-generated invoice and is valid without a signature."
+      : "This credit note is issued against the order referenced above. Refunds are returned to the original payment method and are typically credited within 5-7 working days.",
     M,
     footY + 18,
-    8.5,
+    8,
     font,
     MUTED,
   );
-  text(`Questions? ${BUSINESS.supportEmail}`, M, footY + 4, 8.5, font, MUTED);
+  text(
+    `For any assistance with this ${data.kind === "invoice" ? "invoice" : "credit note"}, please contact ${BUSINESS.supportEmail} quoting the order number above.`,
+    M,
+    footY + 5,
+    8,
+    font,
+    MUTED,
+  );
 
   return await pdf.save();
 }
