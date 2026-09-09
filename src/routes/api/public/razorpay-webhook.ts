@@ -139,6 +139,13 @@ export const Route = createFileRoute("/api/public/razorpay-webhook")({
             return new Response("Fulfilment failed", { status: 500 });
           }
 
+          try {
+            const { sendOrderDocumentEmail } = await import("@/lib/invoice-email.server");
+            await sendOrderDocumentEmail(razorpayOrderId, "invoice");
+          } catch (mailErr) {
+            console.error("[razorpay-webhook] invoice email failed", mailErr);
+          }
+
           if (result.needs_review) {
             console.error("[razorpay-webhook] order paid but stock unavailable — flagged for review");
           }
