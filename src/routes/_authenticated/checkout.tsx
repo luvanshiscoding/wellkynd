@@ -98,6 +98,43 @@ function CheckoutPage() {
       return;
     }
 
+    const address = {
+      full_name: selected.full_name,
+      phone: selected.phone,
+      line1: selected.line1,
+      line2: selected.line2 ?? null,
+      city: selected.city,
+      state: selected.state,
+      postal_code: selected.postal_code,
+      country: selected.country,
+    };
+
+    if (codSelected) {
+      setLoading(true);
+      try {
+        const placed = await placeCod({
+          data: { items, couponCode: applied?.code ?? null, address },
+        });
+        try {
+          saveOrder({
+            orderId: placed.reference,
+            paymentId: "",
+            createdAt: Date.now(),
+            subtotal: placed.subtotal,
+            shipping: placed.shipping + placed.codFee,
+            total: placed.total,
+            items: buildOrderLines(items),
+          });
+        } catch (err) { console.warn(err); }
+        clear();
+        void navigate({ to: "/checkout/success", search: { order_id: placed.orderId } });
+      } catch (err) {
+        console.error(err);
+        setError(err instanceof Error ? err.message : "Could not place your order.");
+        setLoading(false);
+      }
+      return;
+    }
 
     setLoading(true);
     try {
