@@ -17,10 +17,9 @@ export function CookieConsent() {
     >
       <div className="mx-auto flex max-w-5xl flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <p className="text-xs leading-relaxed text-foreground/85 md:text-sm">
-          We use cookies to keep your cart working and, with your permission, to remember what you
-          browse so we can send you relevant offers and reminders. Read our{" "}
+          We collect cookies to improve your overall experience. Read our{" "}
           <Link to="/privacy" className="underline underline-offset-2">
-            privacy policy
+            Privacy Policy
           </Link>
           .
         </p>
