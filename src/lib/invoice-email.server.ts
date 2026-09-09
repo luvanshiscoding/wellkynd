@@ -131,8 +131,13 @@ export async function sendOrderDocumentEmail(
   razorpayOrderId: string,
   kind: "invoice" | "credit-note",
 ): Promise<{ sent: boolean; reason?: string }> {
+  const skip = (reason: string) => {
+    console.error(`[invoice-email] not sent (${reason}) for ${razorpayOrderId} / ${kind}`);
+    return { sent: false, reason };
+  };
+
   const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) return { sent: false, reason: "no_api_key" };
+  if (!apiKey) return skip("no_api_key");
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const db = supabaseAdmin as unknown as {
@@ -151,19 +156,19 @@ export async function sendOrderDocumentEmail(
     )
     .eq("razorpay_order_id", razorpayOrderId)
     .maybeSingle();
-  if (error || !data) return { sent: false, reason: "order_not_found" };
+  if (error || !data) return skip("order_not_found");
 
   const order = data as OrderRow;
   const to = order.customer_email;
-  if (!to) return { sent: false, reason: "no_recipient" };
+  if (!to) return skip("no_recipient");
 
   // Claim the send slot first — prevents duplicates on gateway retries.
   const { data: claimed, error: claimErr } = await db.rpc("claim_order_email", {
     _order_id: order.id,
     _kind: kind,
   });
-  if (claimErr) return { sent: false, reason: "claim_failed" };
-  if (claimed !== true) return { sent: false, reason: "already_sent" };
+  if (claimErr) return skip("claim_failed");
+  if (claimed !== true) return skip("already_sent");
 
   const invoice = toInvoiceData(order, kind);
   const pdf = await buildInvoicePdf(invoice);
@@ -189,7 +194,7 @@ export async function sendOrderDocumentEmail(
     console.error(`[invoice-email] Resend failed [${res.status}]: ${body}`);
     // Release the claim so a retry can send it later.
     await db.rpc("release_order_email", { _order_id: order.id, _kind: kind });
-    return { sent: false, reason: `resend_${res.status}` };
+    return skip(`resend_${res.status}: ${body.slice(0, 200)}`);
   }
 
   return { sent: true };
