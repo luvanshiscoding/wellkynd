@@ -94,15 +94,35 @@ function OrderDetailPage() {
   });
   const [confirmingCancel, setConfirmingCancel] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
+  const [attachments, setAttachments] = useState<string[]>([]);
+  const [attachError, setAttachError] = useState<string | null>(null);
+  const [processingFiles, setProcessingFiles] = useState(false);
+  const reasonValid = cancelReason.trim().length >= 10;
   const cancel = useMutation({
     mutationFn: (orderId: string) =>
-      cancelMyOrder({ data: { id: orderId, reason: cancelReason.trim() || undefined } }),
+      cancelMyOrder({
+        data: { id: orderId, reason: cancelReason.trim(), attachments },
+      }),
     onSuccess: () => {
       setConfirmingCancel(false);
+      setAttachments([]);
       qc.invalidateQueries({ queryKey: ["my", "order", id] });
       qc.invalidateQueries({ queryKey: ["my", "orders"] });
     },
   });
+
+  async function onPickFiles(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (files.length === 0) return;
+    setAttachError(null);
+    setProcessingFiles(true);
+    const { images, errors } = await prepareAttachments(files, attachments.length);
+    setAttachments((prev) => [...prev, ...images].slice(0, MAX_ATTACHMENTS));
+    setAttachError(errors.length ? errors.map((x) => `${x.file}: ${x.message}`).join(" ") : null);
+    setProcessingFiles(false);
+  }
+
 
   if (isLoading) return <div className="mx-auto max-w-3xl px-6 py-24 text-center text-sm text-muted-foreground">Loading order…</div>;
   if (error) return <div className="mx-auto max-w-3xl px-6 py-24 text-center text-sm text-destructive">{(error as Error).message}</div>;
