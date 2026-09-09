@@ -10,3 +10,7 @@ declare module "*?format=webp&quality=85&w=96" {
   const src: string;
   export default src;
 }
+declare module "*.png?inline" {
+  const src: string;
+  export default src;
+}

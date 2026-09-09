@@ -79,6 +79,14 @@ export const Route = createFileRoute("/api/public/razorpay-webhook")({
               console.error("[razorpay-webhook] refund sync failed", error);
               return new Response("Refund sync failed", { status: 500 });
             }
+            if (refundStatus === "processed") {
+              try {
+                const { sendOrderDocumentEmail } = await import("@/lib/invoice-email.server");
+                await sendOrderDocumentEmail(refundOrderId, "credit-note");
+              } catch (mailErr) {
+                console.error("[razorpay-webhook] credit note email failed", mailErr);
+              }
+            }
           } catch (err) {
             console.error("[razorpay-webhook] refund sync error", err);
             return new Response("Refund sync failed", { status: 500 });
@@ -129,6 +137,13 @@ export const Route = createFileRoute("/api/public/razorpay-webhook")({
               return new Response("Unknown order", { status: 409 });
             }
             return new Response("Fulfilment failed", { status: 500 });
+          }
+
+          try {
+            const { sendOrderDocumentEmail } = await import("@/lib/invoice-email.server");
+            await sendOrderDocumentEmail(razorpayOrderId, "invoice");
+          } catch (mailErr) {
+            console.error("[razorpay-webhook] invoice email failed", mailErr);
           }
 
           if (result.needs_review) {

@@ -156,6 +156,15 @@ export const confirmPaidOrder = createServerFn({ method: "POST" })
     const r = (result ?? {}) as { ok?: boolean; id?: string; order_number?: number; needs_review?: boolean; error?: string };
     if (!r.ok) throw new Error("We couldn't match that payment to a checkout. Please contact support with your payment ID.");
 
+    // Send the invoice immediately; the DB claim keeps it to exactly one email
+    // even when the Razorpay webhook arrives for the same order.
+    try {
+      const { sendOrderDocumentEmail } = await import("./invoice-email.server");
+      await sendOrderDocumentEmail(data.razorpay_order_id, "invoice");
+    } catch (mailErr) {
+      console.error("invoice email failed", mailErr);
+    }
+
     return {
       ok: true,
       order: { id: r.id ?? null, order_number: r.order_number ?? null },
