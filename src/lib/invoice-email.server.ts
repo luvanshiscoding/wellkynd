@@ -189,8 +189,8 @@ export async function sendOrderDocumentEmail(
       to: [to],
       subject:
         kind === "invoice"
-          ? `Your ${BUSINESS.name} invoice ${invoice.orderNumber}`
-          : `Refund processed - ${BUSINESS.name} ${invoice.orderNumber}`,
+          ? `Order confirmed - Tax invoice ${invoice.orderNumber} | ${BUSINESS.name}`
+          : `Refund processed - Credit note ${invoice.orderNumber} | ${BUSINESS.name}`,
       html: emailHtml(kind, invoice),
       attachments: [{ filename, content: toBase64(pdf) }],
     }),
