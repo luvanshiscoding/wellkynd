@@ -67,11 +67,41 @@ export const getMyOrder = createServerFn({ method: "GET" })
     return { order: order ?? null };
   });
 
+const MAX_ATTACHMENTS = 5;
+const MAX_ATTACHMENT_BYTES = 900 * 1024; // per photo, after client-side re-encode
+
+/**
+ * Accepts only base64 JPEG data URLs produced by our own canvas re-encode:
+ * strict prefix, strict base64 alphabet, size cap and JPEG magic bytes.
+ * Anything else (SVG, HTML, scripts, oversized blobs) is rejected outright.
+ */
+const attachmentSchema = z
+  .string()
+  .max(Math.ceil((MAX_ATTACHMENT_BYTES * 4) / 3) + 64)
+  .refine((v) => {
+    const prefix = "data:image/jpeg;base64,";
+    if (!v.startsWith(prefix)) return false;
+    const b64 = v.slice(prefix.length);
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b64) || b64.length % 4 !== 0) return false;
+    const bytes = (b64.length / 4) * 3 - (b64.endsWith("==") ? 2 : b64.endsWith("=") ? 1 : 0);
+    if (bytes < 64 || bytes > MAX_ATTACHMENT_BYTES) return false;
+    // JPEG SOI + marker: FF D8 FF  ->  "/9j/" in base64
+    return b64.startsWith("/9j/");
+  }, "Unsupported image. Please attach JPG, PNG or WebP photos.");
+
 export const cancelMyOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) =>
     z
-      .object({ id: z.string().uuid(), reason: z.string().max(500).optional() })
+      .object({
+        id: z.string().uuid(),
+        reason: z
+          .string()
+          .trim()
+          .min(10, "Please tell us why you want to cancel (at least 10 characters).")
+          .max(500),
+        attachments: z.array(attachmentSchema).max(MAX_ATTACHMENTS).optional(),
+      })
       .parse(data),
   )
   .handler(async ({ data, context }) => {
@@ -79,7 +109,8 @@ export const cancelMyOrder = createServerFn({ method: "POST" })
       rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
     }).rpc("request_order_cancellation", {
       _order_id: data.id,
-      _reason: data.reason ?? null,
+      _reason: data.reason,
+      _attachments: data.attachments ?? [],
     });
     if (error) throw new Error((error as { message?: string }).message ?? "Could not submit the request.");
     const r = (result ?? {}) as { ok?: boolean; error?: string };
@@ -89,6 +120,7 @@ export const cancelMyOrder = createServerFn({ method: "POST" })
     }
     return { ok: true };
   });
+
 
 
 export function formatOrderNumber(n: number | null | undefined): string {
