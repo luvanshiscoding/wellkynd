@@ -25,6 +25,7 @@ function formatDate(ts: string | number) {
 
 const STATUS_LABELS: Record<string, string> = {
   paid: "Order placed",
+  cod_pending: "Order placed — pay on delivery",
   packed: "Packed",
   shipped: "Shipped",
   delivered: "Delivered",
@@ -33,6 +34,7 @@ const STATUS_LABELS: Record<string, string> = {
 };
 const STATUS_TONE: Record<string, string> = {
   paid: "bg-primary/10 text-primary",
+  cod_pending: "bg-primary/10 text-primary",
   packed: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
   shipped: "bg-blue-500/10 text-blue-700 dark:text-blue-300",
   delivered: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
