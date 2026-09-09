@@ -1,11 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { Star } from "lucide-react";
 import { formatINR, type Product } from "@/lib/products";
+import { getProductImageSources } from "@/lib/product-images";
 import { useReveal } from "@/hooks/use-reveal";
 import { cn } from "@/lib/utils";
 
+const SIZES = "(min-width: 1024px) 260px, (min-width: 640px) 33vw, 50vw";
+
 export function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
   const { ref, inView } = useReveal<HTMLAnchorElement>();
+  const sources = getProductImageSources(product.slug);
+  const eager = index < 4;
   return (
     <Link
       to="/products/$slug"
@@ -21,15 +26,20 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
             Bestseller
           </span>
         ) : null}
-        <img
-          src={product.image}
-          alt={product.name}
-          loading="lazy"
-          decoding="async"
-          width={400}
-          height={300}
-          className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.05] md:aspect-[5/4]"
-        />
+        <picture>
+          {sources ? <source type="image/avif" srcSet={sources.avif} sizes={SIZES} /> : null}
+          {sources ? <source type="image/webp" srcSet={sources.webp} sizes={SIZES} /> : null}
+          <img
+            src={product.image}
+            alt={product.name}
+            loading={eager ? "eager" : "lazy"}
+            fetchPriority={eager ? "high" : "auto"}
+            decoding="async"
+            width={400}
+            height={300}
+            className="aspect-[4/3] w-full bg-muted object-cover transition-transform duration-700 group-hover:scale-[1.05] md:aspect-[5/4]"
+          />
+        </picture>
       </div>
       <div className="space-y-0.5 md:space-y-0.5">
         <p className="text-[10px] font-semibold uppercase tracking-widest text-accent md:text-[8px]">

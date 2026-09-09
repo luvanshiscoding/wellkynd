@@ -7,6 +7,7 @@ import { markCartForAuthMerge, useCart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffectiveProduct, useEffectiveProducts } from "@/lib/effective-products";
 import { absoluteUrl } from "@/lib/site-url";
+import { getProductImageSources } from "@/lib/product-images";
 
 export const Route = createFileRoute("/products/$slug")({
   loader: ({ params }) => {
@@ -95,6 +96,7 @@ function ProductPage() {
   const related = (allEffective.length ? allEffective : products)
     .filter((p) => p.slug !== product.slug)
     .slice(0, 4);
+  const heroSources = getProductImageSources(product.slug);
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-12">
@@ -108,13 +110,31 @@ function ProductPage() {
 
       <div className="grid gap-12 md:grid-cols-2">
         <div className="overflow-hidden rounded-3xl bg-card ring-1 ring-border/60">
-          <img
-            src={product.image}
-            alt={product.name}
-            width={900}
-            height={1100}
-            className="aspect-[4/5] w-full object-cover"
-          />
+          <picture>
+            {heroSources ? (
+              <source
+                type="image/avif"
+                srcSet={heroSources.avif}
+                sizes="(min-width: 768px) 50vw, 100vw"
+              />
+            ) : null}
+            {heroSources ? (
+              <source
+                type="image/webp"
+                srcSet={heroSources.webp}
+                sizes="(min-width: 768px) 50vw, 100vw"
+              />
+            ) : null}
+            <img
+              src={product.image}
+              alt={product.name}
+              width={900}
+              height={1100}
+              fetchPriority="high"
+              decoding="async"
+              className="aspect-[4/5] w-full bg-muted object-cover"
+            />
+          </picture>
         </div>
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
