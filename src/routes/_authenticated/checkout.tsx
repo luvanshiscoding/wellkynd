@@ -147,16 +147,7 @@ function CheckoutPage() {
         data: {
           items,
           couponCode: applied?.code ?? null,
-          address: {
-            full_name: selected.full_name,
-            phone: selected.phone,
-            line1: selected.line1,
-            line2: selected.line2 ?? null,
-            city: selected.city,
-            state: selected.state,
-            postal_code: selected.postal_code,
-            country: selected.country,
-          },
+          address,
         },
       });
 
