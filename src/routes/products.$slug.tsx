@@ -96,6 +96,7 @@ function ProductPage() {
   const related = (allEffective.length ? allEffective : products)
     .filter((p) => p.slug !== product.slug)
     .slice(0, 4);
+  const heroSources = getProductImageSources(product.slug);
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-12">
