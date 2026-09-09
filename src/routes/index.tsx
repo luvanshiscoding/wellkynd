@@ -2,6 +2,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Leaf, ShieldCheck, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import heroImage from "@/assets/hero.jpg?format=webp&quality=82&w=1600";
+import meeraAvatar from "@/assets/reviewers/meera.png";
+import rohanAvatar from "@/assets/reviewers/rohan.png";
+import ananyaAvatar from "@/assets/reviewers/ananya.png";
+import kabirAvatar from "@/assets/reviewers/kabir.png";
+import ishitaAvatar from "@/assets/reviewers/ishita.png";
+import arjunAvatar from "@/assets/reviewers/arjun.png";
+import snehaAvatar from "@/assets/reviewers/sneha.png";
+import vikramAvatar from "@/assets/reviewers/vikram.png";
 
 import { ProductCard } from "@/components/product-card";
 import { products } from "@/lib/products";
@@ -391,49 +399,49 @@ const reviews = [
     name: "Meera R.",
     username: "Mumbai",
     body: "After years of daily bloating, the Biome routine changed how I feel within weeks. I feel light again.",
-    img: "https://avatar.vercel.sh/meera",
+    img: meeraAvatar,
   },
   {
     name: "Rohan S.",
     username: "Bangalore",
     body: "I love that I can actually understand what's in each bottle. I've never felt more taken care of.",
-    img: "https://avatar.vercel.sh/rohan",
+    img: rohanAvatar,
   },
   {
     name: "Ananya K.",
     username: "Delhi",
     body: "The digestive bitters before meals are a game changer. No more heaviness after dinner.",
-    img: "https://avatar.vercel.sh/ananya",
+    img: ananyaAvatar,
   },
   {
     name: "Kabir M.",
     username: "Pune",
     body: "Punita's coaching plus the daily probiotic sorted out months of irregular digestion.",
-    img: "https://avatar.vercel.sh/kabir",
+    img: kabirAvatar,
   },
   {
     name: "Ishita P.",
     username: "Hyderabad",
     body: "Simple to follow, gentle on the stomach, and I actually stuck with it. My digestion feels calmer and I feel lighter overall.",
-    img: "https://avatar.vercel.sh/ishita",
+    img: ishitaAvatar,
   },
   {
     name: "Arjun V.",
     username: "Chennai",
     body: "Bloating dropped within two weeks. Love that it's clean, tested, and made in small batches.",
-    img: "https://avatar.vercel.sh/arjun",
+    img: arjunAvatar,
   },
   {
     name: "Sneha T.",
     username: "Kolkata",
     body: "The bedtime calm tea has become my nightly routine. Better sleep, better mornings.",
-    img: "https://avatar.vercel.sh/sneha",
+    img: snehaAvatar,
   },
   {
     name: "Vikram J.",
     username: "Jaipur",
     body: "Finally supplements that don't feel like marketing. Straightforward, and they work.",
-    img: "https://avatar.vercel.sh/vikram",
+    img: vikramAvatar,
   },
 ];
 
@@ -458,17 +466,17 @@ function ReviewCard({
         "transition-colors hover:bg-muted",
       )}
     >
-      <div className="flex flex-row items-center gap-3">
+      <div className="flex min-w-0 flex-row items-center gap-3">
         <img
-          className="rounded-full"
-          width="36"
-          height="36"
+          className="size-10 shrink-0 rounded-full bg-muted object-cover ring-1 ring-border"
+          width="40"
+          height="40"
           alt={name}
           loading="lazy"
           decoding="async"
           src={img}
         />
-        <div className="flex flex-col">
+        <div className="flex min-w-0 flex-col">
           <figcaption className="text-sm font-medium text-foreground">{name}</figcaption>
           <p className="text-xs font-medium text-muted-foreground">{username}</p>
         </div>
