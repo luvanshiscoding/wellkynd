@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { LogOut, User, PackageOpen, ShieldCheck } from "lucide-react";
+import { LogOut, User, Heart, PackageOpen, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/lib/use-session";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
