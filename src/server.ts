@@ -44,6 +44,18 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+// Extra origins allowed to embed the site (e.g. a hosting provider's preview
+// iframe during development). Configure with EXTRA_FRAME_ANCESTORS as a
+// space-separated origin list; empty in production.
+function extraFrameAncestors(): string {
+  const configured = process.env["EXTRA_FRAME_ANCESTORS"]?.trim();
+  if (configured) return ` ${configured}`;
+  if (process.env["NODE_ENV"] !== "production") {
+    return " https://*.lovable.app https://*.lovable.dev https://*.lovableproject.com";
+  }
+  return "";
+}
+
 // Baseline security headers. Kept deliberately compatible with the third
 // parties the site depends on (Supabase, Razorpay, Google Maps, Groq).
 function withSecurityHeaders(response: Response): Response {
