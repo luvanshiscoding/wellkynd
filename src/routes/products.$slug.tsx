@@ -258,7 +258,7 @@ function ProductPage() {
         </div>
       </div>
 
-      <ProductReviews slug={product.slug} productName={product.name} />
+      <ProductReviews slug={product.slug} />
 
       <section className="mt-24">
         <h2 className="mb-8 text-2xl font-medium tracking-tight">You may also love</h2>
