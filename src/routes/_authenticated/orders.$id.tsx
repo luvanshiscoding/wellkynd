@@ -112,7 +112,7 @@ function OrderDetailPage() {
     },
   });
 
-  async function onPickFiles(e: React.ChangeEvent<HTMLInputElement>) {
+  async function onPickFiles(e: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? []);
     e.target.value = "";
     if (files.length === 0) return;
@@ -120,7 +120,7 @@ function OrderDetailPage() {
     setProcessingFiles(true);
     const { images, errors } = await prepareAttachments(files, attachments.length);
     setAttachments((prev) => [...prev, ...images].slice(0, MAX_ATTACHMENTS));
-    setAttachError(errors.length ? errors.map((x) => `${x.file}: ${x.message}`).join(" ") : null);
+    setAttachError(errors.length ? errors.map((x: AttachmentError) => `${x.file}: ${x.message}`).join(" ") : null);
     setProcessingFiles(false);
   }
 
