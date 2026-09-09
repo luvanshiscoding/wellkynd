@@ -4,6 +4,7 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { markCartForAuthMerge } from "@/lib/cart";
 import { verifyEmailDeliverable } from "@/lib/email-verify.functions";
+import { setPostAuthTarget } from "@/lib/post-auth";
 
 const searchSchema = z.object({
   next: z.string().optional(),
@@ -136,6 +137,7 @@ function AuthPage() {
     try {
       sessionStorage.setItem("pt.auth.next", target);
     } catch {}
+    if (target !== "/") setPostAuthTarget(target);
     void navigate({ to: target, replace: true });
     setTimeout(() => {
       if (window.location.pathname === "/auth") {

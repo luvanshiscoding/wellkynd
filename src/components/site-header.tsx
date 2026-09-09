@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, Menu, X } from "lucide-react";
+import { ShoppingBag, Menu, X, Heart } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { UserMenu } from "@/components/user-menu";
+import { useWishlistSlugs } from "@/components/wishlist-button";
 import logo from "@/assets/logo.png?format=webp&quality=85&w=96";
 
 const navLinks = [
@@ -15,6 +16,8 @@ const navLinks = [
 
 export function SiteHeader() {
   const { count } = useCart();
+  const { data: wishlistSlugs } = useWishlistSlugs();
+  const wishlistCount = wishlistSlugs?.length ?? 0;
   const [open, setOpen] = useState(false);
 
   return (
@@ -47,6 +50,20 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <Link
+            to="/wishlist"
+            aria-label="Wishlist"
+            title="Wishlist"
+            className="relative inline-flex size-9 items-center justify-center rounded-full ring-1 ring-border transition-colors hover:bg-muted"
+            activeProps={{ className: "text-primary" }}
+          >
+            <Heart className="size-4" aria-hidden />
+            {wishlistCount > 0 ? (
+              <span className="absolute -right-1 -top-1 inline-flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-4 text-primary-foreground">
+                {wishlistCount}
+              </span>
+            ) : null}
+          </Link>
           <Link
             to="/cart"
             className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium ring-1 ring-border transition-colors hover:bg-muted"
@@ -81,6 +98,13 @@ export function SiteHeader() {
                 {l.label}
               </Link>
             ))}
+            <Link
+              to="/wishlist"
+              className="rounded-md px-2 py-2 text-sm font-medium text-foreground/80 hover:bg-muted"
+              onClick={() => setOpen(false)}
+            >
+              Wishlist
+            </Link>
           </nav>
         </div>
       ) : null}

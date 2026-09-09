@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { LogOut, User, PackageOpen, ShieldCheck } from "lucide-react";
+import { LogOut, User, Heart, PackageOpen, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/lib/use-session";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -87,6 +87,13 @@ export function UserMenu() {
             className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-foreground/85 transition-colors hover:bg-muted"
           >
             <PackageOpen className="size-4" /> My orders
+          </Link>
+          <Link
+            to="/wishlist"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-foreground/85 transition-colors hover:bg-muted"
+          >
+            <Heart className="size-4" /> Wishlist
           </Link>
           {isAdmin ? (
             <Link
