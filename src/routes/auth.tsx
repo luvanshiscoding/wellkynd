@@ -136,6 +136,7 @@ function AuthPage() {
     try {
       sessionStorage.setItem("pt.auth.next", target);
     } catch {}
+    if (target !== "/") setPostAuthTarget(target);
     void navigate({ to: target, replace: true });
     setTimeout(() => {
       if (window.location.pathname === "/auth") {
