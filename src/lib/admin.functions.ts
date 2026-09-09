@@ -391,7 +391,8 @@ export const adminUpsertProductOverride = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
-    const { error } = await context.supabase.from("product_overrides").upsert(data, { onConflict: "slug" });
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("product_overrides").upsert(data, { onConflict: "slug" });
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -403,8 +404,9 @@ export const adminDeleteProduct = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Soft-delete: mark deleted=true and active=false so overlay hides it.
-    const { error } = await context.supabase
+    const { error } = await supabaseAdmin
       .from("product_overrides")
       .upsert({ slug: data.slug, deleted: true, active: false }, { onConflict: "slug" });
     if (error) throw new Error(error.message);
