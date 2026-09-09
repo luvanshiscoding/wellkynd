@@ -133,6 +133,15 @@ function AdminOrders() {
                 {awaiting && o.cancellation_reason ? (
                   <div className="mt-1 max-w-48 text-xs text-muted-foreground">“{o.cancellation_reason}”</div>
                 ) : null}
+                {awaiting && Array.isArray(o.cancellation_attachments) && o.cancellation_attachments.length ? (
+                  <div className="mt-1 flex flex-wrap gap-1">
+                    {o.cancellation_attachments.map((src: string, i: number) => (
+                      <a key={i} href={src} target="_blank" rel="noopener noreferrer">
+                        <img src={src} alt={`Customer photo ${i + 1}`} className="size-10 rounded-md object-cover ring-1 ring-border" />
+                      </a>
+                    ))}
+                  </div>
+                ) : null}
               </td>
               <td className="p-3">
                 {o.refund_id ? (
