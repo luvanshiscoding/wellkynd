@@ -367,6 +367,7 @@ function CheckoutPage() {
             <Row label="Subtotal" value={formatINR(subtotal)} />
             {discount > 0 ? <Row label={`Discount (${applied?.code})`} value={`- ${formatINR(discount)}`} /> : null}
             <Row label="Shipping" value={shipping === 0 ? "Free" : formatINR(shipping)} />
+            {codFee > 0 ? <Row label="Cash on delivery fee" value={formatINR(codFee)} /> : null}
             <div className="border-t border-border/60 pt-3"><Row label="Total" value={formatINR(total)} bold /></div>
           </dl>
           {selected ? (
