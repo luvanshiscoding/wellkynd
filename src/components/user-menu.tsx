@@ -88,6 +88,13 @@ export function UserMenu() {
           >
             <PackageOpen className="size-4" /> My orders
           </Link>
+          <Link
+            to="/wishlist"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-foreground/85 transition-colors hover:bg-muted"
+          >
+            <Heart className="size-4" /> Wishlist
+          </Link>
           {isAdmin ? (
             <Link
               to="/admin"
