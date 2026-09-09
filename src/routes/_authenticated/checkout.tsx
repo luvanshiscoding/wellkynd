@@ -50,8 +50,8 @@ function CheckoutPage() {
 
   // Preview only. The real discount is recalculated on the server when the
   // Razorpay order is created, so a tampered client cannot change the price.
-  async function applyCoupon(e: React.FormEvent) {
-    e.preventDefault();
+  async function applyCoupon(e?: { preventDefault?: () => void }) {
+    e?.preventDefault?.();
     const code = couponInput.trim().toUpperCase();
     if (!code || couponBusy) return;
     setCouponBusy(true);
