@@ -79,6 +79,14 @@ export const Route = createFileRoute("/api/public/razorpay-webhook")({
               console.error("[razorpay-webhook] refund sync failed", error);
               return new Response("Refund sync failed", { status: 500 });
             }
+            if (refundStatus === "processed") {
+              try {
+                const { sendOrderDocumentEmail } = await import("@/lib/invoice-email.server");
+                await sendOrderDocumentEmail(refundOrderId, "credit-note");
+              } catch (mailErr) {
+                console.error("[razorpay-webhook] credit note email failed", mailErr);
+              }
+            }
           } catch (err) {
             console.error("[razorpay-webhook] refund sync error", err);
             return new Response("Refund sync failed", { status: 500 });
