@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { ArrowLeft, Check, Circle, ClipboardCheck, Copy, MapPin, XCircle } from "lucide-react";
+import { useState, type ChangeEvent } from "react";
+import { ArrowLeft, Check, Circle, ClipboardCheck, Copy, MapPin, X, XCircle } from "lucide-react";
 import { cancelMyOrder, getMyOrder, formatOrderNumber, type UserOrder } from "@/lib/user-orders.functions";
 import { products } from "@/lib/products";
+import { prepareAttachments, MAX_ATTACHMENTS, ACCEPT_ATTR, type AttachmentError } from "@/lib/cancellation-attachments";
 
 export const Route = createFileRoute("/_authenticated/orders/$id")({
   ssr: false,
