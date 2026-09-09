@@ -382,9 +382,11 @@ function CheckoutPage() {
             disabled={loading || !selected}
             className="mt-5 inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-[var(--bark)] disabled:opacity-60"
           >
-            {loading ? "Processing…" : "Continue to payment"}
+            {loading ? "Processing…" : codSelected ? "Place order (pay on delivery)" : "Continue to payment"}
           </button>
-          <p className="mt-3 text-center text-[10px] uppercase tracking-widest text-muted-foreground">Secured by Razorpay</p>
+          <p className="mt-3 text-center text-[10px] uppercase tracking-widest text-muted-foreground">
+            {codSelected ? `Pay ${formatINR(total)} to the courier on delivery` : "Secured by Razorpay"}
+          </p>
         </aside>
       </div>
     </div>
