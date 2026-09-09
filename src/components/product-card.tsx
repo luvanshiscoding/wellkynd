@@ -1,11 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { Star } from "lucide-react";
 import { formatINR, type Product } from "@/lib/products";
+import { getProductImageSources } from "@/lib/product-images";
 import { useReveal } from "@/hooks/use-reveal";
 import { cn } from "@/lib/utils";
 
+const SIZES = "(min-width: 1024px) 260px, (min-width: 640px) 33vw, 50vw";
+
 export function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
   const { ref, inView } = useReveal<HTMLAnchorElement>();
+  const sources = getProductImageSources(product.slug);
+  const eager = index < 4;
   return (
     <Link
       to="/products/$slug"
