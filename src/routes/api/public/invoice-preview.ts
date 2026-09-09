@@ -26,7 +26,7 @@ export const Route = createFileRoute("/api/public/invoice-preview")({
           shipping: 0,
           total: 6297,
         });
-        return new Response(pdf, { headers: { "content-type": "application/pdf" } });
+        return new Response(pdf as unknown as BodyInit, { headers: { "content-type": "application/pdf" } });
       },
     },
   },
