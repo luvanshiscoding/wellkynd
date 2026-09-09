@@ -11,6 +11,7 @@ import { getProductImageSources } from "@/lib/product-images";
 import { useMarketing } from "@/lib/marketing";
 import { WishlistButton } from "@/components/wishlist-button";
 import { ProductReviews } from "@/components/product-reviews";
+import { setPostAuthTarget } from "@/lib/post-auth";
 
 export const Route = createFileRoute("/products/$slug")({
   loader: ({ params }) => {
