@@ -19,12 +19,14 @@ export function PostAuthRedirect() {
     let cancelled = false;
 
     const attempt = async () => {
+      if (handled) return;
       const target = peekPostAuthTarget();
-      if (!target || target === pathname) return;
+      if (!target) return;
       const { data } = await supabase.auth.getSession();
       if (cancelled || !data.session) return;
+      handled = true;
       clearPostAuthTarget();
-      void navigate({ to: target, replace: true });
+      if (target !== pathname) void navigate({ to: target, replace: true });
     };
 
     void attempt();
