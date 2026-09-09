@@ -2,7 +2,7 @@
 
 This document covers the end-to-end process of taking the current Wellkynd app from the Lovable preview to a live Vercel deployment with your own custom domain, plus every place you must swap `lovable.app` / `onboarding@resend.dev` values for your production domain.
 
-> **Read this first:** The project currently builds for **Cloudflare Workers** through the `@lovable.dev/vite-tanstack-config` wrapper. If you deploy the current `vite.config.ts` to Vercel as-is, the build will emit Cloudflare/Wrangler artifacts and the site will not run. The steps below include the small config switch required for Vercel.
+> **Read this first:** Build with `bun run build:standalone`, which uses `vite.config.standalone.ts` — a plain TanStack Start + Nitro config with no editor-specific dependencies. The default `vite.config.ts` exists only for the in-editor preview and is not used for your deployment.
 
 ---
 
@@ -55,75 +55,28 @@ If you are running SQL manually in the Supabase Dashboard (SQL Editor), run the 
 
 ---
 
-## 4. Switch the build from Cloudflare to Vercel
+## 4. Use the platform-independent build config
 
-Because the current `vite.config.ts` is locked to the Lovable Cloudflare preset, create a second Vite config that uses standard TanStack Start + Nitro with the `vercel` preset.
+The repo already ships `vite.config.standalone.ts` — a plain TanStack Start + React + Tailwind + Nitro config with **no editor-specific plugins or dependencies**. It uses `src/server.ts` as the server entry, so all security headers keep working exactly as they do today.
 
-Create `vite.vercel.config.ts` at the project root:
-
-```ts
-import { defineConfig } from "vite";
-import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
-import { imagetools } from "vite-imagetools";
-import tsconfigPaths from "vite-tsconfig-paths";
-import { nitro } from "nitro/vite";
-
-export default defineConfig({
-  plugins: [
-    tailwindcss(),
-    tsconfigPaths(),
-    imagetools(),
-    tanstackStart({ srcDirectory: "src" }),
-    react(),
-    nitro({ preset: "vercel" }),
-  ],
-});
-```
-
-Then change the Vercel **Build Command** to:
+Build command on your host:
 
 ```bash
-bun install && bunx vite --config vite.vercel.config.ts build
+bun install && bun run build:standalone
 ```
 
-### Security headers on Vercel
+Local equivalent:
 
-`src/server.ts` is a Cloudflare Worker entry and is ignored by the standard Vercel build. To keep the same security headers, create `server/plugins/security.ts`:
-
-```ts
-import { defineNitroPlugin } from "nitropack/runtime";
-
-export default defineNitroPlugin((nitroApp) => {
-  nitroApp.hooks.hook("beforeResponse", (event) => {
-    event.node.res.setHeader("X-Content-Type-Options", "nosniff");
-    event.node.res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-    event.node.res.setHeader(
-      "Content-Security-Policy",
-      [
-        "default-src 'self' https://*.supabase.co",
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://maps.googleapis.com",
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-        "img-src 'self' data: blob: https://*.supabase.co https://images.unsplash.com https://maps.gstatic.com https://*.googleapis.com",
-        "font-src 'self' https://fonts.gstatic.com data:",
-        "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.razorpay.com https://maps.googleapis.com https://api.groq.com",
-        "frame-src 'self' https://api.razorpay.com",
-        "frame-ancestors 'self'",
-        "object-src 'none'",
-        "base-uri 'self'",
-      ].join("; "),
-    );
-    event.node.res.setHeader(
-      "Permissions-Policy",
-      "geolocation=(self), camera=(), microphone=(), payment=(self), interest-cohort=()",
-    );
-    event.node.res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
-  });
-});
+```bash
+bun run dev:standalone     # dev on http://localhost:8080
+bun run build:standalone   # production build into .output/
 ```
 
-> The `frame-ancestors` list above removes Lovable preview origins because you are no longer running inside the Lovable iframe. Keep the preview origins only if you still actively use the Lovable editor preview in parallel.
+Nitro auto-detects most hosts (Vercel, Netlify, Node servers). If you need to force a target, set the preset as an environment variable in your host's build settings, e.g. `NITRO_PRESET=vercel` or `NITRO_PRESET=node-server`.
+
+### Iframe embedding
+
+`src/server.ts` sends `frame-ancestors 'self'` in production. If some other origin must be allowed to embed the site, set `EXTRA_FRAME_ANCESTORS` to a space-separated origin list; otherwise leave it empty.
 
 ---
 
@@ -337,7 +290,7 @@ Supabase Resend SMTP only handles authentication emails (magic links, confirmati
 
 | File | What to change |
 |------|----------------|
-| `vite.vercel.config.ts` (create) | Standard TanStack Start + Nitro `vercel` preset |
+| `vite.config.standalone.ts` (already in repo) | Standard TanStack Start + Nitro build, no editor dependencies |
 | `server/plugins/security.ts` (create) | Security headers for Vercel |
 | `src/lib/business.ts` | Real business name, address, email, phone |
 | `src/routes/privacy.tsx` | Real privacy policy |

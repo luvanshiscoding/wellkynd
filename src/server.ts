@@ -44,6 +44,18 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+// Extra origins allowed to embed the site (e.g. a hosting provider's preview
+// iframe during development). Configure with EXTRA_FRAME_ANCESTORS as a
+// space-separated origin list; empty in production.
+function extraFrameAncestors(): string {
+  const configured = process.env["EXTRA_FRAME_ANCESTORS"]?.trim();
+  if (configured) return ` ${configured}`;
+  if (process.env["NODE_ENV"] !== "production") {
+    return " https://*.lovable.app https://*.lovable.dev https://*.lovableproject.com";
+  }
+  return "";
+}
+
 // Baseline security headers. Kept deliberately compatible with the third
 // parties the site depends on (Supabase, Razorpay, Google Maps, Groq).
 function withSecurityHeaders(response: Response): Response {
@@ -66,8 +78,8 @@ function withSecurityHeaders(response: Response): Response {
       "img-src 'self' data: blob: https://*.supabase.co https://images.unsplash.com https://maps.gstatic.com https://*.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com data:",
       "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.razorpay.com https://maps.googleapis.com https://api.groq.com",
-      "frame-src 'self' https://api.razorpay.com https://*.lovable.app https://lovable.app https://*.lovable.dev https://*.lovableproject.com",
-      "frame-ancestors 'self' https://*.lovable.app https://lovable.app https://*.lovable.dev https://lovableproject.com https://*.lovableproject.com",
+      `frame-src 'self' https://api.razorpay.com${extraFrameAncestors()}`,
+      `frame-ancestors 'self'${extraFrameAncestors()}`,
       "object-src 'none'",
       "base-uri 'self'",
     ].join("; "),
