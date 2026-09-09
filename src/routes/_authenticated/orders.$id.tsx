@@ -358,23 +358,70 @@ function OrderDetailPage() {
           ) : (
             <div className="mt-4 space-y-3">
               <p className="text-sm font-medium">Cancel this order?</p>
+              <label className="block text-sm font-medium">
+                Reason for cancelling <span className="text-destructive">*</span>
+              </label>
               <textarea
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
                 maxLength={500}
                 rows={3}
-                placeholder="Reason (optional) — it helps us improve"
+                required
+                placeholder="Tell us why you'd like to cancel (required)"
                 className="w-full rounded-2xl border border-border bg-background p-3 text-sm outline-none focus:ring-2 focus:ring-primary/40"
               />
+              <p className={`text-xs ${reasonValid ? "text-muted-foreground" : "text-destructive"}`}>
+                {reasonValid
+                  ? `${cancelReason.trim().length}/500 characters`
+                  : "Please write at least 10 characters."}
+              </p>
+
+              <div className="space-y-2">
+                <p className="text-sm font-medium">
+                  Add photos <span className="font-normal text-muted-foreground">(optional, up to {MAX_ATTACHMENTS})</span>
+                </p>
+                <p className="text-xs text-muted-foreground">JPG, PNG or WebP only. Photos are resized and cleaned before upload.</p>
+                {attachments.length > 0 ? (
+                  <ul className="flex flex-wrap gap-3">
+                    {attachments.map((src, i) => (
+                      <li key={i} className="relative">
+                        <img src={src} alt={`Attachment ${i + 1}`} className="size-20 rounded-xl object-cover ring-1 ring-border" />
+                        <button
+                          type="button"
+                          aria-label={`Remove photo ${i + 1}`}
+                          onClick={() => setAttachments((prev) => prev.filter((_, j) => j !== i))}
+                          className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-background text-muted-foreground ring-1 ring-border hover:text-destructive"
+                        >
+                          <X className="size-3.5" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {attachments.length < MAX_ATTACHMENTS ? (
+                  <input
+                    type="file"
+                    accept={ACCEPT_ATTR}
+                    multiple
+                    onChange={onPickFiles}
+                    disabled={processingFiles || cancel.isPending}
+                    className="block w-full text-xs file:mr-3 file:rounded-full file:border file:border-border file:bg-muted file:px-4 file:py-2 file:text-xs file:font-semibold"
+                  />
+                ) : null}
+                {processingFiles ? <p className="text-xs text-muted-foreground">Processing photos…</p> : null}
+                {attachError ? <p className="text-xs text-destructive">{attachError}</p> : null}
+              </div>
+
               <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                disabled={cancel.isPending}
+                disabled={cancel.isPending || !reasonValid || processingFiles}
                 onClick={() => cancel.mutate(order.id)}
                 className="inline-flex rounded-full bg-destructive px-5 py-2.5 text-sm font-semibold text-destructive-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
               >
                 {cancel.isPending ? "Sending…" : "Send request"}
               </button>
+
               <button
                 type="button"
                 disabled={cancel.isPending}
